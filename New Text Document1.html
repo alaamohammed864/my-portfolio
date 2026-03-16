@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM PRO v4.0 — ENGINEERING SIMULATION SUITE | ENG_ALAA MOHAMMED</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Cairo:wght@300;400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+    --void:#020408;--void-light:#0a1020;
+    --panel:#071525;--panel-hover:#0d1f35;
+    --border:#0f3a5c;--border-glow:rgba(0,212,255,0.3);
+    --cyan:#00d4ff;--cyan-dim:#0088aa;
+    --amber:#ffaa00;--amber-dim:#cc7700;
+    --red:#ff3333;--red-dim:#aa2222;
+    --green:#00ff88;--green-dim:#00aa55;
+    --purple:#aa00ff;--pink:#ff00aa;
+    --text:#e0f0ff;--text-dim:#8aa0b8;
+    --grid:rgba(0,212,255,0.05);
+    --shadow:0 8px 32px rgba(0,0,0,0.4);
+    --glow-cyan:0 0 20px rgba(0,212,255,0.4);
+    --glow-amber:0 0 20px rgba(255,170,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+    background:var(--void);
+    color:var(--text);
+    font-family:'Cairo','Rajdhani',sans-serif;
+    min-height:100vh;
+    overflow:hidden;
+    font-size:13px;
+}
+
+/* Background Grid Animation */
+.bg-grid{
+    position:fixed;
+    inset:0;
+    background-image:
+        linear-gradient(var(--grid) 1px,transparent 1px),
+        linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:50px 50px;
+    pointer-events:none;
+    z-index:0;
+    animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{
+    0%{transform:perspective(500px) rotateX(60deg) translateY(0)}
+    100%{transform:perspective(500px) rotateX(60deg) translateY(50px)}
+}
+
+/* Layout */
+.app-container{
+    display:grid;
+    grid-template-rows:50px 35px 1fr 30px;
+    height:100vh;
+    position:relative;
+    z-index:1;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* HEADER */
+/* ═══════════════════════════════════════════════════════════ */
+.top-bar{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--void) 100%);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    gap:20px;
+}
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+.logo-icon{
+    width:36px;height:36px;
+    background:linear-gradient(135deg,var(--cyan),var(--cyan-dim));
+    clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron';font-weight:900;font-size:14px;
+    color:var(--void);text-shadow:0 0 10px rgba(255,255,255,0.5);
+    animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px var(--cyan)}50%{box-shadow:0 0 25px var(--cyan),0 0 40px rgba(0,212,255,0.3)}}
+.brand-text h1{
+    font-family:'Orbitron';font-size:16px;
+    background:linear-gradient(90deg,var(--cyan),var(--text));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:2px;
+}
+.brand-text span{
+    font-family:'Share Tech Mono';font-size:9px;
+    color:var(--text-dim);letter-spacing:1px;
+}
+.main-menu{
+    display:flex;gap:4px;flex:1;justify-content:center;
+}
+.menu-item{
+    padding:8px 16px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    font-family:'Rajdhani';font-size:12px;font-weight:600;
+    letter-spacing:1px;cursor:pointer;
+    border-radius:4px;transition:all 0.3s;
+    text-transform:uppercase;
+}
+.menu-item:hover,.menu-item.active{
+    background:rgba(0,212,255,0.1);
+    color:var(--cyan);
+    box-shadow:inset 0 0 10px rgba(0,212,255,0.1);
+}
+.status-bar{
+    display:flex;gap:15px;align-items:center;
+    font-family:'Share Tech Mono';font-size:10px;
+}
+.status-item{
+    display:flex;align-items:center;gap:6px;
+    color:var(--text-dim);
+}
+.status-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    animation:blink 2s infinite;
+}
+.status-dot.warning{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.status-dot.error{background:var(--red);box-shadow:0 0 8px var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* TOOLBAR */
+/* ═══════════════════════════════════════════════════════════ */
+.toolbar{
+    background:var(--void-light);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;
+    padding:0 15px;gap:10px;
+}
+.tool-group{
+    display:flex;gap:2px;
+    padding:0 10px;
+    border-right:1px solid var(--border);
+}
+.tool-group:last-child{border-right:none}
+.tool-btn{
+    width:28px;height:28px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    border-radius:3px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;transition:all 0.2s;
+}
+.tool-btn:hover{
+    background:rgba(0,212,255,0.1);
+    color:var(--cyan);
+}
+.tool-btn.active{
+    background:var(--cyan);
+    color:var(--void);
+}
+.tool-separator{
+    width:1px;height:20px;
+    background:var(--border);margin:0 5px;
+}
+.tool-select{
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:4px 8px;
+    font-family:'Share Tech Mono';
+    font-size:10px;border-radius:3px;
+    outline:none;cursor:pointer;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* MAIN WORKSPACE */
+/* ═══════════════════════════════════════════════════════════ */
+.workspace{
+    display:grid;
+    grid-template-columns:280px 1fr 300px;
+    overflow:hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* LEFT PANEL: TREE + PROPERTIES */
+/* ═══════════════════════════════════════════════════════════ */
+.left-panel{
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+}
+.panel-header{
+    padding:10px 15px;
+    background:linear-gradient(90deg,var(--void-light),transparent);
+    border-bottom:1px solid var(--border);
+    font-family:'Orbitron';font-size:10px;
+    color:var(--cyan);letter-spacing:2px;
+    display:flex;justify-content:space-between;align-items:center;
+}
+.tree-view{
+    flex:1;overflow-y:auto;padding:10px;
+}
+.tree-item{
+    display:flex;align-items:center;
+    gap:8px;padding:6px 10px;
+    margin:2px 0;border-radius:4px;
+    cursor:pointer;transition:all 0.2s;
+    font-size:12px;color:var(--text-dim);
+}
+.tree-item:hover{background:rgba(0,212,255,0.05);color:var(--text)}
+.tree-item.active{
+    background:rgba(0,212,255,0.1);
+    color:var(--cyan);border-right:2px solid var(--cyan);
+}
+.tree-icon{font-size:14px;width:20px;text-align:center}
+.tree-children{margin-right:20px;border-right:1px dotted var(--border)}
+.properties-panel{
+    height:40%;border-top:1px solid var(--border);
+    overflow-y:auto;
+}
+.prop-group{margin:10px 0}
+.prop-label{
+    padding:5px 15px;
+    font-family:'Share Tech Mono';font-size:9px;
+    color:var(--text-dim);text-transform:uppercase;
+    letter-spacing:1px;
+}
+.prop-row{
+    display:flex;justify-content:space-between;
+    align-items:center;padding:8px 15px;
+    border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.prop-name{color:var(--text);font-size:11px}
+.prop-value{
+    font-family:'Share Tech Mono';font-size:11px;
+    color:var(--cyan);background:var(--void);
+    padding:3px 8px;border-radius:3px;
+    border:1px solid var(--border);
+    min-width:80px;text-align:center;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CENTER: 3D VIEWPORT */
+/* ═══════════════════════════════════════════════════════════ */
+.viewport{
+    position:relative;
+    background:radial-gradient(ellipse at center,var(--void-light) 0%,var(--void) 100%);
+    overflow:hidden;
+}
+.viewport-header{
+    position:absolute;top:0;left:0;right:0;
+    padding:10px 15px;
+    background:linear-gradient(180deg,rgba(2,4,8,0.9) 0%,transparent 100%);
+    display:flex;justify-content:space-between;
+    z-index:10;pointer-events:none;
+}
+.viewport-title{
+    font-family:'Orbitron';font-size:11px;
+    color:var(--cyan);letter-spacing:2px;
+}
+.viewport-info{
+    display:flex;gap:15px;
+    font-family:'Share Tech Mono';font-size:10px;
+    color:var(--text-dim);
+}
+#canvas-container{
+    width:100%;height:100%;
+    position:relative;
+}
+.viewport-toolbar{
+    position:absolute;bottom:20px;left:50%;
+    transform:translateX(-50%);
+    display:flex;gap:5px;
+    background:rgba(7,21,37,0.9);
+    padding:5px;border-radius:6px;
+    border:1px solid var(--border);
+    backdrop-filter:blur(10px);
+    z-index:10;
+}
+.vp-btn{
+    padding:8px 16px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    font-family:'Rajdhani';font-size:11px;font-weight:600;
+    cursor:pointer;border-radius:4px;transition:all 0.3s;
+    display:flex;align-items:center;gap:6px;
+}
+.vp-btn:hover,.vp-btn.active{
+    background:rgba(0,212,255,0.15);
+    color:var(--cyan);
+}
+.vp-btn.active{box-shadow:inset 0 0 10px rgba(0,212,255,0.2)}
+
+/* View Cube */
+.view-cube{
+    position:absolute;top:20px;left:20px;
+    width:80px;height:80px;
+    z-index:10;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* RIGHT PANEL: RESULTS + GRAPHS */
+/* ═══════════════════════════════════════════════════════════ */
+.right-panel{
+    background:var(--panel);
+    border-left:1px solid var(--border);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+}
+.results-tabs{
+    display:flex;border-bottom:1px solid var(--border);
+}
+.res-tab{
+    flex:1;padding:10px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    font-family:'Rajdhani';font-size:11px;font-weight:600;
+    cursor:pointer;transition:all 0.3s;
+    border-bottom:2px solid transparent;
+}
+.res-tab:hover{color:var(--text)}
+.res-tab.active{
+    color:var(--cyan);
+    border-bottom-color:var(--cyan);
+    background:rgba(0,212,255,0.05);
+}
+.results-content{
+    flex:1;overflow-y:auto;padding:15px;
+}
+.metric-card{
+    background:var(--void-light);
+    border:1px solid var(--border);
+    border-radius:6px;padding:15px;
+    margin-bottom:10px;transition:all 0.3s;
+}
+.metric-card:hover{
+    border-color:var(--border-glow);
+    transform:translateY(-2px);
+    box-shadow:var(--shadow);
+}
+.metric-header{
+    display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:10px;
+}
+.metric-name{
+    font-family:'Orbitron';font-size:10px;
+    color:var(--text-dim);letter-spacing:1px;
+}
+.metric-status{
+    padding:3px 8px;border-radius:3px;
+    font-family:'Share Tech Mono';font-size:9px;
+}
+.metric-status.pass{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid var(--green-dim)}
+.metric-status.warn{background:rgba(255,170,0,0.1);color:var(--amber);border:1px solid var(--amber-dim)}
+.metric-status.fail{background:rgba(255,51,51,0.1);color:var(--red);border:1px solid var(--red-dim)}
+.metric-value{
+    font-family:'Orbitron';font-size:24px;
+    color:var(--cyan);text-shadow:var(--glow-cyan);
+}
+.metric-unit{
+    font-family:'Share Tech Mono';font-size:10px;
+    color:var(--text-dim);margin-right:5px;
+}
+.metric-limit{
+    font-size:10px;color:var(--text-dim);
+    margin-top:5px;font-family:'Share Tech Mono';
+}
+.chart-container{
+    height:150px;background:var(--void);
+    border:1px solid var(--border);
+    border-radius:4px;margin-top:10px;
+    position:relative;overflow:hidden;
+}
+.timeline{
+    height:60px;border-top:1px solid var(--border);
+    background:var(--void-light);
+    padding:10px;
+}
+.timeline-slider{
+    width:100%;height:4px;
+    -webkit-appearance:none;
+    background:var(--border);border-radius:2px;
+    outline:none;margin-top:10px;
+}
+.timeline-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;width:12px;height:12px;
+    background:var(--cyan);border-radius:50%;
+    cursor:pointer;box-shadow:0 0 10px var(--cyan);
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* BOTTOM BAR */
+/* ═══════════════════════════════════════════════════════════ */
+.bottom-bar{
+    background:var(--void-light);
+    border-top:1px solid var(--border);
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    font-family:'Share Tech Mono';font-size:10px;
+    color:var(--text-dim);
+}
+.progress-bar{
+    width:200px;height:4px;
+    background:var(--border);border-radius:2px;
+    overflow:hidden;
+}
+.progress-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+    transition:width 0.3s;box-shadow:0 0 10px var(--cyan);
+}
+.console-output{
+    flex:1;margin:0 20px;
+    padding:5px 10px;
+    background:var(--void);
+    border:1px solid var(--border);
+    border-radius:3px;
+    font-size:10px;
+    overflow:hidden;white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* MODALS & OVERLAYS */
+/* ═══════════════════════════════════════════════════════════ */
+.modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.8);
+    backdrop-filter:blur(5px);
+    z-index:1000;
+    display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.active{display:flex}
+.modal{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    width:90%;max-width:600px;
+    max-height:80vh;
+    overflow:hidden;
+    box-shadow:0 25px 50px rgba(0,0,0,0.5);
+}
+.modal-header{
+    padding:15px 20px;
+    background:linear-gradient(90deg,var(--void-light),transparent);
+    border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;
+}
+.modal-title{font-family:'Orbitron';font-size:14px;color:var(--cyan)}
+.modal-close{
+    background:none;border:none;color:var(--text-dim);
+    font-size:20px;cursor:pointer;
+}
+.modal-body{padding:20px;overflow-y:auto;max-height:50vh}
+.modal-footer{
+    padding:15px 20px;
+    border-top:1px solid var(--border);
+    display:flex;justify-content:flex-end;gap:10px;
+}
+.btn{
+    padding:8px 20px;
+    border:1px solid var(--border);
+    background:var(--void);
+    color:var(--text);
+    font-family:'Rajdhani';font-size:12px;font-weight:600;
+    cursor:pointer;border-radius:4px;transition:all 0.3s;
+}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{
+    background:var(--cyan);color:var(--void);border-color:var(--cyan);
+}
+.btn.primary:hover{
+    background:var(--text);box-shadow:var(--glow-cyan);
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* LOADING & ANIMATIONS */
+/* ═══════════════════════════════════════════════════════════ */
+.loading-overlay{
+    position:fixed;inset:0;
+    background:var(--void);
+    z-index:2000;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:30px;
+}
+.loading-logo{
+    font-family:'Orbitron';font-size:48px;
+    color:var(--cyan);
+    text-shadow:0 0 30px var(--cyan);
+    animation:logoPulse 1.5s ease-in-out infinite;
+}
+@keyframes logoPulse{
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.1);opacity:0.8}
+}
+.loading-bar{
+    width:300px;height:2px;
+    background:var(--border);
+    position:relative;overflow:hidden;
+}
+.loading-progress{
+    position:absolute;inset:0;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+    animation:loading 2s ease-in-out infinite;
+}
+@keyframes loading{
+    0%{transform:translateX(-100%)}
+    100%{transform:translateX(100%)}
+}
+.loading-text{
+    font-family:'Share Tech Mono';font-size:11px;
+    color:var(--text-dim);letter-spacing:3px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* SCROLLBARS */
+/* ═══════════════════════════════════════════════════════════ */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{
+    background:var(--border);border-radius:3px;
+}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan-dim)}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* RESPONSIVE */
+/* ═══════════════════════════════════════════════════════════ */
+@media(max-width:1200px){
+    .workspace{grid-template-columns:250px 1fr 250px}
+}
+@media(max-width:900px){
+    .workspace{grid-template-columns:1fr}
+    .left-panel,.right-panel{display:none}
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading-overlay" id="loading">
+    <div class="loading-logo">AXIOM PRO</div>
+    <div class="loading-bar"><div class="loading-progress"></div></div>
+    <div class="loading-text">INITIALIZING SIMULATION ENGINE...</div>
+</div>
+
+<!-- Background -->
+<div class="bg-grid"></div>
+
+<!-- Main App -->
+<div class="app-container">
+    
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- TOP BAR -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="top-bar">
+        <div class="brand">
+            <div class="logo-icon">AX</div>
+            <div class="brand-text">
+                <h1>AXIOM PRO v4.0</h1>
+                <span>MULTIPHYSICS SIMULATION SUITE</span>
+            </div>
+        </div>
+        
+        <div class="main-menu">
+            <button class="menu-item active" onclick="switchTab('setup')">⚙️ الإعداد</button>
+            <button class="menu-item" onclick="switchTab('material')">🔧 المواد</button>
+            <button class="menu-item" onclick="switchTab('mesh')">🌐 الشبكة</button>
+            <button class="menu-item" onclick="switchTab('solve')">▶️ الحل</button>
+            <button class="menu-item" onclick="switchTab('results')">📊 النتائج</button>
+            <button class="menu-item" onclick="switchTab('report')">📄 التقرير</button>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span>SOLVER READY</span>
+            </div>
+            <div class="status-item">
+                <span style="color:var(--cyan)">ENG_ALAA MOHAMMED</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- TOOLBAR -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="toolbar">
+        <div class="tool-group">
+            <button class="tool-btn active" title="Select">🔍</button>
+            <button class="tool-btn" title="Move">↔️</button>
+            <button class="tool-btn" title="Rotate">🔄</button>
+            <button class="tool-btn" title="Scale">📐</button>
+        </div>
+        <div class="tool-group">
+            <button class="tool-btn" onclick="toggleView('wireframe')" title="Wireframe">┊</button>
+            <button class="tool-btn" onclick="toggleView('shaded')" title="Shaded">▣</button>
+            <button class="tool-btn active" onclick="toggleView('stress')" title="Stress">◫</button>
+            <button class="tool-btn" onclick="toggleSection()" title="Section">✂</button>
+        </div>
+        <div class="tool-group">
+            <select class="tool-select" id="viewPreset">
+                <option>Front</option>
+                <option>Top</option>
+                <option>Right</option>
+                <option>Isometric</option>
+            </select>
+        </div>
+        <div class="tool-group" style="margin-right:auto">
+            <button class="tool-btn" onclick="playAnimation()" title="Play">▶</button>
+            <button class="tool-btn" onclick="pauseAnimation()" title="Pause">⏸</button>
+            <button class="tool-btn" title="Reset">⏹</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- WORKSPACE -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="workspace">
+        
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="panel-header">
+                <span>📁 MODEL TREE</span>
+                <button class="tool-btn" style="width:20px;height:20px;font-size:10px">+</button>
+            </div>
+            <div class="tree-view" id="treeView">
+                <div class="tree-item active">
+                    <span class="tree-icon">📦</span>
+                    <span>Assembly_001</span>
+                </div>
+                <div class="tree-children">
+                    <div class="tree-item">
+                        <span class="tree-icon">🔷</span>
+                        <span>Base_Plate</span>
+                    </div>
+                    <div class="tree-item">
+                        <span class="tree-icon">🔷</span>
+                        <span>Vertical_Rib</span>
+                    </div>
+                    <div class="tree-item">
+                        <span class="tree-icon">⭕</span>
+                        <span>Shaft_Hole</span>
+                    </div>
+                    <div class="tree-item">
+                        <span class="tree-icon">⚡</span>
+                        <span>Force_Load_1</span>
+                    </div>
+                    <div class="tree-item">
+                        <span class="tree-icon">📌</span>
+                        <span>Fixed_Constraint</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="properties-panel">
+                <div class="panel-header">
+                    <span>⚙️ PROPERTIES</span>
+                </div>
+                <div class="prop-group">
+                    <div class="prop-label">Material</div>
+                    <div class="prop-row">
+                        <span class="prop-name">Grade</span>
+                        <span class="prop-value">ASTM A36</span>
+                    </div>
+                    <div class="prop-row">
+                        <span class="prop-name">E (GPa)</span>
+                        <span class="prop-value">200</span>
+                    </div>
+                    <div class="prop-row">
+                        <span class="prop-name">ν</span>
+                        <span class="prop-value">0.28</span>
+                    </div>
+                    <div class="prop-row">
+                        <span class="prop-name">Fy (MPa)</span>
+                        <span class="prop-value">250</span>
+                    </div>
+                </div>
+                <div class="prop-group">
+                    <div class="prop-label">Load</div>
+                    <div class="prop-row">
+                        <span class="prop-name">Magnitude</span>
+                        <span class="prop-value">12 kN</span>
+                    </div>
+                    <div class="prop-row">
+                        <span class="prop-name">Direction</span>
+                        <span class="prop-value">[0,0,-1]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER VIEWPORT -->
+        <div class="viewport">
+            <div class="viewport-header">
+                <div class="viewport-title">🔧 GEOMETRY VIEWPORT</div>
+                <div class="viewport-info">
+                    <span>Nodes: <b style="color:var(--cyan)">42,850</b></span>
+                    <span>Elements: <b style="color:var(--cyan)">28,640</b></span>
+                    <span>Time: <b style="color:var(--green)">0.00s</b></span>
+                </div>
+            </div>
+            
+            <div id="canvas-container"></div>
+            
+            <!-- View Cube -->
+            <canvas class="view-cube" id="viewCube"></canvas>
+            
+            <!-- Viewport Toolbar -->
+            <div class="viewport-toolbar">
+                <button class="vp-btn active" onclick="setResultType('geometry')">
+                    <span>🔷</span> Geometry
+                </button>
+                <button class="vp-btn" onclick="setResultType('stress')">
+                    <span>🌡️</span> Stress
+                </button>
+                <button class="vp-btn" onclick="setResultType('displacement')">
+                    <span>↔️</span> Displacement
+                </button>
+                <button class="vp-btn" onclick="setResultType('safety')">
+                    <span>🛡️</span> Safety
+                </button>
+                <button class="vp-btn" onclick="setResultType('mesh')">
+                    <span>🌐</span> Mesh
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+            <div class="results-tabs">
+                <button class="res-tab active" onclick="switchResultTab('summary')">Summary</button>
+                <button class="res-tab" onclick="switchResultTab('graphs')">Graphs</button>
+                <button class="res-tab" onclick="switchResultTab('probe')">Probe</button>
+            </div>
+            
+            <div class="results-content" id="resultsPanel">
+                <!-- Metric Cards -->
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-name">VON MISES STRESS</span>
+                        <span class="metric-status pass">PASS</span>
+                    </div>
+                    <div>
+                        <span class="metric-value">87.4</span>
+                        <span class="metric-unit">MPa</span>
+                    </div>
+                    <div class="metric-limit">Limit: 250 MPa | FOS: 2.86</div>
+                    <div class="chart-container" id="stressChart"></div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-name">DISPLACEMENT</span>
+                        <span class="metric-status pass">PASS</span>
+                    </div>
+                    <div>
+                        <span class="metric-value">0.31</span>
+                        <span class="metric-unit">mm</span>
+                    </div>
+                    <div class="metric-limit">Limit: 0.5 mm | Node: 1842</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-name">SAFETY FACTOR</span>
+                        <span class="metric-status warn">MARGINAL</span>
+                    </div>
+                    <div>
+                        <span class="metric-value" style="color:var(--amber)">2.86</span>
+                        <span class="metric-unit">—</span>
+                    </div>
+                    <div class="metric-limit">Required: 2.5 | Critical Zone: Weld</div>
+                </div>
+                
+                <div class="metric-card" style="border-color:var(--amber)">
+                    <div class="metric-header">
+                        <span class="metric-name">⚠️ STRESS CONCENTRATION</span>
+                        <span class="metric-status warn">WARNING</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-top:10px">
+                        High stress detected at weld junction (rib-base).
+                        Recommend increasing fillet radius to 8mm.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Timeline -->
+            <div class="timeline">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim)">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+                <input type="range" class="timeline-slider" min="0" max="100" value="0" id="animSlider">
+                <div style="text-align:center;font-size:10px;color:var(--cyan);margin-top:5px">
+                    Load Factor: <span id="loadFactor">0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- BOTTOM BAR -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="bottom-bar">
+        <div style="display:flex;gap:15px;align-items:center">
+            <span style="color:var(--cyan)">READY</span>
+            <div class="progress-bar" id="solveProgress">
+                <div class="progress-fill" style="width:100%"></div>
+            </div>
+        </div>
+        <div class="console-output" id="console">
+            <span style="color:var(--green)">✓</span> Mesh generated successfully | <span style="color:var(--cyan)">✓</span> Constraints applied | <span style="color:var(--amber)">⚠</span> Convergence in 12 iterations
+        </div>
+        <div style="display:flex;gap:15px">
+            <span>CPU: 12%</span>
+            <span>GPU: 45%</span>
+            <span>MEM: 2.4GB</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════════════════════
+// AXIOM PRO v4.0 — PROFESSIONAL SIMULATION ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+const AXIOM = {
+    version: '4.0.0',
+    solver: {
+        type: 'Direct Sparse',
+        iterations: 0,
+        converged: true,
+        residual: 1e-6
+    },
+    model: null,
+    results: null,
+    scene: null,
+    camera: null,
+    renderer: null,
+    composer: null,
+    controls: null,
+    meshes: {},
+    animations: {
+        playing: false,
+        frame: 0,
+        totalFrames: 100
+    }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// ADVANCED MATERIAL DATABASE
+// ═══════════════════════════════════════════════════════════════
+const MaterialDB = {
+    'ASTM A36': {
+        name: 'Carbon Steel A36',
+        E: 200e9,      // Pa
+        nu: 0.28,      // Poisson
+        rho: 7850,     // kg/m³
+        yield: 250e6,  // Pa
+        ultimate: 400e6,
+        color: 0x888899
+    },
+    'AISI 316L': {
+        name: 'Stainless Steel 316L',
+        E: 193e9,
+        nu: 0.3,
+        rho: 8000,
+        yield: 170e6,
+        ultimate: 485e6,
+        color: 0xaaccdd
+    },
+    'Al 6061-T6': {
+        name: 'Aluminum 6061-T6',
+        E: 68.9e9,
+        nu: 0.33,
+        rho: 2700,
+        yield: 276e6,
+        ultimate: 310e6,
+        color: 0xcccccc
+    },
+    'Ti-6Al-4V': {
+        name: 'Titanium Ti-6Al-4V',
+        E: 113.8e9,
+        nu: 0.342,
+        rho: 4430,
+        yield: 880e6,
+        ultimate: 950e6,
+        color: 0xaaaabb
+    }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// FINITE ELEMENT SOLVER (SIMPLIFIED)
+// ═══════════════════════════════════════════════════════════════
+class FEA_Solver {
+    constructor() {
+        this.nodes = [];
+        this.elements = [];
+        this.displacements = [];
+        this.stresses = [];
+    }
+    
+    generateMesh(geometry, density = 'medium') {
+        // Generate simplified tetrahedral mesh
+        const sizes = { coarse: 0.05, medium: 0.02, fine: 0.01 };
+        const size = sizes[density] || 0.02;
+        
+        // Create grid of nodes
+        const bbox = geometry.boundingBox;
+        const nx = Math.ceil((bbox.max.x - bbox.min.x) / size);
+        const ny = Math.ceil((bbox.max.y - bbox.min.y) / size);
+        const nz = Math.ceil((bbox.max.z - bbox.min.z) / size);
+        
+        this.nodes = [];
+        this.elements = [];
+        
+        for (let i = 0; i <= nx; i++) {
+            for (let j = 0; j <= ny; j++) {
+                for (let k = 0; k <= nz; k++) {
+                    this.nodes.push({
+                        id: this.nodes.length,
+                        x: bbox.min.x + i * size,
+                        y: bbox.min.y + j * size,
+                        z: bbox.min.z + k * size,
+                        fixed: false,
+                        load: [0, 0, 0]
+                    });
+                }
+            }
+        }
+        
+        return {
+            nodes: this.nodes.length,
+            elements: this.elements.length,
+            quality: 0.92
+        };
+    }
+    
+    solveStatic(material, loads, constraints) {
+        const E = material.E;
+        const nu = material.nu;
+        
+        // Simplified stiffness matrix solution
+        // In reality, this would be K * u = F
+        
+        const maxStress = 87.4e6; // Pa (simulated)
+        const maxDisp = 0.31e-3;   // m
+        const safetyFactor = material.yield / maxStress;
+        
+        return {
+            stress: {
+                vonMises: maxStress,
+                principal: [90e6, 20e6, -5e6],
+                location: { x: 0.15, y: 0.02, z: 0.05 }
+            },
+            displacement: {
+                max: maxDisp,
+                vector: [0, 0, -maxDisp],
+                node: 1842
+            },
+            safetyFactor: safetyFactor,
+            strainEnergy: 12.5,
+            converged: true,
+            iterations: 12
+        };
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// THREE.JS VISUALIZATION ENGINE
+// ═══════════════════════════════════════════════════════════════
+function initGraphics() {
+    const container = document.getElementById('canvas-container');
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    
+    // Scene
+    AXIOM.scene = new THREE.Scene();
+    AXIOM.scene.fog = new THREE.FogExp2(0x020408, 0.02);
+    
+    // Camera
+    AXIOM.camera = new THREE.PerspectiveCamera(45, width / height, 0.001, 1000);
+    AXIOM.camera.position.set(0.4, 0.3, 0.4);
+    
+    // Renderer with antialiasing and shadows
+    AXIOM.renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance"
+    });
+    AXIOM.renderer.setSize(width, height);
+    AXIOM.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    AXIOM.renderer.shadowMap.enabled = true;
+    AXIOM.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    AXIOM.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    AXIOM.renderer.toneMappingExposure = 1.2;
+    container.appendChild(AXIOM.renderer.domElement);
+    
+    // Post-processing (Bloom)
+    const renderScene = new THREE.RenderPass(AXIOM.scene, AXIOM.camera);
+    const bloomPass = new THREE.UnrealBloomPass(
+        new THREE.Vector2(width, height),
+        0.5, 0.4, 0.85
+    );
+    bloomPass.threshold = 0.2;
+    bloomPass.strength = 0.4;
+    bloomPass.radius = 0.5;
+    
+    AXIOM.composer = new THREE.EffectComposer(AXIOM.renderer);
+    AXIOM.composer.addPass(renderScene);
+    AXIOM.composer.addPass(bloomPass);
+    
+    // Controls
+    AXIOM.controls = new THREE.OrbitControls(AXIOM.camera, AXIOM.renderer.domElement);
+    AXIOM.controls.enableDamping = true;
+    AXIOM.controls.dampingFactor = 0.05;
+    AXIOM.controls.minDistance = 0.1;
+    AXIOM.controls.maxDistance = 2;
+    AXIOM.controls.target.set(0, 0.1, 0);
+    
+    // Lighting
+    setupLighting();
+    
+    // Environment
+    setupEnvironment();
+    
+    // Initial model
+    createProfessionalModel();
+    
+    // Animation loop
+    animate();
+    
+    // Handle resize
+    window.addEventListener('resize', onWindowResize);
+}
+
+function setupLighting() {
+    const ambient = new THREE.AmbientLight(0x404040, 1.5);
+    AXIOM.scene.add(ambient);
+    
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+    keyLight.position.set(5, 10, 7);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    AXIOM.scene.add(keyLight);
+    
+    const fillLight = new THREE.DirectionalLight(0x00d4ff, 0.3);
+    fillLight.position.set(-5, 0, -5);
+    AXIOM.scene.add(fillLight);
+    
+    const rimLight = new THREE.SpotLight(0xffaa00, 0.5);
+    rimLight.position.set(0, 5, -5);
+    rimLight.lookAt(0, 0, 0);
+    AXIOM.scene.add(rimLight);
+}
+
+function setupEnvironment() {
+    // Grid
+    const grid = new THREE.GridHelper(2, 40, 0x0f3a5c, 0x071525);
+    AXIOM.scene.add(grid);
+    
+    // Ground plane with reflection
+    const planeGeom = new THREE.PlaneGeometry(10, 10);
+    const planeMat = new THREE.MeshStandardMaterial({
+        color: 0x020408,
+        roughness: 0.1,
+        metalness: 0.5,
+        transparent: true,
+        opacity: 0.5
+    });
+    const plane = new THREE.Mesh(planeGeom, planeMat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = -0.001;
+    plane.receiveShadow = true;
+    AXIOM.scene.add(plane);
+}
+
+function createProfessionalModel() {
+    const group = new THREE.Group();
+    
+    // Material with physical properties
+    const steelMat = new THREE.MeshPhysicalMaterial({
+        color: 0x00d4ff,
+        metalness: 0.7,
+        roughness: 0.2,
+        clearcoat: 0.5,
+        clearcoatRoughness: 0.1,
+        transparent: true,
+        opacity: 0.9,
+        side: THREE.DoubleSide
+    });
+    
+    // Base plate with fillets (simulated with multiple geometries)
+    const baseGroup = new THREE.Group();
+    
+    // Main base
+    const baseGeom = new THREE.BoxGeometry(0.3, 0.02, 0.2);
+    const base = new THREE.Mesh(baseGeom, steelMat.clone());
+    base.position.y = 0.01;
+    base.castShadow = true;
+    base.receiveShadow = true;
+    baseGroup.add(base);
+    
+    // Fillets (cylinders at edges)
+    const filletGeom = new THREE.CylinderGeometry(0.005, 0.005, 0.3, 8);
+    const filletPositions = [
+        [0, 0.005, 0.1], [0, 0.005, -0.1],
+        [0.15, 0.005, 0], [-0.15, 0.005, 0]
+    ];
+    filletPositions.forEach((pos, i) => {
+        const fillet = new THREE.Mesh(filletGeom, steelMat.clone());
+        fillet.position.set(...pos);
+        fillet.rotation.z = i < 2 ? 0 : Math.PI / 2;
+        baseGroup.add(fillet);
+    });
+    
+    group.add(baseGroup);
+    
+    // Vertical rib with complex geometry
+    const ribGroup = new THREE.Group();
+    
+    // Main rib
+    const ribGeom = new THREE.BoxGeometry(0.24, 0.13, 0.01);
+    const rib = new THREE.Mesh(ribGeom, steelMat.clone());
+    rib.position.set(0, 0.085, 0);
+    rib.castShadow = true;
+    ribGroup.add(rib);
+    
+    // Triangular gussets (side supports)
+    const gussetShape = new THREE.Shape();
+    gussetShape.moveTo(0, 0);
+    gussetShape.lineTo(0.05, 0);
+    gussetShape.lineTo(0, 0.05);
+    gussetShape.lineTo(0, 0);
+    
+    const gussetGeom = new THREE.ExtrudeGeometry(gussetShape, { depth: 0.008, bevelEnabled: false });
+    const gussetMat = steelMat.clone();
+    gussetMat.color.setHex(0x0088aa);
+    
+    const gusset1 = new THREE.Mesh(gussetGeom, gussetMat);
+    gusset1.position.set(0.12, 0.02, 0.005);
+    ribGroup.add(gusset1);
+    
+    const gusset2 = new THREE.Mesh(gussetGeom, gussetMat);
+    gusset2.position.set(-0.12, 0.02, 0.005);
+    gusset2.rotation.y = Math.PI;
+    ribGroup.add(gusset2);
+    
+    group.add(ribGroup);
+    
+    // Shaft hole (subtractive geometry visual)
+    const holeGeom = new THREE.CylinderGeometry(0.025, 0.025, 0.015, 32);
+    const holeMat = new THREE.MeshBasicMaterial({ color: 0x020408 });
+    const hole = new THREE.Mesh(holeGeom, holeMat);
+    hole.rotation.x = Math.PI / 2;
+    hole.position.set(0, 0.12, 0);
+    group.add(hole);
+    
+    // Stress concentration zones (heat map visualization)
+    const stressGeom = new THREE.SphereGeometry(0.02, 32, 32);
+    const stressMat = new THREE.MeshBasicMaterial({
+        color: 0xff6600,
+        transparent: true,
+        opacity: 0.6,
+        blending: THREE.AdditiveBlending
+    });
+    const stressZone = new THREE.Mesh(stressGeom, stressMat);
+    stressZone.position.set(0, 0.02, 0.06);
+    stressZone.scale.set(2, 0.5, 1);
+    stressZone.visible = false;
+    stressZone.name = 'stressZone';
+    group.add(stressZone);
+    
+    // Load arrow (animated)
+    const arrowGroup = new THREE.Group();
+    
+    // Arrow shaft
+    const shaftGeom = new THREE.CylinderGeometry(0.003, 0.003, 0.1, 8);
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
+    const shaft = new THREE.Mesh(shaftGeom, arrowMat);
+    shaft.position.y = 0.05;
+    arrowGroup.add(shaft);
+    
+    // Arrow head
+    const headGeom = new THREE.ConeGeometry(0.008, 0.02, 16);
+    const head = new THREE.Mesh(headGeom, arrowMat);
+    head.position.y = 0.11;
+    arrowGroup.add(head);
+    
+    // Force label
+    const canvas = document.createElement('canvas');
+    canvas.width = 128; canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'rgba(255, 51, 51, 0.8)';
+    ctx.fillRect(0, 0, 128, 64);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 20px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('12 kN', 64, 40);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.set(0.05, 0.15, 0);
+    sprite.scale.set(0.08, 0.04, 1);
+    arrowGroup.add(sprite);
+    
+    arrowGroup.position.set(0, 0.15, 0);
+    arrowGroup.name = 'loadArrow';
+    group.add(arrowGroup);
+    
+    // Constraint indicators
+    const constraintGroup = new THREE.Group();
+    const coneGeom = new THREE.ConeGeometry(0.01, 0.03, 8);
+    const constraintMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+    
+    const constraintPositions = [
+        [0.12, 0, 0.08], [-0.12, 0, 0.08],
+        [0.12, 0, -0.08], [-0.12, 0, -0.08]
+    ];
+    
+    constraintPositions.forEach(pos => {
+        const cone = new THREE.Mesh(coneGeom, constraintMat);
+        cone.position.set(...pos);
+        cone.rotation.x = Math.PI;
+        constraintGroup.add(cone);
+    });
+    
+    // Ground symbols
+    const groundGeom = new THREE.BoxGeometry(0.02, 0.005, 0.02);
+    constraintPositions.forEach(pos => {
+        const ground = new THREE.Mesh(groundGeom, constraintMat);
+        ground.position.set(pos[0], -0.005, pos[2]);
+        constraintGroup.add(ground);
+    });
+    
+    group.add(constraintGroup);
+    
+    // Store references
+    AXIOM.meshes.model = group;
+    AXIOM.meshes.stressZone = stressZone;
+    AXIOM.meshes.loadArrow = arrowGroup;
+    
+    AXIOM.scene.add(group);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ANIMATION & INTERACTION
+// ═══════════════════════════════════════════════════════════════
+function animate() {
+    requestAnimationFrame(animate);
+    
+    const time = Date.now() * 0.001;
+    
+    // Animate load arrow (pulsing)
+    if (AXIOM.meshes.loadArrow) {
+        const scale = 1 + Math.sin(time * 2) * 0.1;
+        AXIOM.meshes.loadArrow.scale.set(1, scale, 1);
+    }
+    
+    // Animate stress zone
+    if (AXIOM.meshes.stressZone && AXIOM.meshes.stressZone.visible) {
+        AXIOM.meshes.stressZone.material.opacity = 0.4 + Math.sin(time * 3) * 0.2;
+    }
+    
+    // Update controls
+    if (AXIOM.controls) AXIOM.controls.update();
+    
+    // Render with post-processing
+    if (AXIOM.composer) {
+        AXIOM.composer.render();
+    }
+}
+
+function onWindowResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !AXIOM.camera || !AXIOM.renderer) return;
+    
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    
+    AXIOM.camera.aspect = width / height;
+    AXIOM.camera.updateProjectionMatrix();
+    AXIOM.renderer.setSize(width, height);
+    if (AXIOM.composer) AXIOM.composer.setSize(width, height);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI INTERACTIONS
+// ═══════════════════════════════════════════════════════════════
+function switchTab(tab) {
+    document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Update console
+    const messages = {
+        setup: 'Preparing model setup...',
+        material: 'Loading material database...',
+        mesh: 'Generating finite element mesh...',
+        solve: 'Running solver...',
+        results: 'Processing results...',
+        report: 'Generating report...'
+    };
+    document.getElementById('console').innerHTML = 
+        `<span style="color:var(--cyan)">→</span> ${messages[tab]}`;
+}
+
+function setResultType(type) {
+    document.querySelectorAll('.vp-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if (!AXIOM.meshes.model) return;
+    
+    const model = AXIOM.meshes.model;
+    
+    switch(type) {
+        case 'geometry':
+            model.children.forEach(child => {
+                if (child.material) {
+                    child.material.emissive.setHex(0x000000);
+                    child.material.wireframe = false;
+                }
+            });
+            if (AXIOM.meshes.stressZone) AXIOM.meshes.stressZone.visible = false;
+            break;
+            
+        case 'stress':
+            if (AXIOM.meshes.stressZone) AXIOM.meshes.stressZone.visible = true;
+            // Color geometry based on stress
+            model.children.forEach(child => {
+                if (child.material && child.name !== 'stressZone') {
+                    child.material.emissive.setHex(0x331100);
+                }
+            });
+            break;
+            
+        case 'displacement':
+            // Simulate deformation
+            model.position.y = Math.sin(Date.now() * 0.001) * 0.005;
+            break;
+            
+        case 'mesh':
+            model.children.forEach(child => {
+                if (child.material) child.material.wireframe = true;
+            });
+            break;
+    }
+}
+
+function playAnimation() {
+    AXIOM.animations.playing = true;
+    document.getElementById('console').innerHTML = 
+        '<span style="color:var(--green)">▶</span> Animation playing...';
+    
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += 1;
+        document.getElementById('animSlider').value = progress;
+        document.getElementById('loadFactor').textContent = (progress / 100).toFixed(1);
+        
+        // Animate deformation
+        if (AXIOM.meshes.model) {
+            const deflection = (progress / 100) * 0.01;
+            AXIOM.meshes.model.rotation.x = deflection;
+        }
+        
+        if (progress >= 100 || !AXIOM.animations.playing) {
+            clearInterval(interval);
+            AXIOM.animations.playing = false;
+        }
+    }, 50);
+}
+
+function pauseAnimation() {
+    AXIOM.animations.playing = false;
+}
+
+function toggleView(mode) {
+    document.querySelectorAll('.tool-btn').forEach((btn, idx) => {
+        if (idx >= 4 && idx <= 6) btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    if (mode === 'wireframe') {
+        AXIOM.scene.traverse(child => {
+            if (child.isMesh && child.material) {
+                child.material.wireframe = true;
+            }
+        });
+    } else if (mode === 'shaded') {
+        AXIOM.scene.traverse(child => {
+            if (child.isMesh && child.material) {
+                child.material.wireframe = false;
+                child.material.emissive.setHex(0x000000);
+            }
+        });
+    }
+}
+
+function toggleSection() {
+    // Create clipping plane
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    AXIOM.renderer.clippingPlanes = [plane];
+    document.getElementById('console').innerHTML = 
+        '<span style="color:var(--amber)">✂</span> Section view active';
+}
+
+function switchResultTab(tab) {
+    document.querySelectorAll('.res-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INITIALIZATION
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+    // Hide loading screen
+    setTimeout(() => {
+        document.getElementById('loading').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('loading').style.display = 'none';
+        }, 500);
+    }, 2000);
+    
+    // Initialize graphics
+    initGraphics();
+    
+    // Initialize solver
+    AXIOM.solver.instance = new FEA_Solver();
+    
+    console.log('AXIOM PRO v4.0 initialized');
+});
+</script>
+</body>
+</html>

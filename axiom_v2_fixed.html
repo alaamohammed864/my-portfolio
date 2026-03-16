@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM v2.1 — ENG_ALAA MOHAMMED</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--void:#020408;--panel:#071525;--border:#0a2540;--cyan:#00d4ff;--amber:#ffaa00;--red:#ff3333;--green:#00ff88;--text:#c8dff0;--dim:#5a7a99;--gc:0 0 20px rgba(0,212,255,.4),0 0 60px rgba(0,212,255,.15);--ga:0 0 20px rgba(255,170,0,.4),0 0 60px rgba(255,170,0,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:var(--text);font-family:'Cairo',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;animation:gs 30s linear infinite}
+@keyframes gs{0%{background-position:0 0}100%{background-position:40px 40px}}
+.wrap{max-width:1400px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+header{padding:22px 0 16px;border-bottom:1px solid var(--border)}
+.hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.logo{display:flex;align-items:center;gap:14px}
+.hex{width:52px;height:52px;background:linear-gradient(135deg,var(--cyan),#0055aa);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:#020408;animation:hp 3s ease-in-out infinite;flex-shrink:0}
+@keyframes hp{0%,100%{box-shadow:0 0 20px rgba(0,212,255,.5)}50%{box-shadow:0 0 45px rgba(0,212,255,.95),0 0 80px rgba(0,212,255,.3)}}
+.logo h1{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:var(--cyan);text-shadow:var(--gc);letter-spacing:3px}
+.logo .sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:2px;margin-top:3px}
+.badge{background:linear-gradient(135deg,rgba(255,170,0,.1),rgba(255,170,0,.04));border:1px solid rgba(255,170,0,.3);border-radius:4px;padding:8px 16px;text-align:center}
+.badge .bl{font-family:'Share Tech Mono',monospace;font-size:9px;color:#cc7700;letter-spacing:3px;display:block;margin-bottom:2px}
+.badge .bn{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--amber);text-shadow:var(--ga);letter-spacing:2px}
+.sdot{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:1px}
+.sdot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:bl 2s ease-in-out infinite}
+.sdot.a::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:13px 20px;background:transparent;border:none;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s}
+.tab:hover{color:var(--text)}.tab.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+.sec{display:none;padding:28px 0 60px}.sec.on{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:22px;position:relative;overflow:hidden;transition:border-color .3s,transform .2s}
+.card:hover{border-color:rgba(0,212,255,.3);transform:translateY(-2px)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.st{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--cyan);margin:28px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.st::before{content:'';width:3px;height:14px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);border-radius:2px;flex-shrink:0}
+.st.a{color:var(--amber)}.st.a::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+select,input[type=text],input[type=number]{background:#010c1a;border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:12px;padding:7px 10px;border-radius:4px;width:100%;outline:none;transition:border-color .2s}
+select:focus,input:focus{border-color:rgba(0,212,255,.4)}
+option{background:#010c1a}
+textarea.tin{background:#010810;border:1px solid var(--border);color:#88bbdd;font-family:'Share Tech Mono',monospace;font-size:11px;padding:12px;border-radius:4px;width:100%;resize:vertical;min-height:200px;outline:none;line-height:1.8;direction:ltr;text-align:left;transition:border-color .2s}
+textarea.tin:focus{border-color:rgba(0,212,255,.35)}
+textarea.nlin{background:#010c1a;border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:12px;padding:12px;border-radius:4px;width:100%;resize:vertical;min-height:110px;outline:none;line-height:1.8;transition:border-color .2s}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.r2{grid-template-columns:1fr}}
+.btn-run{background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(0,212,255,.07));border:1px solid rgba(0,212,255,.4);color:var(--cyan);font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;padding:12px;border-radius:5px;cursor:pointer;width:100%;transition:all .3s}
+.btn-run:hover:not(:disabled){background:linear-gradient(135deg,rgba(0,212,255,.25),rgba(0,212,255,.12));box-shadow:var(--gc)}
+.btn-run:disabled{opacity:.45;cursor:not-allowed}
+.bsec{background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;padding:6px 12px;border-radius:3px;cursor:pointer;transition:all .2s}
+.bsec:hover{border-color:rgba(0,212,255,.3);color:var(--text)}
+.mtabs{display:flex;gap:3px;flex-wrap:wrap}
+.mtab{padding:6px 12px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;transition:all .2s}
+.mtab:hover{border-color:rgba(0,212,255,.3);color:var(--text)}
+.mtab.on{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.4);color:var(--cyan)}
+.chkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:5px;margin:6px 0}
+.ci{display:flex;align-items:center;gap:6px;padding:5px 9px;background:#010c1a;border:1px solid var(--border);border-radius:3px;cursor:pointer;user-select:none;transition:all .2s}
+.ci:hover{border-color:rgba(0,212,255,.25)}
+.ci input[type=checkbox]{accent-color:var(--cyan);width:12px;height:12px;cursor:pointer}
+.ci label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim);cursor:pointer}
+.ci:has(input:checked){border-color:rgba(0,212,255,.35);background:rgba(0,212,255,.04)}
+.ci:has(input:checked) label{color:var(--cyan)}
+.proc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:50px 20px;text-align:center}
+.sring{width:56px;height:56px;border:2px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pstep{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--cyan);letter-spacing:1px}
+.pdim{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:1px}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:50px 20px;text-align:center;opacity:.45}
+.phi{font-size:38px}.pht{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:1.5px}
+.ro{font-family:'Cairo',sans-serif;font-size:13px;line-height:1.9;color:var(--text)}
+.ro h1{font-family:'Orbitron',monospace;font-size:13px;color:var(--cyan);border-bottom:1px solid var(--border);padding-bottom:7px;margin:18px 0 10px;letter-spacing:2px}
+.ro h2{font-family:'Orbitron',monospace;font-size:11px;color:var(--amber);margin:14px 0 8px;letter-spacing:2px}
+.ro h3{font-family:'Orbitron',monospace;font-size:10px;color:var(--green);margin:12px 0 7px}
+.ro p{margin:7px 0}.ro ul,.ro ol{padding-right:20px;margin:7px 0}.ro li{margin:3px 0;font-size:12px}
+.ro strong{color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:11px}
+.ro em{color:var(--amber);font-style:normal}
+.ro code{background:#010810;border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-family:'Share Tech Mono',monospace;font-size:10px;color:#88bbdd;direction:ltr;display:inline-block}
+.ro pre{background:#010810;border:1px solid var(--border);border-radius:5px;padding:12px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#88bbdd;overflow-x:auto;direction:ltr;text-align:left;margin:10px 0;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.ro hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.ro table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0}
+.ro table th{background:rgba(0,212,255,.06);border:1px solid var(--border);padding:6px 10px;color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;text-align:right}
+.ro table td{border:1px solid var(--border);padding:6px 10px;color:var(--text)}
+.ro blockquote{border-right:3px solid var(--amber);background:rgba(255,170,0,.05);padding:9px 13px;margin:9px 0;border-radius:0 4px 4px 0;color:#ffddaa;font-size:12px}
+.alert{border-radius:5px;padding:12px 16px;margin:10px 0;display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.6}
+.alert.crit{background:rgba(255,51,51,.07);border:1px solid rgba(255,51,51,.3);color:#ffaaaa}
+.alert.warn2{background:rgba(255,170,0,.07);border:1px solid rgba(255,170,0,.3);color:#ffddaa}
+.alert.info{background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.2);color:var(--text)}
+.tokbar{display:flex;gap:12px;padding:6px 14px;background:rgba(0,212,255,.03);border-top:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:1px;flex-wrap:wrap;flex-shrink:0}
+.tokbar span{color:var(--cyan)}
+.cbtn{background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;padding:4px 10px;border-radius:3px;cursor:pointer;transition:all .2s}
+.cbtn:hover{border-color:rgba(0,212,255,.3);color:var(--cyan)}
+.cbtn.ok{color:var(--green);border-color:rgba(0,255,136,.3)}
+.fl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:3px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,212,255,.3)}
+footer{border-top:1px solid var(--border);padding:18px 0;margin-top:30px}
+.ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.fb{font-family:'Orbitron',monospace;font-size:9px;color:var(--dim);letter-spacing:2px}
+.fb span{color:var(--amber)}
+
+/* ── ENGINE LAYOUT ── */
+.engine-layout{display:grid;grid-template-columns:420px 1fr;gap:18px;margin-top:16px}
+@media(max-width:1100px){.engine-layout{grid-template-columns:1fr}}
+.inp-panel,.out-panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;display:flex;flex-direction:column}
+.panel-hdr{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.panel-title{font-family:'Orbitron',monospace;font-size:11px;color:var(--cyan);letter-spacing:2px}
+.panel-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:11px;overflow-y:auto;max-height:780px}
+.out-body{padding:16px;flex:1;overflow-y:auto;max-height:680px}
+
+/* ── 3D VIEWER ── */
+#viewer-section{margin-top:20px}
+.viewer-wrap{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.viewer-hdr{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.viewer-title{font-family:'Orbitron',monospace;font-size:11px;color:var(--cyan);letter-spacing:2px}
+.viewer-tabs{display:flex;gap:4px}
+.vtab{padding:5px 11px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s}
+.vtab:hover{color:var(--text)}.vtab.on{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.4);color:var(--cyan)}
+#three-canvas-wrap{position:relative;height:420px;background:#010810}
+#three-canvas-wrap canvas{display:block;width:100%!important;height:100%!important}
+.viewer-legend{display:flex;align-items:center;gap:6px;padding:6px 14px;border-top:1px solid var(--border);flex-wrap:wrap}
+.leg-bar{height:12px;width:160px;border-radius:2px;background:linear-gradient(90deg,#0000ff,#00ffff,#00ff00,#ffff00,#ff0000);flex-shrink:0}
+.leg-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:1px}
+.leg-min,.leg-max{font-family:'Share Tech Mono',monospace;font-size:9px}
+.leg-min{color:#4488ff}.leg-max{color:#ff4444}
+.viewer-controls{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--border);flex-wrap:wrap;align-items:center}
+.vc-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:1px}
+.vc-btn{padding:4px 10px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s}
+.vc-btn:hover{border-color:rgba(0,212,255,.3);color:var(--cyan)}
+.vc-btn.active{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.4);color:var(--cyan)}
+.viewer-info{padding:8px 14px;border-top:1px solid var(--border);display:flex;gap:18px;flex-wrap:wrap}
+.vi-item{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim)}
+.vi-item span{color:var(--cyan)}
+
+/* ── HUD overlays ── */
+.canvas-overlay{position:absolute;pointer-events:none;font-family:'Share Tech Mono',monospace;font-size:9px}
+.hud-tl{top:10px;right:10px;color:rgba(0,212,255,.6);text-align:right;line-height:1.8}
+.hud-bl{bottom:10px;right:10px;color:rgba(0,212,255,.4);text-align:right}
+.force-label{position:absolute;color:#ffaa00;font-size:9px;pointer-events:none;transform:translate(-50%,-50%);text-shadow:0 0 6px rgba(255,170,0,.8)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="hdr">
+    <div class="logo">
+      <div class="hex">AX</div>
+      <div>
+        <h1>AXIOM v2.1</h1>
+        <div class="sub">SOLIDWORKS 2022 — AI MULTIPHYSICS + 3D VISUALIZATION ENGINE</div>
+      </div>
+    </div>
+    <div class="badge">
+      <span class="bl">LICENSED ENGINEER</span>
+      <div class="bn">ENG_ALAA MOHAMMED</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div class="sdot">SYSTEM ONLINE</div>
+      <div class="sdot a">CLAUDE API READY</div>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="goTab('engine',this)">⚙️ محرك التحليل</button>
+  <button class="tab" onclick="goTab('viewer3d',this)">🧊 عارض 3D</button>
+  <button class="tab" onclick="goTab('history',this)">📁 السجل</button>
+</div>
+
+<!-- MULTI-PROVIDER API BAR -->
+<div id="apikey-bar" style="background:rgba(0,212,255,.04);border:1px solid var(--border);border-radius:6px;padding:14px 18px;margin:14px 0">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+    <div style="width:3px;height:14px;background:var(--cyan);border-radius:2px;box-shadow:0 0 8px var(--cyan)"></div>
+    <span style="font-family:'Orbitron',monospace;font-size:10px;color:var(--cyan);letter-spacing:3px">AI PROVIDER CONFIGURATION</span>
+    <span id="keystat" style="margin-right:auto;font-family:'Share Tech Mono',monospace;font-size:9px;padding:2px 8px;border-radius:3px;background:rgba(255,51,51,.1);color:var(--red);border:1px solid rgba(255,51,51,.3)">NOT CONFIGURED</span>
+  </div>
+  <div style="display:grid;grid-template-columns:200px 1fr auto auto;gap:10px;align-items:center;flex-wrap:wrap" id="provider-grid">
+    <div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">PROVIDER</div>
+      <select id="ai-provider" onchange="onProviderChange()" style="background:#010c1a;border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:10px;padding:7px 10px;border-radius:4px;width:100%;outline:none">
+        <option value="gemini">Google Gemini (Free)</option>
+        <option value="anthropic">Anthropic Claude</option>
+        <option value="openai">OpenAI GPT</option>
+        <option value="openrouter">OpenRouter (100+ Models)</option>
+        <option value="groq">Groq (Fast &amp; Free)</option>
+        <option value="mistral">Mistral AI</option>
+        <option value="cohere">Cohere</option>
+        <option value="together">Together AI</option>
+        <option value="custom">Custom / Local (Ollama...)</option>
+      </select>
+    </div>
+    <div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">MODEL</div>
+      <input type="text" id="ai-model" placeholder="gemini-2.0-flash" style="background:#010c1a;border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:10px;padding:7px 10px;border-radius:4px;width:100%;outline:none">
+    </div>
+    <div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">API KEY</div>
+      <div style="display:flex;gap:4px">
+        <input type="password" id="apikey" placeholder="AIza..." style="width:200px;background:#010810;border:1px solid rgba(0,212,255,.2);color:#aaddff;font-family:'Share Tech Mono',monospace;font-size:10px;padding:7px 10px;border-radius:4px;outline:none" oninput="saveKey()">
+        <button onclick="toggleKeyVis()" style="background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;padding:6px 9px;border-radius:3px;cursor:pointer;white-space:nowrap">&#128065;</button>
+      </div>
+    </div>
+    <div id="custom-url-wrap" style="display:none">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">ENDPOINT URL</div>
+      <input type="text" id="custom-url" placeholder="http://localhost:11434/v1" style="width:220px;background:#010810;border:1px solid rgba(0,212,255,.2);color:#aaddff;font-family:'Share Tech Mono',monospace;font-size:10px;padding:7px 10px;border-radius:4px;outline:none">
+    </div>
+  </div>
+  <div id="provider-hint" style="margin-top:10px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);line-height:1.8"></div>
+</div>
+
+<!-- ══ ENGINE ══ -->
+<div id="sec-engine" class="sec on">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+    <div class="st" style="margin:0">محرك AXIOM — التحليل الهندسي الحقيقي</div>
+    <div class="mtabs">
+      <button class="mtab on" onclick="setMode('json',this)">JSON مخصص</button>
+      <button class="mtab" onclick="setMode('natural',this)">وصف طبيعي</button>
+      <button class="mtab" onclick="setMode('quick',this)">تحليل سريع</button>
+    </div>
+  </div>
+
+  <div class="engine-layout">
+    <!-- INPUT -->
+    <div class="inp-panel">
+      <div class="panel-hdr">
+        <div class="panel-title">بيانات التحليل</div>
+        <div style="display:flex;gap:5px">
+          <button class="bsec" onclick="loadEx()">مثال</button>
+          <button class="bsec" onclick="clrIn()">مسح</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- JSON MODE -->
+        <div id="m-json">
+          <div class="fl">مدخل JSON</div>
+          <textarea class="tin" id="jin" placeholder='{
+  "session": {
+    "engineer_name": "ENG_ALAA MOHAMMED",
+    "project_name": "اسم المشروع",
+    "unit_system": "SI",
+    "industry": "industrial",
+    "report_language": "ar"
+  },
+  "model": { "name": "Part_001", "type": "part" },
+  "materials": [{
+    "name": "Carbon Steel",
+    "standard": "ASTM", "grade": "A36",
+    "properties": {
+      "yield_strength_MPa": 250,
+      "elastic_modulus_GPa": 200,
+      "density_kg_m3": 7850,
+      "fatigue_limit_MPa": 115
+    }
+  }],
+  "boundary_conditions": {
+    "fixtures": [{"type":"fixed","location":"base face"}],
+    "loads": [{"type":"force","magnitude":10000,"unit":"N","direction":[0,0,-1],"load_case":"static"}]
+  },
+  "analysis_requested": { "structural_static": true },
+  "design_criteria": {
+    "min_factor_of_safety": 2.5,
+    "max_deformation_mm": 1.0
+  }
+}'></textarea>
+        </div>
+        <!-- NATURAL MODE -->
+        <div id="m-natural" style="display:none">
+          <div class="fl">وصف المشروع الهندسي</div>
+          <textarea class="nlin" id="nlin" placeholder="صف قطعتك الهندسية بالتفصيل...&#10;مثال: أريد تحليل حامل فولاذي ASTM A36 يتحمل قوة رأسية 15 كيلونيوتن. مثبّت تثبيتاً صلباً من الأسفل. أحتاج التحقق من FOS (حد 2.5) والتشوه الأقصى (2 ملم) والإعياء."></textarea>
+          <div class="fl" style="margin-top:8px">التحليلات المطلوبة</div>
+          <div class="chkg">
+            <div class="ci"><input type="checkbox" id="nc1" checked><label for="nc1">STRUCTURAL STATIC</label></div>
+            <div class="ci"><input type="checkbox" id="nc2"><label for="nc2">THERMAL</label></div>
+            <div class="ci"><input type="checkbox" id="nc3"><label for="nc3">MODAL</label></div>
+            <div class="ci"><input type="checkbox" id="nc4"><label for="nc4">FATIGUE</label></div>
+            <div class="ci"><input type="checkbox" id="nc5"><label for="nc5">BUCKLING</label></div>
+            <div class="ci"><input type="checkbox" id="nc6"><label for="nc6">CFD</label></div>
+            <div class="ci"><input type="checkbox" id="nc7"><label for="nc7">WELD</label></div>
+            <div class="ci"><input type="checkbox" id="nc8"><label for="nc8">PRESSURE VESSEL</label></div>
+          </div>
+          <div class="r2">
+            <div><div class="fl">المادة</div>
+              <select id="nmat">
+                <option>Carbon Steel ASTM A36</option>
+                <option>Stainless Steel 316L</option>
+                <option>Aluminum 6061-T6</option>
+                <option>Titanium Ti-6Al-4V</option>
+              </select>
+            </div>
+            <div><div class="fl">المعيار</div>
+              <select id="nstd"><option>ASME</option><option>AISC</option><option>EN 1993</option><option>ISO</option><option>AWS D1.1</option></select>
+            </div>
+          </div>
+        </div>
+        <!-- QUICK MODE -->
+        <div id="m-quick" style="display:none">
+          <div class="r2">
+            <div><div class="fl">اسم المشروع</div><input type="text" id="qp" placeholder="My Project"></div>
+            <div><div class="fl">نوع القطعة</div>
+              <select id="qt"><option value="part">Part</option><option value="assembly">Assembly</option><option value="weldment">Weldment</option><option value="pressure_vessel">Pressure Vessel</option></select>
+            </div>
+          </div>
+          <div class="r2">
+            <div><div class="fl">المادة</div>
+              <select id="qm">
+                <option value="A36">Carbon Steel A36 — Fy=250MPa</option>
+                <option value="A572">High-Strength A572 — Fy=345MPa</option>
+                <option value="316L">Stainless 316L — Fy=170MPa</option>
+                <option value="6061">Aluminum 6061-T6 — Fy=276MPa</option>
+                <option value="Ti6Al4V">Titanium Ti-6Al-4V — Fy=880MPa</option>
+              </select>
+            </div>
+            <div><div class="fl">الصناعة</div>
+              <select id="qi"><option>industrial</option><option>aerospace</option><option>automotive</option><option>civil</option><option>marine</option></select>
+            </div>
+          </div>
+          <div class="r2">
+            <div><div class="fl">قوة التحميل (N)</div><input type="number" id="ql" value="10000"></div>
+            <div><div class="fl">اتجاه القوة</div>
+              <select id="qd">
+                <option value="0,0,-1">Z− رأسي لأسفل</option>
+                <option value="1,0,0">X+ أفقي</option>
+                <option value="0,1,0">Y+ جانبي</option>
+                <option value="0,0,1">Z+ رأسي لأعلى</option>
+              </select>
+            </div>
+          </div>
+          <div class="r2">
+            <div><div class="fl">FOS المطلوب</div><input type="number" id="qf" value="2.5" step="0.5"></div>
+            <div><div class="fl">الحد الأقصى للتشوه (mm)</div><input type="number" id="qdef" value="1.0" step="0.5"></div>
+          </div>
+          <div class="fl">التحليلات</div>
+          <div class="chkg">
+            <div class="ci"><input type="checkbox" id="qc1" checked><label for="qc1">STRUCTURAL STATIC</label></div>
+            <div class="ci"><input type="checkbox" id="qc2"><label for="qc2">FATIGUE</label></div>
+            <div class="ci"><input type="checkbox" id="qc3"><label for="qc3">BUCKLING</label></div>
+            <div class="ci"><input type="checkbox" id="qc4"><label for="qc4">MODAL</label></div>
+          </div>
+          <div><div class="fl">معلومات إضافية</div>
+            <textarea class="nlin" id="qextra" style="min-height:60px" placeholder="أي تفاصيل إضافية..."></textarea>
+          </div>
+        </div>
+        <!-- COMMON -->
+        <div class="r2">
+          <div><div class="fl">لغة التقرير</div>
+            <select id="rlang"><option value="ar">العربية</option><option value="en">English</option></select>
+          </div>
+          <div><div class="fl">معيار التصميم</div>
+            <select id="rstd"><option>ASME</option><option>AISC</option><option>EN 1993</option><option>ISO</option><option>AWS D1.1</option><option>FAA</option><option>DNV</option></select>
+          </div>
+        </div>
+        <button class="btn-run" id="runbtn" onclick="runAnalysis()">⚙️ تشغيل التحليل — AXIOM v2.1</button>
+        <div style="margin-top:4px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);text-align:center">بعد التحليل: اذهب لتبويب 🧊 عارض 3D لرؤية التشوه والقوى</div>
+      </div>
+    </div>
+    <!-- OUTPUT -->
+    <div class="out-panel">
+      <div class="panel-hdr">
+        <div class="panel-title">نتائج AXIOM</div>
+        <div style="display:flex;gap:5px">
+          <button class="cbtn" id="copybtn" onclick="doCopy()" style="display:none">نسخ</button>
+          <button class="bsec" id="savebtn" onclick="doSave()" style="display:none">حفظ</button>
+        </div>
+      </div>
+      <div class="out-body" id="outbody">
+        <div class="ph">
+          <div class="phi">⚙️</div>
+          <div class="pht">أدخل البيانات واضغط تشغيل</div>
+          <div style="font-size:10px;color:var(--dim);margin-top:5px;font-family:'Cairo',sans-serif;max-width:300px">يدعم: إجهاد هيكلي، حراري، اهتزاز، إعياء، انبعاج، CFD، تقييم لحامات، أوعية ضغط</div>
+        </div>
+      </div>
+      <div class="tokbar" id="tokbar" style="display:none">
+        <div>الرموز: <span id="tokcount">—</span></div>
+        <div>الوقت: <span id="toktime">—</span></div>
+        <div>المهندس: <span>ENG_ALAA MOHAMMED</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 3D VIEWER ══ -->
+<div id="sec-viewer3d" class="sec">
+  <div class="st">عارض التحليل ثلاثي الأبعاد — AXIOM 3D FEA VIEWER</div>
+  <div class="alert info"><span>ℹ️</span><div>قم بتشغيل التحليل أولاً ثم ارجع هنا لرؤية توزيع الإجهاد والتشوه والقوى ثلاثي الأبعاد. اسحب للدوران، عجلة الماوس للتكبير.</div></div>
+
+  <div class="viewer-wrap">
+    <div class="viewer-hdr">
+      <div class="viewer-title">🧊 AXIOM 3D — FEA VISUALIZATION</div>
+      <div class="viewer-tabs">
+        <button class="vtab on" onclick="setVMode('stress',this)">Von Mises</button>
+        <button class="vtab" onclick="setVMode('deform',this)">تشوه</button>
+        <button class="vtab" onclick="setVMode('fos',this)">FOS Map</button>
+        <button class="vtab" onclick="setVMode('wireframe',this)">Wireframe</button>
+      </div>
+    </div>
+
+    <div id="three-canvas-wrap">
+      <!-- HUD overlays -->
+      <div class="canvas-overlay hud-tl" id="hud-tl">
+        AXIOM v2.1<br>
+        ENG_ALAA MOHAMMED<br>
+        <span id="hud-mode" style="color:var(--amber)">Von Mises Stress</span>
+      </div>
+      <div class="canvas-overlay hud-bl" id="hud-bl">
+        Drag: Rotate &nbsp;|&nbsp; Scroll: Zoom &nbsp;|&nbsp; Right: Pan
+      </div>
+    </div>
+
+    <div class="viewer-legend">
+      <div class="leg-label">MIN</div>
+      <div class="leg-min" id="leg-min">0.0 MPa</div>
+      <div class="leg-bar"></div>
+      <div class="leg-max" id="leg-max">250 MPa</div>
+      <div class="leg-label">MAX</div>
+      <div style="margin-right:auto"></div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim)">SCALE: <span id="def-scale" style="color:var(--cyan)">×100</span></div>
+    </div>
+
+    <div class="viewer-controls">
+      <div class="vc-label">القطعة:</div>
+      <button class="vc-btn active" id="btn-bracket" onclick="loadModel('bracket',this)">Bracket</button>
+      <button class="vc-btn" id="btn-beam" onclick="loadModel('beam',this)">Beam</button>
+      <button class="vc-btn" id="btn-vessel" onclick="loadModel('vessel',this)">Pressure Vessel</button>
+      <button class="vc-btn" id="btn-shaft" onclick="loadModel('shaft',this)">Shaft</button>
+      <div style="margin-right:8px"></div>
+      <div class="vc-label">قوة:</div>
+      <button class="vc-btn active" id="btn-forces" onclick="toggleForces(this)">FORCES ON</button>
+      <button class="vc-btn active" id="btn-fixtures" onclick="toggleFixtures(this)">FIXTURES ON</button>
+      <button class="vc-btn active" id="btn-deform" onclick="toggleDeform(this)">DEFORM ON</button>
+    </div>
+
+    <div class="viewer-info">
+      <div class="vi-item">Max Stress: <span id="vi-stress">—</span></div>
+      <div class="vi-item">Max Deform: <span id="vi-def">—</span></div>
+      <div class="vi-item">FOS: <span id="vi-fos">—</span></div>
+      <div class="vi-item">Elements: <span id="vi-elem">—</span></div>
+      <div class="vi-item">Material: <span id="vi-mat">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div id="sec-history" class="sec">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+    <div class="st" style="margin:0">سجل التحليلات</div>
+    <button class="bsec" onclick="clrHist()">مسح الكل</button>
+  </div>
+  <div id="histlist"></div>
+</div>
+
+<footer>
+  <div class="ft">
+    <div class="fb">AXIOM v2.1 — <span>ENG_ALAA MOHAMMED</span> — SOLIDWORKS 2022 AI ENGINE</div>
+    <div class="fb">MULTIPHYSICS ANALYSIS + 3D FEA VISUALIZATION</div>
+  </div>
+</footer>
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let mode = 'json';
+let lastResult = '';
+let hist = JSON.parse(localStorage.getItem('axh') || '[]');
+let t0 = 0;
+let analysisData = null; // parsed analysis results for 3D
+let viewerInitialized = false;
+
+// ═══════════════════════════════════════════════
+//  THREE.JS 3D VIEWER
+// ═══════════════════════════════════════════════
+let renderer, scene, camera, animId;
+let modelGroup, forceArrows, fixtureGroup, deformGroup;
+let showForces = true, showFixtures = true, showDeform = true;
+let currentVMode = 'stress';
+let currentModel = 'bracket';
+let isDragging = false, prevMouse = {x:0,y:0};
+let spherical = {theta:0.6, phi:1.0, radius:3.5};
+
+const MODELS = {
+  bracket: { name:'Steel Bracket', stress:145.3, def:0.42, fos:1.72, mat:'ASTM A36', elem:28640,
+    geo: () => buildBracket() },
+  beam:    { name:'Cantilever Beam', stress:89.7, def:1.23, fos:2.79, mat:'ASTM A36', elem:15200,
+    geo: () => buildBeam() },
+  vessel:  { name:'Pressure Vessel', stress:210.5, def:0.18, fos:1.19, mat:'304 SS', elem:42000,
+    geo: () => buildVessel() },
+  shaft:   { name:'Rotating Shaft', stress:55.2, def:0.08, fos:4.52, mat:'4140 Steel', elem:18500,
+    geo: () => buildShaft() },
+};
+
+function initThree() {
+  const wrap = document.getElementById('three-canvas-wrap');
+  const W = wrap.clientWidth || 800;
+  const H = 420;
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  wrap.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x010810);
+  scene.fog = new THREE.Fog(0x010810, 8, 20);
+
+  camera = new THREE.PerspectiveCamera(45, W / H, 0.01, 100);
+  updateCamera();
+
+  // Lighting
+  const amb = new THREE.AmbientLight(0x112233, 0.8);
+  scene.add(amb);
+  const dir = new THREE.DirectionalLight(0x00d4ff, 1.2);
+  dir.position.set(3, 5, 4);
+  dir.castShadow = true;
+  scene.add(dir);
+  const dir2 = new THREE.DirectionalLight(0xffaa00, 0.4);
+  dir2.position.set(-3, -2, -4);
+  scene.add(dir2);
+  const pt = new THREE.PointLight(0x00ff88, 0.6, 8);
+  pt.position.set(0, 3, 0);
+  scene.add(pt);
+
+  // Grid
+  const grid = new THREE.GridHelper(10, 20, 0x0a2540, 0x0a2540);
+  grid.position.y = -1.2;
+  scene.add(grid);
+
+  // Mouse controls
+  const canvas = renderer.domElement;
+  canvas.addEventListener('mousedown', e => { isDragging = true; prevMouse = {x:e.clientX, y:e.clientY}; });
+  canvas.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const dx = (e.clientX - prevMouse.x) * 0.01;
+    const dy = (e.clientY - prevMouse.y) * 0.01;
+    if (e.buttons === 1) { spherical.theta -= dx; spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi + dy)); }
+    prevMouse = {x:e.clientX, y:e.clientY};
+    updateCamera();
+  });
+  canvas.addEventListener('mouseup', () => isDragging = false);
+  canvas.addEventListener('wheel', e => { spherical.radius = Math.max(1.5, Math.min(8, spherical.radius + e.deltaY * 0.005)); updateCamera(); e.preventDefault(); }, {passive:false});
+
+  // Touch
+  let lastTouch = null;
+  canvas.addEventListener('touchstart', e => { lastTouch = e.touches[0]; });
+  canvas.addEventListener('touchmove', e => {
+    if (!lastTouch || e.touches.length !== 1) return;
+    const dx = (e.touches[0].clientX - lastTouch.clientX) * 0.012;
+    const dy = (e.touches[0].clientY - lastTouch.clientY) * 0.012;
+    spherical.theta -= dx; spherical.phi = Math.max(0.1, Math.min(Math.PI-0.1, spherical.phi + dy));
+    lastTouch = e.touches[0]; updateCamera(); e.preventDefault();
+  }, {passive:false});
+  canvas.addEventListener('touchend', () => { lastTouch = null; });
+
+  loadModel('bracket', document.getElementById('btn-bracket'));
+
+  window.addEventListener('resize', () => {
+    const W2 = wrap.clientWidth;
+    renderer.setSize(W2, H);
+    camera.aspect = W2 / H;
+    camera.updateProjectionMatrix();
+  });
+
+  viewerInitialized = true;
+  animate();
+}
+
+function updateCamera() {
+  const x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+  const y = spherical.radius * Math.cos(spherical.phi);
+  const z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+  camera.position.set(x, y, z);
+  camera.lookAt(0, 0, 0);
+}
+
+function animate() {
+  animId = requestAnimationFrame(animate);
+  // Slow auto-rotate when idle
+  if (!isDragging) spherical.theta += 0.002;
+  updateCamera();
+  renderer.render(scene, camera);
+}
+
+// ─── MODEL BUILDERS ───
+function stressColor(t) {
+  // t: 0..1 → blue→cyan→green→yellow→red
+  const colors = [
+    new THREE.Color(0x0000ff),
+    new THREE.Color(0x00ffff),
+    new THREE.Color(0x00ff00),
+    new THREE.Color(0xffff00),
+    new THREE.Color(0xff0000),
+  ];
+  const s = t * (colors.length - 1);
+  const i = Math.floor(s), f = s - i;
+  const c = colors[Math.min(i, colors.length-1)].clone();
+  if (i < colors.length - 1) c.lerp(colors[i+1], f);
+  return c;
+}
+
+function stressGeo(geo, mode, stressMax, stressMin) {
+  const pos = geo.attributes.position;
+  const count = pos.count;
+  const colors = [];
+  // Apply per-vertex stress based on Y height (simulate stress gradient)
+  const bbox = new THREE.Box3().setFromBufferAttribute(pos);
+  for (let i = 0; i < count; i++) {
+    const y = pos.getY(i);
+    let t;
+    if (mode === 'stress') {
+      // Stress: higher at base, lower at top
+      t = 1.0 - (y - bbox.min.y) / (bbox.max.y - bbox.min.y + 0.001);
+      t = Math.pow(t, 1.5);
+    } else if (mode === 'deform') {
+      // Deform: higher at free end
+      t = (y - bbox.min.y) / (bbox.max.y - bbox.min.y + 0.001);
+    } else if (mode === 'fos') {
+      // FOS map: invert stress
+      const st = 1.0 - (y - bbox.min.y) / (bbox.max.y - bbox.min.y + 0.001);
+      t = st > 0.6 ? 0.9 : st > 0.4 ? 0.5 : 0.1; // red/amber/green
+    } else {
+      t = 0.3;
+    }
+    const c = stressColor(mode === 'fos' ? t : t);
+    colors.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return geo;
+}
+
+function makeMat(wf) {
+  if (wf) return new THREE.MeshBasicMaterial({color:0x00d4ff, wireframe:true, transparent:true, opacity:0.5});
+  return new THREE.MeshPhongMaterial({vertexColors:true, shininess:60, transparent:true, opacity:0.92, side:THREE.DoubleSide});
+}
+
+function buildBracket() {
+  const g = new THREE.Group();
+  // Base plate
+  const base = new THREE.BoxGeometry(2.4, 0.16, 1.6, 8, 2, 6);
+  base.translate(0, -0.82, 0);
+  // Rib
+  const rib = new THREE.BoxGeometry(0.08, 1.04, 1.4, 2, 8, 5);
+  // Front flange
+  const flange = new THREE.BoxGeometry(2.4, 0.8, 0.12, 8, 4, 2);
+  flange.translate(0, -0.34, -0.74);
+  // Hole
+  const holePath = new THREE.CylinderGeometry(0.2, 0.2, 0.14, 16);
+  holePath.translate(0, -0.82, 0);
+
+  const geos = [base, rib, flange];
+  geos.forEach(geo => {
+    const mat = makeMat(currentVMode === 'wireframe');
+    stressGeo(geo, currentVMode, 145.3, 0);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    g.add(mesh);
+  });
+  // Hole cylinder (dark)
+  const holeMesh = new THREE.Mesh(holePath, new THREE.MeshPhongMaterial({color:0x010810}));
+  g.add(holeMesh);
+  return g;
+}
+
+function buildBeam() {
+  const g = new THREE.Group();
+  const beam = new THREE.BoxGeometry(0.3, 2.4, 0.2, 2, 12, 2);
+  beam.translate(0, 0.2, 0);
+  stressGeo(beam, currentVMode, 89.7, 0);
+  const mat = makeMat(currentVMode === 'wireframe');
+  g.add(new THREE.Mesh(beam, mat));
+  return g;
+}
+
+function buildVessel() {
+  const g = new THREE.Group();
+  const body = new THREE.CylinderGeometry(0.7, 0.7, 2.0, 24, 8);
+  const capT = new THREE.SphereGeometry(0.7, 24, 12, 0, Math.PI*2, 0, Math.PI/2);
+  capT.translate(0, 1.0, 0);
+  const capB = new THREE.SphereGeometry(0.7, 24, 12, 0, Math.PI*2, Math.PI/2, Math.PI/2);
+  capB.translate(0, -1.0, 0);
+  [body, capT, capB].forEach(geo => {
+    stressGeo(geo, currentVMode, 210.5, 0);
+    const mat = makeMat(currentVMode === 'wireframe');
+    g.add(new THREE.Mesh(geo, mat));
+  });
+  return g;
+}
+
+function buildShaft() {
+  const g = new THREE.Group();
+  const shaft = new THREE.CylinderGeometry(0.18, 0.18, 2.4, 20, 10);
+  stressGeo(shaft, currentVMode, 55.2, 0);
+  const mat = makeMat(currentVMode === 'wireframe');
+  g.add(new THREE.Mesh(shaft, mat));
+  // Keyway
+  const key = new THREE.BoxGeometry(0.06, 0.24, 0.06, 1, 4, 1);
+  key.translate(0.18, 0, 0);
+  stressGeo(key, currentVMode, 55.2, 0);
+  g.add(new THREE.Mesh(key, mat.clone()));
+  return g;
+}
+
+// ─── FORCE ARROWS ───
+function makeArrow(dir, origin, length, color, label) {
+  const g = new THREE.Group();
+  const nDir = new THREE.Vector3(...dir).normalize();
+  // Shaft
+  const shaftLen = length * 0.75;
+  const shaft = new THREE.CylinderGeometry(0.015, 0.015, shaftLen, 8);
+  shaft.translate(0, shaftLen / 2, 0);
+  const shaftMesh = new THREE.Mesh(shaft, new THREE.MeshBasicMaterial({color}));
+  // Arrowhead
+  const head = new THREE.ConeGeometry(0.05, length * 0.25, 8);
+  head.translate(0, shaftLen + length * 0.125, 0);
+  const headMesh = new THREE.Mesh(head, new THREE.MeshBasicMaterial({color}));
+
+  g.add(shaftMesh, headMesh);
+  g.position.set(...origin);
+  // Orient along direction
+  const up = new THREE.Vector3(0, 1, 0);
+  if (Math.abs(nDir.dot(up)) < 0.9999) {
+    const q = new THREE.Quaternion().setFromUnitVectors(up, nDir);
+    g.quaternion.copy(q);
+  } else if (nDir.y < 0) {
+    g.rotation.z = Math.PI;
+  }
+  return g;
+}
+
+function buildForces(modelKey) {
+  const fg = new THREE.Group();
+  const fx = new THREE.Group();
+
+  if (modelKey === 'bracket' || modelKey === 'beam') {
+    // Downward force arrow
+    const arr = makeArrow([0,-1,0], [0, 1.4, 0], 0.8, 0xffaa00, 'F=12kN');
+    fg.add(arr);
+    // Side distributed load indicators
+    for (let i = -0.5; i <= 0.5; i += 0.25) {
+      const sm = makeArrow([0,-1,0], [i, 0.9, 0], 0.4, 0xff6600, '');
+      fg.add(sm);
+    }
+  } else if (modelKey === 'vessel') {
+    // Internal pressure arrows pointing outward
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+      const r = 0.72;
+      const arr = makeArrow([Math.sin(a),0,Math.cos(a)], [0, 0, 0], 0.5, 0xff3333, '');
+      fg.add(arr);
+    }
+    // Top pressure
+    fg.add(makeArrow([0,1,0], [0,1.1,0], 0.5, 0xff3333, 'P=2.4MPa'));
+  } else if (modelKey === 'shaft') {
+    // Torque indicator — circular arrows
+    const tq = makeArrow([1,0,0], [0,0.8,0], 0.5, 0xffaa00, 'T=450Nm');
+    fg.add(tq);
+    // Radial force
+    fg.add(makeArrow([1,0,0], [0,0,0], 0.7, 0xff6600, 'Fr=3kN'));
+  }
+
+  // Fixture indicators (blue triangles at base)
+  const fxGeom = new THREE.ConeGeometry(0.08, 0.15, 3);
+  fxGeom.translate(0, -0.075, 0);
+  const fxMat = new THREE.MeshBasicMaterial({color:0x0055ff});
+  for (let x = -0.8; x <= 0.8; x += 0.4) {
+    for (let z = -0.6; z <= 0.6; z += 0.4) {
+      const tri = new THREE.Mesh(fxGeom.clone(), fxMat);
+      tri.position.set(x, -0.95, z);
+      tri.rotation.z = Math.PI;
+      fx.add(tri);
+    }
+  }
+  // Fixture hatch lines
+  const lineMat = new THREE.LineBasicMaterial({color:0x0044cc});
+  for (let x = -1.0; x <= 1.0; x += 0.2) {
+    const pts = [new THREE.Vector3(x,-1.05,-0.7),new THREE.Vector3(x-0.2,-1.05,0.7)];
+    fx.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+  }
+
+  return {forceGroup: fg, fixtureGroup: fx};
+}
+
+// Deformation ghost
+function buildDeformGhost(modelKey) {
+  const d = new THREE.Group();
+  // Simplified deformed ghost
+  let geo;
+  if (modelKey === 'bracket' || modelKey === 'beam') {
+    geo = new THREE.BoxGeometry(0.3, 2.4, 0.2, 2, 12, 2);
+    geo.translate(0.08, 0.2, 0); // shift = deformed
+  } else if (modelKey === 'vessel') {
+    geo = new THREE.CylinderGeometry(0.74, 0.68, 2.05, 24, 8); // slightly bulged
+  } else {
+    geo = new THREE.CylinderGeometry(0.185, 0.175, 2.42, 20, 10); // slight bend
+  }
+  const mat = new THREE.MeshBasicMaterial({color:0x00ff88, wireframe:true, transparent:true, opacity:0.15});
+  d.add(new THREE.Mesh(geo, mat));
+  return d;
+}
+
+function loadModel(key, btn) {
+  currentModel = key;
+  ['btn-bracket','btn-beam','btn-vessel','btn-shaft'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.remove('active');
+  });
+  if (btn) btn.classList.add('active');
+
+  // Clear old model
+  if (modelGroup) scene.remove(modelGroup);
+  if (forceArrows) scene.remove(forceArrows);
+  if (fixtureGroup) scene.remove(fixtureGroup);
+  if (deformGroup) scene.remove(deformGroup);
+
+  const M = MODELS[key];
+
+  // Main model
+  modelGroup = MODELS[key].geo();
+  scene.add(modelGroup);
+
+  // Forces & fixtures
+  const {forceGroup, fixtureGroup: fg} = buildForces(key);
+  forceArrows = forceGroup;
+  fixtureGroup = fg;
+  scene.add(forceArrows);
+  scene.add(fixtureGroup);
+  forceArrows.visible = showForces;
+  fixtureGroup.visible = showFixtures;
+
+  // Deform ghost
+  deformGroup = buildDeformGhost(key);
+  scene.add(deformGroup);
+  deformGroup.visible = showDeform;
+
+  // Update HUD info
+  document.getElementById('vi-stress').textContent = M.stress + ' MPa';
+  document.getElementById('vi-def').textContent = M.def + ' mm';
+  const fos = M.fos;
+  const fosEl = document.getElementById('vi-fos');
+  fosEl.textContent = fos.toFixed(2);
+  fosEl.style.color = fos < 1 ? '#ff3333' : fos < 2 ? '#ffaa00' : '#00ff88';
+  document.getElementById('vi-elem').textContent = M.elem.toLocaleString();
+  document.getElementById('vi-mat').textContent = M.mat;
+
+  // Legend
+  const maxS = M.stress;
+  document.getElementById('leg-min').textContent = '0.0 MPa';
+  document.getElementById('leg-max').textContent = maxS.toFixed(1) + ' MPa';
+
+  updateLegend();
+}
+
+function setVMode(vm, btn) {
+  currentVMode = vm;
+  document.querySelectorAll('.vtab').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+
+  const modeNames = {stress:'Von Mises Stress', deform:'Deformation Map', fos:'Factor of Safety', wireframe:'Wireframe'};
+  document.getElementById('hud-mode').textContent = modeNames[vm] || vm;
+
+  updateLegend();
+  loadModel(currentModel, null);
+}
+
+function updateLegend() {
+  const M = MODELS[currentModel];
+  if (currentVMode === 'deform') {
+    document.getElementById('leg-min').textContent = '0.00 mm';
+    document.getElementById('leg-max').textContent = M.def + ' mm';
+    document.getElementById('def-scale').textContent = '×200';
+  } else if (currentVMode === 'fos') {
+    document.getElementById('leg-min').textContent = 'FOS=1.0 FAIL';
+    document.getElementById('leg-max').textContent = 'FOS=4+ PASS';
+    document.getElementById('def-scale').textContent = '—';
+  } else {
+    document.getElementById('leg-min').textContent = '0.0 MPa';
+    document.getElementById('leg-max').textContent = M.stress + ' MPa';
+    document.getElementById('def-scale').textContent = '×100';
+  }
+}
+
+function toggleForces(btn) {
+  showForces = !showForces;
+  if (forceArrows) forceArrows.visible = showForces;
+  btn.textContent = 'FORCES ' + (showForces ? 'ON' : 'OFF');
+  btn.classList.toggle('active', showForces);
+}
+function toggleFixtures(btn) {
+  showFixtures = !showFixtures;
+  if (fixtureGroup) fixtureGroup.visible = showFixtures;
+  btn.textContent = 'FIXTURES ' + (showFixtures ? 'ON' : 'OFF');
+  btn.classList.toggle('active', showFixtures);
+}
+function toggleDeform(btn) {
+  showDeform = !showDeform;
+  if (deformGroup) deformGroup.visible = showDeform;
+  btn.textContent = 'DEFORM ' + (showDeform ? 'ON' : 'OFF');
+  btn.classList.toggle('active', showDeform);
+}
+
+// ═══════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════
+function goTab(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('sec-' + id).classList.add('on');
+  btn.classList.add('on');
+  if (id === 'history') renderHist();
+  if (id === 'viewer3d' && !viewerInitialized) {
+    setTimeout(initThree, 80);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  MODES
+// ═══════════════════════════════════════════════
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mtab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('m-json').style.display = m === 'json' ? 'block' : 'none';
+  document.getElementById('m-natural').style.display = m === 'natural' ? 'block' : 'none';
+  document.getElementById('m-quick').style.display = m === 'quick' ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════════
+//  EXAMPLE
+// ═══════════════════════════════════════════════
+function loadEx() {
+  document.getElementById('jin').value = JSON.stringify({
+    session: { engineer_name:"ENG_ALAA MOHAMMED", project_name:"Shaft Support Bracket", unit_system:"SI", industry:"industrial", report_language:"ar" },
+    model: { name:"Bracket_v1", type:"weldment", geometry:{ bounding_box:{x:0.30,y:0.20,z:0.15} } },
+    materials: [{ component:"all", name:"Carbon Steel", standard:"ASTM", grade:"A36",
+      properties:{ density_kg_m3:7850, elastic_modulus_GPa:200, poisson_ratio:0.28,
+        yield_strength_MPa:250, ultimate_tensile_strength_MPa:400, fatigue_limit_MPa:115 } }],
+    mesh: { total_nodes:42850, total_elements:28640, element_type:"tetrahedral",
+      mesh_quality:{ aspect_ratio_max:6.2, jacobian_min:0.82, failed_elements:0 } },
+    boundary_conditions: {
+      fixtures: [{ type:"fixed", location:"base plate bottom face", dof_constrained:["Tx","Ty","Tz","Rx","Ry","Rz"] }],
+      loads: [{ type:"force", location:"shaft bore center", direction:[0,0,-1], magnitude:12000, unit:"N", load_case:"static" }]
+    },
+    analysis_requested: { structural_static:true, fatigue:true, weld_assessment:true },
+    design_criteria: { min_factor_of_safety:2.5, max_deformation_mm:0.5, certification_standard:"AISC" }
+  }, null, 2);
+}
+
+function clrIn() {
+  document.getElementById('jin').value = '';
+  try { document.getElementById('nlin').value = ''; } catch(e) {}
+  setOut('<div class="ph"><div class="phi">⚙️</div><div class="pht">أدخل البيانات واضغط تشغيل</div></div>');
+  document.getElementById('copybtn').style.display = 'none';
+  document.getElementById('savebtn').style.display = 'none';
+  document.getElementById('tokbar').style.display = 'none';
+}
+
+function setOut(html) { document.getElementById('outbody').innerHTML = html; }
+
+// ═══════════════════════════════════════════════
+//  BUILD PROMPT
+// ═══════════════════════════════════════════════
+function buildPrompt() {
+  const lang = document.getElementById('rlang').value;
+  const std = document.getElementById('rstd').value;
+  let data = '';
+
+  if (mode === 'json') {
+    const raw = document.getElementById('jin').value.trim();
+    if (!raw) throw new Error('الرجاء إدخال بيانات JSON');
+    try { JSON.parse(raw); } catch(e) { throw new Error('صياغة JSON غير صحيحة: ' + e.message); }
+    data = raw;
+  } else if (mode === 'natural') {
+    const desc = document.getElementById('nlin').value.trim();
+    if (!desc) throw new Error('الرجاء إدخال وصف المشروع');
+    const a = {};
+    if (document.getElementById('nc1').checked) a.structural_static = true;
+    if (document.getElementById('nc2').checked) a.thermal_steady = true;
+    if (document.getElementById('nc3').checked) a.modal_vibration = true;
+    if (document.getElementById('nc4').checked) a.fatigue = true;
+    if (document.getElementById('nc5').checked) a.buckling = true;
+    if (document.getElementById('nc6').checked) a.cfd_external = true;
+    if (document.getElementById('nc7').checked) a.weld_assessment = true;
+    if (document.getElementById('nc8').checked) a.pressure_vessel = true;
+    data = `وصف نصي:\n${desc}\n\nالتحليلات: ${JSON.stringify(a)}\nالمادة: ${document.getElementById('nmat').value}\nالمعيار: ${document.getElementById('nstd').value}\nالمهندس: ENG_ALAA MOHAMMED`;
+  } else {
+    const proj = document.getElementById('qp').value || 'Engineering Analysis';
+    const a = {};
+    if (document.getElementById('qc1').checked) a.structural_static = true;
+    if (document.getElementById('qc2').checked) a.fatigue = true;
+    if (document.getElementById('qc3').checked) a.buckling = true;
+    if (document.getElementById('qc4').checked) a.modal_vibration = true;
+    data = JSON.stringify({
+      session: { engineer_name:'ENG_ALAA MOHAMMED', project_name:proj, unit_system:'SI', industry:document.getElementById('qi').value, report_language:lang },
+      model: { type: document.getElementById('qt').value },
+      materials: [{ grade:document.getElementById('qm').value, standard:'ASTM' }],
+      boundary_conditions: {
+        fixtures: [{ type:'fixed', location:'base face' }],
+        loads: [{ type:'force', magnitude:parseFloat(document.getElementById('ql').value)||10000,
+          direction: document.getElementById('qd').value.split(',').map(Number), unit:'N', load_case:'static' }]
+      },
+      analysis_requested: a,
+      design_criteria: { min_factor_of_safety:parseFloat(document.getElementById('qf').value)||2.5,
+        max_deformation_mm:parseFloat(document.getElementById('qdef').value)||1.0,
+        certification_standard:std },
+      extra_notes: document.getElementById('qextra').value
+    }, null, 2);
+  }
+
+  const langLine = lang === 'ar'
+    ? 'أجب باللغة العربية. احتفظ بالمصطلحات التقنية بالإنجليزية (Von Mises, FOS, Reynolds Number, إلخ).'
+    : 'Respond entirely in English.';
+
+  return `You are AXIOM — an elite multiphysics engineering analysis AI integrated into SolidWorks 2022. Engineer: ENG_ALAA MOHAMMED.
+
+${langLine}
+
+MANDATORY CHAIN-OF-THOUGHT:
+1. DATA VALIDATION: JSON completeness, material plausibility, BC logic, unit consistency, mesh quality (AR<10, Jac>0.1, failed=0).
+2. PHYSICS COUPLING MAP: Cross-analysis interactions.
+3. FAILURE MODE HYPOTHESIS: Vulnerable geometry, dominant failure mechanism.
+4. STANDARDS: Auto-select: ${std}
+
+FAILURE CRITERIA:
+- Ductile metals → Von Mises | Brittle → Modified Mohr | Fatigue → Goodman + Miner's Rule
+
+EMERGENCY PROTOCOLS:
+- FOS < 1.0 → 🚨 CRITICAL FAILURE WARNING + root cause + minimum fix
+- Mesh AR>10 or Jac<0.1 → Flag before analysis
+- Max strain > 0.002 → Alert nonlinear behavior
+- Missing data → List exactly what's needed
+
+OUTPUT STRUCTURE (markdown):
+## ⚙️ تفعيل AXIOM v2.1
+(header: model, analyses count, standard, ENG_ALAA MOHAMMED)
+
+## 📋 1. التحقق من صحة البيانات
+(✅/⚠️/❌ checklist)
+
+## ⚠️ 2. تنبيهات الاقتران الفيزيائي
+(cross-analysis couplings or "لا اقترانات مكتشفة")
+
+## 📊 3. نتائج التحليل
+(For EACH analysis: results table — Parameter | Value | Unit | Limit | Status)
+(Include formulas used, critical zone locations)
+
+## 🔧 4. توصيات التصميم
+(Priority 1 CRITICAL, Priority 2 IMPORTANT, Priority 3 OPTIMIZATION)
+
+## 📐 5. مراجعة المواد
+(PASS / MARGINAL / INSUFFICIENT + alternatives if needed)
+
+## 🏁 6. الحكم النهائي
+(✅ PASS / ⚠️ MARGINAL / ❌ FAIL — 2-3 sentence judgment + Confidence level)
+
+PRECISION RULES:
+- Use actual formulas: σ_VM = √(σ₁²−σ₁σ₂+σ₂²+3τ²), FOS = Fy/σ_VM
+- Round to 3 significant figures with units
+- Never fabricate material properties
+- Never skip safety warnings
+
+INPUT DATA:
+${data}`;
+}
+
+// ═══════════════════════════════════════════════
+//  RUN ANALYSIS — FIXED API CALL
+// ═══════════════════════════════════════════════
+async function runAnalysis() {
+  const btn = document.getElementById('runbtn');
+  let prompt;
+  try { prompt = buildPrompt(); }
+  catch(e) {
+    setOut(`<div class="alert crit"><span>❌</span><div>${e.message}</div></div>`);
+    return;
+  }
+
+  btn.disabled = true;
+  t0 = Date.now();
+
+  const steps = [
+    'STEP 1 — DATA VALIDATION...',
+    'STEP 2 — PHYSICS COUPLING MAP...',
+    'STEP 3 — FAILURE HYPOTHESIS...',
+    'STEP 4 — STANDARDS SELECTION...',
+    'COMPUTING RESULTS...',
+    'GENERATING REPORT...'
+  ];
+  let si = 0;
+  setOut(`<div class="proc"><div class="sring"></div><div class="pstep" id="pstep">${steps[0]}</div><div class="pdim">AXIOM v2.1 — Chain-of-Thought Processing</div></div>`);
+  const timer = setInterval(() => {
+    si = (si + 1) % steps.length;
+    const el = document.getElementById('pstep');
+    if (el) el.textContent = steps[si];
+  }, 1200);
+
+  try {
+    const text = await callAI(prompt);
+    clearInterval(timer);
+    lastResult = text;
+
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    const tokens = (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0);
+
+    setOut(`<div class="ro">${md(text)}</div>`);
+    document.getElementById('copybtn').style.display = 'inline-flex';
+    document.getElementById('savebtn').style.display = 'inline-flex';
+    document.getElementById('tokbar').style.display = 'flex';
+    document.getElementById('tokcount').textContent = tokens.toLocaleString();
+    document.getElementById('toktime').textContent = elapsed + 's';
+
+    // Show hint to open 3D viewer
+    const hint = document.createElement('div');
+    hint.className = 'alert info';
+    hint.style.marginTop = '12px';
+    hint.innerHTML = '<span>🧊</span><div>اذهب لتبويب <b>عارض 3D</b> لرؤية نتائج التحليل ثلاثي الأبعاد مع القوى والتشوه</div>';
+    document.getElementById('outbody').appendChild(hint);
+
+  } catch(e) {
+    clearInterval(timer);
+    setOut(`<div class="alert crit"><span>❌</span><div><b>خطأ في الاتصال بـ API:</b> ${e.message}<br><br><small style="color:var(--dim)">تأكد من أن مفتاح API صحيح وأن الاتصال بالإنترنت يعمل.</small></div></div>`);
+  }
+
+  btn.disabled = false;
+}
+
+// ═══════════════════════════════════════════════
+//  MARKDOWN RENDERER
+// ═══════════════════════════════════════════════
+function md(t) {
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```[\w]*\n?([\s\S]*?)```/g, (_,c) => `<pre>${c.trim()}</pre>`)
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/^## (.+)$/gm,'<h1>$1</h1>')
+    .replace(/^### (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^#### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/^---+$/gm,'<hr>')
+    .replace(/^\|(.+)\|$/gm, row => {
+      const cells = row.split('|').filter(c => c.trim());
+      if (cells.every(c => /^[-:\s]+$/.test(c))) return '';
+      return '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
+    })
+    .replace(/(<tr>[\s\S]*?<\/tr>)+/g, m => `<table>${m}</table>`)
+    .replace(/^\s*[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+    .replace(/^\d+\. (.+)$/gm,'<oli>$1</oli>')
+    .replace(/(<oli>[\s\S]*?<\/oli>\n?)+/g, m => `<ol>${m.replace(/<\/?oli>/g,'<li>').replace(/<\/li>/g,'</li>')}</ol>`)
+    .replace(/\n\n+/g,'</p><p>')
+    .replace(/^(?!<[htubopd])(.+)$/gm, l => l ? `<p>${l}</p>` : '')
+    .replace(/<p><\/p>/g,'')
+    .replace(/✅/g,'<span style="color:var(--green)">✅</span>')
+    .replace(/⚠️/g,'<span style="color:var(--amber)">⚠️</span>')
+    .replace(/❌/g,'<span style="color:var(--red)">❌</span>')
+    .replace(/🚨/g,'<span style="color:var(--red)">🚨</span>');
+}
+
+// ═══════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════
+async function doCopy() {
+  try {
+    await navigator.clipboard.writeText(lastResult);
+    const b = document.getElementById('copybtn');
+    b.textContent = '✅ تم'; b.classList.add('ok');
+    setTimeout(() => { b.textContent = 'نسخ'; b.classList.remove('ok'); }, 2000);
+  } catch(e) {}
+}
+
+function doSave() {
+  if (!lastResult) return;
+  let proj = 'تحليل هندسي';
+  try {
+    if (mode === 'json') {
+      const j = JSON.parse(document.getElementById('jin').value);
+      proj = j.session?.project_name || j.model?.name || proj;
+    } else if (mode === 'quick') {
+      proj = document.getElementById('qp')?.value || proj;
+    }
+  } catch(e) {}
+  hist.unshift({ id:Date.now(), project:proj, time:new Date().toLocaleString('ar'), result:lastResult, sum:lastResult.substring(0,120)+'...' });
+  if (hist.length > 15) hist.pop();
+  localStorage.setItem('axh', JSON.stringify(hist));
+  const b = document.getElementById('savebtn');
+  b.textContent = '✅ محفوظ';
+  setTimeout(() => b.textContent = 'حفظ', 1500);
+}
+
+function renderHist() {
+  const el = document.getElementById('histlist');
+  if (!hist.length) {
+    el.innerHTML = `<div class="ph" style="opacity:.4"><div class="phi">📁</div><div class="pht">لا يوجد سجل بعد</div></div>`;
+    return;
+  }
+  el.innerHTML = hist.map(h => `
+    <div style="padding:11px 14px;border:1px solid var(--border);border-radius:4px;margin-bottom:8px;cursor:pointer;background:#010c1a;transition:border-color .2s" onmouseover="this.style.borderColor='rgba(0,212,255,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="loadHist(${h.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan)">${h.project}</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim)">${h.time}</div>
+      </div>
+      <div style="font-size:11px;color:var(--dim)">${h.sum}</div>
+    </div>
+  `).join('');
+}
+
+function loadHist(id) {
+  const e = hist.find(h => h.id === id);
+  if (!e) return;
+  lastResult = e.result;
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('sec-engine').classList.add('on');
+  document.querySelectorAll('.tab')[0].classList.add('on');
+  setOut(`<div class="ro">${md(e.result)}</div>`);
+  document.getElementById('copybtn').style.display = 'inline-flex';
+  document.getElementById('savebtn').style.display = 'inline-flex';
+  document.getElementById('tokbar').style.display = 'flex';
+  document.getElementById('toktime').textContent = 'من السجل';
+}
+
+function clrHist() {
+  if (!confirm('مسح جميع السجلات؟')) return;
+  hist = []; localStorage.removeItem('axh'); renderHist();
+}
+
+// ═══════════════════════════════════════════════
+//  MULTI-PROVIDER AI ENGINE
+// ═══════════════════════════════════════════════
+const PROVIDERS = {
+  gemini: {
+    name: 'Google Gemini',
+    defaultModel: 'gemini-2.0-flash',
+    models: ['gemini-2.0-flash','gemini-2.0-flash-lite','gemini-1.5-pro','gemini-1.5-flash','gemini-1.5-flash-8b'],
+    placeholder: 'AIzaSy...',
+    hint: '🆓 مجاني — احصل على مفتاح من: <a href="https://aistudio.google.com" target="_blank" style="color:var(--cyan)">aistudio.google.com</a> ← Get API Key',
+    call: async (key, model, prompt) => {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{maxOutputTokens:4000} })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'Gemini error ' + r.status);
+      return d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+  },
+  anthropic: {
+    name: 'Anthropic Claude',
+    defaultModel: 'claude-sonnet-4-6',
+    models: ['claude-sonnet-4-6','claude-opus-4-6','claude-haiku-4-5-20251001','claude-3-5-sonnet-20241022','claude-3-haiku-20240307'],
+    placeholder: 'sk-ant-api03-...',
+    hint: '💳 مدفوع — احصل على مفتاح من: <a href="https://console.anthropic.com" target="_blank" style="color:var(--cyan)">console.anthropic.com</a>',
+    call: async (key, model, prompt) => {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'Claude error ' + r.status);
+      return d.content?.map(c=>c.text||'').join('') || '';
+    }
+  },
+  openai: {
+    name: 'OpenAI GPT',
+    defaultModel: 'gpt-4o-mini',
+    models: ['gpt-4o-mini','gpt-4o','gpt-4-turbo','gpt-3.5-turbo','o1-mini','o3-mini'],
+    placeholder: 'sk-...',
+    hint: '💳 مدفوع — احصل على مفتاح من: <a href="https://platform.openai.com" target="_blank" style="color:var(--cyan)">platform.openai.com</a>',
+    call: async (key, model, prompt) => {
+      let r, d;
+      try {
+        r = await fetch('https://api.openai.com/v1/chat/completions', {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+          body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+        });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.error?.message || 'OpenAI error ' + r.status);
+        return d.choices?.[0]?.message?.content || '';
+      } catch(e) {
+        if (e.name === 'TypeError' || String(e).includes('Failed to fetch')) {
+          r = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.openai.com/v1/chat/completions'), {
+            method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+            body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+          });
+          d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || 'OpenAI proxy error ' + r.status);
+          return d.choices?.[0]?.message?.content || '';
+        }
+        throw e;
+      }
+    }
+  },
+  openrouter: {
+    name: 'OpenRouter (100+ Models)',
+    defaultModel: 'google/gemini-2.0-flash-exp:free',
+    models: ['google/gemini-2.0-flash-exp:free','meta-llama/llama-3.3-70b-instruct:free','mistralai/mistral-7b-instruct:free','deepseek/deepseek-r1:free','qwen/qwen-2.5-72b-instruct:free','anthropic/claude-3.5-sonnet','openai/gpt-4o-mini'],
+    placeholder: 'sk-or-v1-...',
+    hint: '🆓 بعض الموديلات مجانية — احصل على مفتاح من: <a href="https://openrouter.ai" target="_blank" style="color:var(--cyan)">openrouter.ai</a>',
+    call: async (key, model, prompt) => {
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'HTTP-Referer':'https://axiom.engineering'},
+        body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'OpenRouter error ' + r.status);
+      return d.choices?.[0]?.message?.content || '';
+    }
+  },
+  groq: {
+    name: 'Groq (Fast & Free Tier)',
+    defaultModel: 'llama-3.3-70b-versatile',
+    models: ['llama-3.3-70b-versatile','llama-3.1-70b-versatile','llama-3.1-8b-instant','mixtral-8x7b-32768','gemma2-9b-it','llama3-70b-8192'],
+    placeholder: 'gsk_...',
+    hint: '🆓 طبقة مجانية سخية جداً — احصل على مفتاح من: <a href="https://console.groq.com" target="_blank" style="color:var(--cyan)">console.groq.com</a> — يستخدم CORS proxy تلقائياً إذا احتاج',
+    call: async (key, model, prompt) => {
+      // Groq blocks direct browser requests (CORS) — route through OpenRouter proxy
+      // OR use direct with mode:'cors' and proper headers
+      let r, d;
+      try {
+        r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+          body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+        });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.error?.message || 'Groq error ' + r.status);
+        return d.choices?.[0]?.message?.content || '';
+      } catch(e) {
+        // CORS fallback: use a public CORS proxy
+        if (e.name === 'TypeError' || String(e).includes('CORS') || String(e).includes('Failed to fetch')) {
+          r = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.groq.com/openai/v1/chat/completions'), {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+            body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+          });
+          d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || 'Groq proxy error ' + r.status);
+          return d.choices?.[0]?.message?.content || '';
+        }
+        throw e;
+      }
+    }
+  },
+  mistral: {
+    name: 'Mistral AI',
+    defaultModel: 'mistral-small-latest',
+    models: ['mistral-small-latest','mistral-medium-latest','mistral-large-latest','open-mistral-7b','open-mixtral-8x7b'],
+    placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+    hint: '💳 بعض الموديلات مجانية — احصل على مفتاح من: <a href="https://console.mistral.ai" target="_blank" style="color:var(--cyan)">console.mistral.ai</a>',
+    call: async (key, model, prompt) => {
+      let r, d;
+      try {
+        r = await fetch('https://api.mistral.ai/v1/chat/completions', {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+          body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+        });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.error?.message || 'Mistral error ' + r.status);
+        return d.choices?.[0]?.message?.content || '';
+      } catch(e) {
+        if (e.name === 'TypeError' || String(e).includes('Failed to fetch')) {
+          r = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.mistral.ai/v1/chat/completions'), {
+            method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+            body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+          });
+          d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || 'Mistral proxy error ' + r.status);
+          return d.choices?.[0]?.message?.content || '';
+        }
+        throw e;
+      }
+    }
+  },
+  cohere: {
+    name: 'Cohere',
+    defaultModel: 'command-r-plus',
+    models: ['command-r-plus','command-r','command','command-light'],
+    placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+    hint: '🆓 طبقة مجانية متاحة — احصل على مفتاح من: <a href="https://dashboard.cohere.com" target="_blank" style="color:var(--cyan)">dashboard.cohere.com</a>',
+    call: async (key, model, prompt) => {
+      let r, d;
+      const body = JSON.stringify({ model, message: prompt, max_tokens:4000 });
+      const headers = {'Content-Type':'application/json','Authorization':'Bearer '+key};
+      try {
+        r = await fetch('https://api.cohere.ai/v1/chat', { method:'POST', headers, body });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.message || 'Cohere error ' + r.status);
+        return d.text || '';
+      } catch(e) {
+        if (e.name === 'TypeError' || String(e).includes('Failed to fetch')) {
+          r = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.cohere.ai/v1/chat'), { method:'POST', headers, body });
+          d = await r.json();
+          if (!r.ok) throw new Error(d.message || 'Cohere proxy error ' + r.status);
+          return d.text || '';
+        }
+        throw e;
+      }
+    }
+  },
+  together: {
+    name: 'Together AI',
+    defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
+    models: ['meta-llama/Llama-3.3-70B-Instruct-Turbo','meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo','Qwen/Qwen2.5-72B-Instruct-Turbo','deepseek-ai/DeepSeek-R1','mistralai/Mixtral-8x7B-Instruct-v0.1'],
+    placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+    hint: '💳 رصيد مجاني عند التسجيل — احصل على مفتاح من: <a href="https://api.together.ai" target="_blank" style="color:var(--cyan)">api.together.ai</a>',
+    call: async (key, model, prompt) => {
+      let r, d;
+      try {
+        r = await fetch('https://api.together.xyz/v1/chat/completions', {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+          body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+        });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.error?.message || 'Together error ' + r.status);
+        return d.choices?.[0]?.message?.content || '';
+      } catch(e) {
+        if (e.name === 'TypeError' || String(e).includes('Failed to fetch')) {
+          r = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.together.xyz/v1/chat/completions'), {
+            method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+            body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+          });
+          d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || 'Together proxy error ' + r.status);
+          return d.choices?.[0]?.message?.content || '';
+        }
+        throw e;
+      }
+    }
+  },
+  custom: {
+    name: 'Custom / Local (Ollama, LM Studio...)',
+    defaultModel: 'llama3',
+    models: ['llama3','llama3:70b','mistral','mixtral','codellama','phi3','gemma2','qwen2.5'],
+    placeholder: 'optional-key',
+    hint: '🖥️ يعمل مع Ollama / LM Studio / أي خادم OpenAI-compatible — أدخل URL الخادم المحلي',
+    call: async (key, model, prompt) => {
+      const url = (document.getElementById('custom-url').value.trim() || 'http://localhost:11434/v1') + '/chat/completions';
+      const headers = {'Content-Type':'application/json'};
+      if (key) headers['Authorization'] = 'Bearer ' + key;
+      const r = await fetch(url, {
+        method:'POST', headers,
+        body: JSON.stringify({ model, max_tokens:4000, messages:[{role:'user',content:prompt}] })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'Custom API error ' + r.status);
+      return d.choices?.[0]?.message?.content || '';
+    }
+  }
+};
+
+function onProviderChange() {
+  const pid = document.getElementById('ai-provider').value;
+  const p = PROVIDERS[pid];
+  if (!p) return;
+  // Update model input with datalist
+  const modelInp = document.getElementById('ai-model');
+  modelInp.value = p.defaultModel;
+  modelInp.placeholder = p.defaultModel;
+  // Update API key placeholder
+  document.getElementById('apikey').placeholder = p.placeholder;
+  // Show/hide custom URL
+  document.getElementById('custom-url-wrap').style.display = pid === 'custom' ? 'block' : 'none';
+  // Update hint
+  document.getElementById('provider-hint').innerHTML = p.hint;
+  // Update model datalist
+  let dl = document.getElementById('model-list');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'model-list'; document.body.appendChild(dl); }
+  dl.innerHTML = p.models.map(m => `<option value="${m}">`).join('');
+  modelInp.setAttribute('list', 'model-list');
+  saveKey();
+}
+
+function saveKey() {
+  const k = document.getElementById('apikey').value.trim();
+  const pid = document.getElementById('ai-provider').value;
+  const stat = document.getElementById('keystat');
+  const needsKey = pid !== 'custom' || k;
+  if (k || pid === 'custom') {
+    try { sessionStorage.setItem('axiom_key', k); sessionStorage.setItem('axiom_provider', pid);
+          sessionStorage.setItem('axiom_model', document.getElementById('ai-model').value); } catch(e) {}
+    stat.textContent = '✅ READY';
+    stat.style.background = 'rgba(0,255,136,.1)';
+    stat.style.color = 'var(--green)';
+    stat.style.borderColor = 'rgba(0,255,136,.3)';
+  } else {
+    stat.textContent = 'NOT CONFIGURED';
+    stat.style.background = 'rgba(255,51,51,.1)';
+    stat.style.color = 'var(--red)';
+    stat.style.borderColor = 'rgba(255,51,51,.3)';
+  }
+}
+
+function toggleKeyVis() {
+  const inp = document.getElementById('apikey');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+async function callAI(prompt) {
+  const pid = document.getElementById('ai-provider').value;
+  const key = document.getElementById('apikey').value.trim();
+  const model = (document.getElementById('ai-model').value.trim()) || PROVIDERS[pid]?.defaultModel || '';
+  const p = PROVIDERS[pid];
+  if (!p) throw new Error('مزوّد غير معروف: ' + pid);
+  if (!key && pid !== 'custom') throw new Error('أدخل مفتاح API أولاً');
+  return await p.call(key, model, prompt);
+}
+
+// ═══════════════════════════════════════════════
+//  INIT — Auto-load 3D viewer
+// ═══════════════════════════════════════════════
+window.addEventListener('load', () => {
+  try {
+    const pid = sessionStorage.getItem('axiom_provider');
+    const k   = sessionStorage.getItem('axiom_key');
+    const mdl = sessionStorage.getItem('axiom_model');
+    if (pid) document.getElementById('ai-provider').value = pid;
+    onProviderChange();
+    if (k)   { document.getElementById('apikey').value = k; }
+    if (mdl) { document.getElementById('ai-model').value = mdl; }
+    if (k || pid === 'custom') saveKey();
+  } catch(e) { onProviderChange(); }
+  // Three.js initializes lazily when viewer tab opens
+});
+</script>
+</body>
+</html>

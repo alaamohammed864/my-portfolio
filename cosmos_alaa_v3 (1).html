@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSMOS AR — Eng. Alaa Mohammed</title>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cyan:#00ffff;--gold:#ffcc44;--green:#00ff88;
+  --red:#ff3355;--purple:#cc66ff;
+  --bg:#00000c;--panel:rgba(0,6,22,0.88);--border:rgba(0,200,255,0.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);overflow:hidden;font-family:'Tajawal',sans-serif;cursor:none}
+
+/* Three.js canvas */
+#three-canvas{position:fixed;top:0;left:0;z-index:1}
+
+/* Hand overlay canvas — draws on top */
+#hand-canvas{
+  position:fixed;top:0;left:0;
+  width:100vw;height:100vh;
+  z-index:10;pointer-events:none;
+}
+
+#input-video{display:none}
+
+/* ══ CURSOR ══ */
+#cursor{position:fixed;width:18px;height:18px;border:1.5px solid var(--cyan);border-radius:50%;
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+  transition:all .12s;box-shadow:0 0 10px var(--cyan)}
+#cursor::after{content:'';position:absolute;width:4px;height:4px;background:var(--cyan);
+  border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+#cursor.g1{border-color:#88ffff}
+#cursor.g2{width:26px;height:26px;border-color:var(--red);box-shadow:0 0 14px var(--red)}
+#cursor.g2::after{background:var(--red)}
+#cursor.g3{width:24px;height:24px;border-color:var(--gold);box-shadow:0 0 14px var(--gold)}
+#cursor.g3::after{background:var(--gold)}
+#cursor.g4{width:22px;height:22px;border-color:var(--green);box-shadow:0 0 12px var(--green)}
+#cursor.g4::after{background:var(--green)}
+#cursor.g5{width:30px;height:30px;border-color:var(--purple);box-shadow:0 0 18px var(--purple)}
+#cursor.g5::after{background:var(--purple)}
+#cursor.g6{width:24px;height:24px;border-color:#ff8c00;box-shadow:0 0 14px #ff8c00;border-style:solid}
+#cursor.g6::after{background:#ff8c00}
+#cursor.gfist{width:28px;height:28px;border-color:#fff;border-style:dashed;box-shadow:0 0 12px #fff}
+#cursor.gfist::after{background:#fff}
+
+/* ══ LOADING ══ */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:500;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .9s}
+#loading.out{opacity:0;pointer-events:none}
+.ld-sys{position:relative;width:100px;height:100px;margin-bottom:28px}
+.ld-sun2{position:absolute;width:22px;height:22px;background:radial-gradient(circle,#ffee88,#ff8800);
+  border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);
+  box-shadow:0 0 24px #ffaa00,0 0 50px #ff660033}
+.ld-p{position:absolute;border-radius:50%;top:50%;left:50%}
+.ld-p:nth-child(2){width:9px;height:9px;background:#4488ff;box-shadow:0 0 8px #4488ff;animation:ldo 1.1s linear infinite;transform-origin:0 0}
+.ld-p:nth-child(3){width:7px;height:7px;background:#ff4422;animation:ldo 1.8s linear infinite reverse;transform-origin:0 0}
+.ld-p:nth-child(4){width:6px;height:6px;background:#ddcc88;animation:ldo 2.6s linear infinite;transform-origin:0 0}
+@keyframes ldo{from{transform:rotate(0)translateX(44px)rotate(0)}to{transform:rotate(360deg)translateX(44px)rotate(-360deg)}}
+.ld-title{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:var(--gold);
+  letter-spacing:6px;text-shadow:0 0 22px var(--gold);margin-bottom:6px}
+.ld-name{font-family:'Orbitron',monospace;font-size:.65rem;color:rgba(0,200,255,.6);letter-spacing:3px;margin-bottom:14px}
+.ld-sub{font-size:.75rem;color:rgba(0,200,255,.45);letter-spacing:3px;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ══ SIGNATURE ══ */
+#signature{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,4,18,.96) 75%,transparent);
+  border-bottom:1px solid rgba(0,200,255,.1);
+}
+.sig-wrap{display:flex;align-items:center;gap:14px}
+.sig-line{width:55px;height:1px;background:linear-gradient(to right,transparent,rgba(0,200,255,.5));flex-shrink:0}
+.sig-line.r{background:linear-gradient(to left,transparent,rgba(0,200,255,.5))}
+.sig-text{
+  font-family:'Orbitron',monospace;font-weight:900;font-size:1.05rem;letter-spacing:4px;
+  background:linear-gradient(90deg,#00ccff,#88eeff,#ffffff,#88eeff,#00ccff);
+  background-size:300% 100%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 3s linear infinite;
+  filter:drop-shadow(0 0 8px rgba(0,200,255,.8));
+}
+.sig-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);animation:pdot 2s ease-in-out infinite;flex-shrink:0}
+@keyframes shimmer{0%{background-position:300% 0}100%{background-position:-300% 0}}
+@keyframes pdot{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.5);opacity:1}}
+.sig-sub{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  font-family:'Orbitron',monospace;font-size:.38rem;color:rgba(0,200,255,.3);
+  letter-spacing:4px;white-space:nowrap;}
+
+/* ══ HUD ══ */
+#hud{position:fixed;top:60px;left:0;right:0;height:42px;
+  background:linear-gradient(to bottom,rgba(0,4,18,.75),transparent);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;z-index:200}
+.hud-logo{font-family:'Orbitron',monospace;font-size:.6rem;color:rgba(0,200,255,.4);letter-spacing:3px}
+.hud-stats{display:flex;gap:18px;align-items:center}
+.hs{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.hs-l{font-size:.45rem;color:rgba(0,200,255,.35);letter-spacing:2px;text-transform:uppercase}
+.hs-v{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--cyan);
+  text-shadow:0 0 7px var(--cyan);transition:all .3s}
+.hs-v.gold{color:var(--gold)!important;text-shadow:0 0 8px var(--gold)!important}
+.hs-v.red{color:var(--red)!important;text-shadow:0 0 8px var(--red)!important}
+.hs-v.green{color:var(--green)!important;text-shadow:0 0 8px var(--green)!important}
+.hs-v.purple{color:var(--purple)!important;text-shadow:0 0 8px var(--purple)!important}
+.hs-v.orange{color:#ff8c00!important;text-shadow:0 0 8px #ff8c00!important}
+
+/* ══ GESTURE CARDS ══ */
+#gpanel{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;z-index:200;
+  background:rgba(0,4,18,.8);border:1px solid var(--border);
+  border-radius:40px;padding:7px 14px;backdrop-filter:blur(12px);
+}
+.gc{display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 9px;border-radius:18px;border:1px solid transparent;
+  transition:all .25s;min-width:50px;}
+.gc.on{background:rgba(0,80,200,.2);border-color:rgba(0,200,255,.4);
+  box-shadow:0 0 12px rgba(0,150,255,.25)}
+.gc-icon{font-size:1.25rem;line-height:1;filter:grayscale(.6)}
+.gc.on .gc-icon{filter:none}
+.gc-num{font-family:'Orbitron',monospace;font-size:.45rem;color:rgba(0,200,255,.45);letter-spacing:1px}
+.gc.on .gc-num{color:var(--cyan)}
+.gc-lbl{font-size:.48rem;color:rgba(180,210,255,.38);white-space:nowrap}
+.gc.on .gc-lbl{color:rgba(200,230,255,.85)}
+
+/* ══ INFO PANEL ══ */
+#info{position:fixed;bottom:90px;left:18px;
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:13px 17px;min-width:205px;backdrop-filter:blur(14px);z-index:200;
+  transition:opacity .4s,transform .4s;box-shadow:0 0 26px rgba(0,80,255,.12)}
+#info.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.ip-nm{font-family:'Orbitron',monospace;font-size:.95rem;color:var(--gold);
+  text-shadow:0 0 10px var(--gold);margin-bottom:3px}
+.ip-tp{font-size:.6rem;color:rgba(0,200,255,.45);letter-spacing:2px;margin-bottom:8px}
+.ip-row{display:flex;justify-content:space-between;padding:3px 0;
+  border-bottom:1px solid rgba(0,200,255,.05)}
+.ip-row:last-child{border:none}
+.ip-k{font-size:.6rem;color:rgba(180,200,255,.45)}
+.ip-v{font-family:'Orbitron',monospace;font-size:.6rem;color:var(--cyan)}
+
+/* ══ MINIMAP ══ */
+#minimap{position:fixed;top:108px;right:18px;width:104px;height:104px;
+  border-radius:50%;border:1px solid var(--border);background:rgba(0,4,18,.75);
+  backdrop-filter:blur(8px);z-index:200;overflow:hidden}
+#mini-canvas{position:absolute;top:0;left:0}
+.mm-lbl{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);
+  font-family:'Orbitron',monospace;font-size:.38rem;color:rgba(0,200,255,.3);
+  letter-spacing:2px;white-space:nowrap}
+
+/* ══ VIEW BTNS ══ */
+#vbtns{position:fixed;top:108px;left:18px;display:flex;flex-direction:column;gap:5px;z-index:200}
+.vb{background:var(--panel);border:1px solid var(--border);border-radius:7px;
+  padding:5px 11px;font-family:'Orbitron',monospace;font-size:.45rem;
+  color:rgba(0,200,255,.55);letter-spacing:2px;cursor:pointer;transition:all .2s;backdrop-filter:blur(8px)}
+.vb:hover,.vb.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 9px rgba(0,200,255,.18)}
+.vb.on{background:rgba(0,40,90,.45)}
+
+/* ══ FPS ══ */
+#fps{position:fixed;bottom:90px;right:18px;font-family:'Orbitron',monospace;
+  font-size:.45rem;color:rgba(0,200,255,.25);letter-spacing:2px;z-index:200}
+
+/* ══ FLASH ══ */
+#flash{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .15s}
+#flash.on{opacity:1}
+
+/* ══ GESTURE INDICATOR (top center) ══ */
+#gind{
+  position:fixed;top:108px;left:50%;transform:translateX(-50%);
+  font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:3px;
+  color:var(--cyan);text-shadow:0 0 12px var(--cyan);
+  z-index:200;opacity:0;transition:opacity .3s;
+  background:rgba(0,4,18,.7);border:1px solid var(--border);
+  border-radius:20px;padding:5px 16px;backdrop-filter:blur(8px);
+  pointer-events:none;
+}
+#gind.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="flash"></div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="ld-sys">
+    <div class="ld-sun2"></div>
+    <div class="ld-p"></div><div class="ld-p"></div><div class="ld-p"></div>
+  </div>
+  <div class="ld-title">COSMOS · AR</div>
+  <div class="ld-name">ENG. ALAA MOHAMMED</div>
+  <div class="ld-sub" id="ld-sub">تهيئة الكون · انتظر الكاميرا</div>
+</div>
+
+<video id="input-video" playsinline></video>
+
+<!-- Three.js renders here -->
+<canvas id="three-canvas"></canvas>
+
+<!-- Hand skeleton drawn here (2D overlay) -->
+<canvas id="hand-canvas"></canvas>
+
+<!-- SIGNATURE — always visible -->
+<div id="signature">
+  <div class="sig-wrap">
+    <div class="sig-line"></div>
+    <div class="sig-dot"></div>
+    <div class="sig-text">Eng. Alaa Mohammed</div>
+    <div class="sig-dot"></div>
+    <div class="sig-line r"></div>
+  </div>
+  <div class="sig-sub">COSMOS · AR · INTERACTIVE SOLAR SYSTEM</div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-logo">◈ COSMOS·AR</div>
+  <div class="hud-stats">
+    <div class="hs"><span class="hs-l">HAND</span><span class="hs-v" id="h-hand">OFFLINE</span></div>
+    <div class="hs"><span class="hs-l">GESTURE</span><span class="hs-v" id="h-gest">—</span></div>
+    <div class="hs"><span class="hs-l">TARGET</span><span class="hs-v" id="h-tgt">—</span></div>
+    <div class="hs"><span class="hs-l">ZOOM</span><span class="hs-v" id="h-zoom">1.0×</span></div>
+  </div>
+</div>
+
+<!-- Gesture indicator -->
+<div id="gind">—</div>
+
+<!-- VIEW BUTTONS -->
+<div id="vbtns">
+  <button class="vb on"  onclick="setView('solar')">☀ SOLAR</button>
+  <button class="vb"     onclick="setView('galaxy')">🌌 GALAXY</button>
+  <button class="vb"     onclick="setView('universe')">✦ UNIVERSE</button>
+</div>
+
+<!-- PLANET INFO -->
+<div id="info" class="hide">
+  <div class="ip-nm" id="ip-nm">—</div>
+  <div class="ip-tp" id="ip-tp">PLANET</div>
+  <div class="ip-row"><span class="ip-k">القطر</span><span class="ip-v" id="ip-d">—</span></div>
+  <div class="ip-row"><span class="ip-k">المدة المدارية</span><span class="ip-v" id="ip-o">—</span></div>
+  <div class="ip-row"><span class="ip-k">المسافة</span><span class="ip-v" id="ip-au">—</span></div>
+  <div class="ip-row"><span class="ip-k">الأقمار</span><span class="ip-v" id="ip-m">—</span></div>
+</div>
+
+<!-- MINIMAP -->
+<div id="minimap">
+  <canvas id="mini-canvas" width="104" height="104"></canvas>
+  <span class="mm-lbl">TOP VIEW</span>
+</div>
+
+<!-- GESTURE PANEL -->
+<div id="gpanel">
+  <div class="gc" id="gc0"><span class="gc-icon">✊</span><span class="gc-num">0</span><span class="gc-lbl">إعادة</span></div>
+  <div class="gc" id="gc1"><span class="gc-icon">☝️</span><span class="gc-num">1</span><span class="gc-lbl">تقريب</span></div>
+  <div class="gc" id="gc2"><span class="gc-icon">✌️</span><span class="gc-num">2</span><span class="gc-lbl">انفجار كوكب</span></div>
+  <div class="gc" id="gc3"><span class="gc-icon">🤟</span><span class="gc-num">3</span><span class="gc-lbl">تدوير</span></div>
+  <div class="gc" id="gc4"><span class="gc-icon">🖖</span><span class="gc-num">4</span><span class="gc-lbl">زوم كوكب</span></div>
+  <div class="gc" id="gc5"><span class="gc-icon">🖐️</span><span class="gc-num">5</span><span class="gc-lbl">انفجار كلي</span></div>
+  <div class="gc" id="gc6"><span class="gc-icon">👌</span><span class="gc-num">6</span><span class="gc-lbl">نظرة شاملة</span></div>
+</div>
+
+<div id="fps">-- FPS</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  PLANET DATA
+// ═══════════════════════════════════════════
+const PLANETS=[
+  {name:'عطارد', nameEn:'Mercury',color:0xbbbbbb,r:.28,dist:5,   spd:4.1,  moons:0,  diam:'4,879 km', orb:'88 يوم',  au:'0.39 AU'},
+  {name:'الزهرة', nameEn:'Venus',  color:0xffcc88,r:.52,dist:7,   spd:1.6,  moons:0,  diam:'12,104 km',orb:'225 يوم', au:'0.72 AU'},
+  {name:'الأرض',  nameEn:'Earth',  color:0x2277ff,r:.55,dist:9.5, spd:1.0,  moons:1,  diam:'12,742 km',orb:'365 يوم', au:'1.00 AU'},
+  {name:'المريخ', nameEn:'Mars',   color:0xff4422,r:.38,dist:12,  spd:.53,  moons:2,  diam:'6,779 km', orb:'687 يوم', au:'1.52 AU'},
+  {name:'المشتري',nameEn:'Jupiter',color:0xffaa66,r:1.2,dist:17,  spd:.084, moons:95, diam:'139,820 km',orb:'12 سنة', au:'5.20 AU',hasBands:true},
+  {name:'زحل',    nameEn:'Saturn', color:0xddcc88,r:.95,dist:23,  spd:.034, moons:146,diam:'116,460 km',orb:'29 سنة', au:'9.58 AU',hasRings:true},
+  {name:'أورانوس',nameEn:'Uranus', color:0x88ddff,r:.7, dist:29,  spd:.012, moons:28, diam:'50,724 km', orb:'84 سنة', au:'19.2 AU'},
+  {name:'نبتون',  nameEn:'Neptune',color:0x3355ff,r:.65,dist:34,  spd:.006, moons:16, diam:'49,244 km', orb:'165 سنة',au:'30.1 AU'},
+];
+
+// ═══════════════════════════════════════════
+//  THREE.JS STATE
+// ═══════════════════════════════════════════
+let scene,camera,renderer;
+let sunMesh,planetMeshes=[],solarGroup,bgStars;
+let galaxyGroup,universeGroup;
+let currentView='solar';
+
+let camTheta=0,camPhi=Math.PI/3.5,camRadius=45;
+let tTheta=0,tPhi=Math.PI/3.5,tRadius=45;
+let shakeI=0;
+
+let explodeData={};
+let solarExploding=false,solarExF=0;
+let selectedPlanet=-1;
+
+let fc=0,lastFpsT=performance.now();
+
+// ═══════════════════════════════════════════
+//  HAND TRACKING STATE
+// ═══════════════════════════════════════════
+// Raw screen position of palm center (0..1 normalized, mirrored)
+let handScreenX=0.5, handScreenY=0.5; // normalized screen coords
+let handVisible=false;
+let currentGesture=-1;  // -1=none, 0=fist, 1-5=fingers
+let prevGesture=-1;
+let gestureCount=0;
+const GESTURE_HOLD=5; // frames before confirming gesture
+
+// For rotate gesture (3 fingers) drag delta
+let prevDragX=null, prevDragY=null;
+
+// ═══════════════════════════════════════════
+//  CURSOR
+// ═══════════════════════════════════════════
+const curEl=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{
+  curEl.style.left=e.clientX+'px';
+  curEl.style.top=e.clientY+'px';
+});
+function setCursor(g){
+  curEl.className='';
+  if(g===0) curEl.classList.add('gfist');
+  else if(g>0) curEl.classList.add('g'+g);
+}
+
+// Move cursor to match hand position
+function updateCursorFromHand(){
+  if(!handVisible) return;
+  curEl.style.left=(handScreenX*window.innerWidth)+'px';
+  curEl.style.top= (handScreenY*window.innerHeight)+'px';
+}
+
+// ═══════════════════════════════════════════
+//  INIT THREE.JS
+// ═══════════════════════════════════════════
+function initThree(){
+  scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x00000c,.0025);
+
+  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,6000);
+  applyCameraPos();
+  camera.lookAt(0,0,0);
+
+  const canvas=document.getElementById('three-canvas');
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.1;
+
+  buildBG();
+  buildSolar();
+  buildGalaxies();
+  buildUniverse();
+
+  scene.add(new THREE.AmbientLight(0x112244,2.5));
+  scene.add(new THREE.PointLight(0xffeeaa,4,300));
+
+  animate();
+}
+
+function applyCameraPos(){
+  camera.position.x=camRadius*Math.sin(camPhi)*Math.sin(camTheta);
+  camera.position.y=camRadius*Math.cos(camPhi);
+  camera.position.z=camRadius*Math.sin(camPhi)*Math.cos(camTheta);
+  camera.lookAt(0,0,0);
+}
+
+// ═══════════════════════════════════════════
+//  BUILD SCENE
+// ═══════════════════════════════════════════
+function buildBG(){
+  bgStars=new THREE.Group();
+  const g=new THREE.BufferGeometry();
+  const p=new Float32Array(9000*3),c=new Float32Array(9000*3);
+  for(let i=0;i<9000;i++){
+    p[i*3]=(Math.random()-.5)*4000;p[i*3+1]=(Math.random()-.5)*4000;p[i*3+2]=(Math.random()-.5)*4000;
+    const t=Math.random();c[i*3]=t>.7?1:.85;c[i*3+1]=t>.5?.9:.75;c[i*3+2]=1;
+  }
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  bgStars.add(new THREE.Points(g,new THREE.PointsMaterial({size:.5,vertexColors:true,transparent:true,opacity:.7})));
+  scene.add(bgStars);
+}
+
+function buildSolar(){
+  solarGroup=new THREE.Group();
+  // Sun
+  const sG=new THREE.SphereGeometry(2.5,64,64);
+  sunMesh=new THREE.Points(sG,new THREE.PointsMaterial({color:0xffee66,size:.05}));
+  solarGroup.add(sunMesh);
+  solarGroup.add(new THREE.Mesh(new THREE.SphereGeometry(3.5,32,32),
+    new THREE.MeshBasicMaterial({color:0xff8800,transparent:true,opacity:.07,side:THREE.BackSide})));
+  // Asteroid belt
+  const abG=new THREE.BufferGeometry();
+  const abP=new Float32Array(5000*3);
+  for(let i=0;i<5000;i++){
+    const r=13.5+Math.random()*2,a=Math.random()*Math.PI*2;
+    abP[i*3]=Math.cos(a)*r;abP[i*3+1]=(Math.random()-.5)*.5;abP[i*3+2]=Math.sin(a)*r;
+  }
+  abG.setAttribute('position',new THREE.BufferAttribute(abP,3));
+  solarGroup.add(new THREE.Points(abG,new THREE.PointsMaterial({color:0x887755,size:.016,transparent:true,opacity:.5})));
+
+  PLANETS.forEach((pd,i)=>{
+    const pg=new THREE.Group();
+    pg.userData={angle:Math.random()*Math.PI*2,index:i};
+    // Planet body
+    const pG=new THREE.SphereGeometry(pd.r,48,48);
+    const cnt=pG.attributes.position.count;
+    const cols=new Float32Array(cnt*3);
+    const col=new THREE.Color(pd.color);
+    for(let j=0;j<cnt;j++){
+      const jt=.8+Math.random()*.35;
+      cols[j*3]=col.r*jt;cols[j*3+1]=col.g*jt;cols[j*3+2]=col.b*jt;
+    }
+    pG.setAttribute('color',new THREE.BufferAttribute(cols,3));
+    const pM=new THREE.Points(pG,new THREE.PointsMaterial({size:.025,vertexColors:true}));
+    pg.add(pM);
+    // Explosion data
+    const pos=pG.attributes.position.array,oP=[],rD=[],soP=[],srD=[];
+    for(let j=0;j<pos.length;j+=3){
+      oP.push(pos[j],pos[j+1],pos[j+2]);
+      rD.push((Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5);
+      soP.push(pos[j],pos[j+1],pos[j+2]);
+      srD.push((Math.random()-.5)*9,(Math.random()-.5)*9,(Math.random()-.5)*9);
+    }
+    explodeData[i]={origPos:oP,ranDirs:rD,mesh:pM,factor:0,exploding:false};
+    explodeData['s'+i]={origPos:soP,ranDirs:srD,mesh:pM,factor:0};
+    // Saturn rings
+    if(pd.hasRings){
+      const rc=14000,rG=new THREE.BufferGeometry();
+      const rP=new Float32Array(rc*3),rC=new Float32Array(rc*3);
+      for(let j=0;j<rc;j++){
+        const r=pd.r*1.4+Math.random()*pd.r*1.7,a=Math.random()*Math.PI*2;
+        rP[j*3]=Math.cos(a)*r;rP[j*3+1]=(Math.random()-.5)*.1;rP[j*3+2]=Math.sin(a)*r;
+        const t=(r-pd.r*1.4)/(pd.r*1.7);
+        rC[j*3]=.8+t*.2;rC[j*3+1]=.75+t*.1;rC[j*3+2]=.5+t*.4;
+      }
+      rG.setAttribute('position',new THREE.BufferAttribute(rP,3));
+      rG.setAttribute('color',new THREE.BufferAttribute(rC,3));
+      const rings=new THREE.Points(rG,new THREE.PointsMaterial({size:.016,vertexColors:true,transparent:true,opacity:.75}));
+      rings.rotation.x=Math.PI/3.5;pg.add(rings);
+    }
+    if(pd.hasBands){
+      for(let b=0;b<3;b++){
+        const bG=new THREE.TorusGeometry(pd.r+.02,.025+b*.02,6,80);
+        const band=new THREE.Points(bG,new THREE.PointsMaterial({color:b%2?0xcc8833:0xffaa44,size:.014,transparent:true,opacity:.45}));
+        band.rotation.x=Math.PI/2;band.position.y=(b-.9)*.42;pg.add(band);
+      }
+    }
+    if(pd.moons>=1){
+      const mG=new THREE.SphereGeometry(pd.r*.17,12,12);
+      const moon=new THREE.Points(mG,new THREE.PointsMaterial({color:0xcccccc,size:.02}));
+      moon.userData={mA:Math.random()*Math.PI*2,mD:pd.r*2.3};pg.add(moon);
+    }
+    // Orbit ring
+    const oCurve=new THREE.EllipseCurve(0,0,pd.dist,pd.dist,0,Math.PI*2);
+    const oLine=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(oCurve.getPoints(220)),
+      new THREE.LineBasicMaterial({color:0x1a3a55,transparent:true,opacity:.35})
+    );
+    oLine.rotation.x=Math.PI/2;
+    solarGroup.add(oLine);
+    solarGroup.add(pg);
+    planetMeshes.push(pg);
+  });
+  scene.add(solarGroup);
+}
+
+function buildGalaxies(){
+  galaxyGroup=new THREE.Group();
+  galaxyGroup.visible=false;
+  const defs=[
+    {p:[0,0,0],     c1:0x4488ff,c2:0xffaa44,arms:5,r:80},
+    {p:[280,40,-90],c1:0xff6644,c2:0xffeeaa,arms:3,r:60},
+    {p:[-220,25,130],c1:0xaa44ff,c2:0x4488ff,arms:4,r:50},
+    {p:[130,-50,230],c1:0x44ffaa,c2:0xffffff,arms:2,r:38},
+  ];
+  defs.forEach(d=>{
+    const g=makeGalaxy(d.c1,d.c2,d.arms,d.r);
+    g.position.set(...d.p);galaxyGroup.add(g);
+  });
+  scene.add(galaxyGroup);
+}
+function makeGalaxy(c1,c2,arms,radius){
+  const n=26000,geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(n*3),col=new Float32Array(n*3);
+  const C1=new THREE.Color(c1),C2=new THREE.Color(c2);
+  for(let i=0;i<n;i++){
+    const ai=Math.floor(Math.random()*arms),t=Math.random();
+    const a=(ai/arms)*Math.PI*2+t*Math.PI*4,r=t*radius,sp=(1-t)*9+Math.random()*5;
+    pos[i*3]=Math.cos(a)*r+(Math.random()-.5)*sp;
+    pos[i*3+1]=(Math.random()-.5)*radius*.1;
+    pos[i*3+2]=Math.sin(a)*r+(Math.random()-.5)*sp;
+    const m=t*.8+Math.random()*.2;
+    col[i*3]=C1.r*(1-m)+C2.r*m;col[i*3+1]=C1.g*(1-m)+C2.g*m;col[i*3+2]=C1.b*(1-m)+C2.b*m;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const g=new THREE.Points(geo,new THREE.PointsMaterial({size:.65,vertexColors:true,transparent:true,opacity:.88}));
+  g.rotation.x=(Math.random()-.5)*.5;g.rotation.z=Math.random()*Math.PI*2;
+  return g;
+}
+
+function buildUniverse(){
+  universeGroup=new THREE.Group();universeGroup.visible=false;
+  const COLS=[0x4488ff,0xff6644,0xaa44ff,0x44ffaa,0xffcc44,0xff4488];
+  for(let c=0;c<14;c++){
+    const cx=(Math.random()-.5)*2000,cy=(Math.random()-.5)*900,cz=(Math.random()-.5)*2000;
+    const col=new THREE.Color(COLS[c%COLS.length]);
+    const geo=new THREE.BufferGeometry();
+    const p=new Float32Array(5000*3),cv=new Float32Array(5000*3);
+    for(let i=0;i<5000;i++){
+      const r=25+Math.random()*90,a1=Math.random()*Math.PI*2,a2=Math.random()*Math.PI;
+      p[i*3]=cx+Math.sin(a2)*Math.cos(a1)*r;p[i*3+1]=cy+Math.cos(a2)*r*.5;p[i*3+2]=cz+Math.sin(a2)*Math.sin(a1)*r;
+      const t=Math.random();cv[i*3]=col.r*(.25+t*.75);cv[i*3+1]=col.g*(.25+t*.75);cv[i*3+2]=col.b*(.25+t*.75);
+    }
+    geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setAttribute('color',new THREE.BufferAttribute(cv,3));
+    universeGroup.add(new THREE.Points(geo,new THREE.PointsMaterial({size:1.6,vertexColors:true,transparent:true,opacity:.5})));
+  }
+  for(let f=0;f<25;f++){
+    const pts=[];let x=(Math.random()-.5)*2000,y=(Math.random()-.5)*500,z=(Math.random()-.5)*2000;
+    for(let s=0;s<14;s++){pts.push(new THREE.Vector3(x,y,z));x+=(Math.random()-.5)*220;y+=(Math.random()-.5)*70;z+=(Math.random()-.5)*220;}
+    const lG=new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(90));
+    universeGroup.add(new THREE.Line(lG,new THREE.LineBasicMaterial({color:0x1133bb,transparent:true,opacity:.12})));
+  }
+  scene.add(universeGroup);
+}
+
+// ═══════════════════════════════════════════
+//  VIEW SWITCH
+// ═══════════════════════════════════════════
+function setView(v){
+  currentView=v;
+  document.querySelectorAll('.vb').forEach(b=>b.classList.remove('on'));
+  document.querySelector(`.vb[onclick*="${v}"]`).classList.add('on');
+  solarGroup.visible=v==='solar';
+  galaxyGroup.visible=v==='galaxy';
+  universeGroup.visible=v==='universe';
+  if(v==='solar'){tRadius=45;tPhi=Math.PI/3.5;}
+  else if(v==='galaxy'){tRadius=380;tPhi=Math.PI/4;}
+  else{tRadius=2000;tPhi=Math.PI/4;}
+  resetAll();
+}
+
+// ═══════════════════════════════════════════
+//  HAND CANVAS (2D overlay)
+// ═══════════════════════════════════════════
+const hCanvas=document.getElementById('hand-canvas');
+const hCtx=hCanvas.getContext('2d');
+
+function resizeHandCanvas(){
+  hCanvas.width=window.innerWidth;
+  hCanvas.height=window.innerHeight;
+}
+resizeHandCanvas();
+
+const HAND_CONNECTIONS=[
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [0,9],[9,10],[10,11],[11,12],
+  [0,13],[13,14],[14,15],[15,16],
+  [0,17],[17,18],[18,19],[19,20],
+  [5,9],[9,13],[13,17]
+];
+
+// Draw hand landmarks on 2D canvas
+function drawHandCanvas(landmarks, gesture){
+  hCtx.clearRect(0,0,hCanvas.width,hCanvas.height);
+  if(!landmarks) return;
+
+  const W=hCanvas.width, H=hCanvas.height;
+
+  // Map landmark to screen coords (mirrored)
+  const pts=landmarks.map(lm=>({
+    x:(1-lm.x)*W,  // mirror horizontally
+    y:lm.y*H
+  }));
+
+  // Choose color based on gesture
+  const colors={
+    '-1':'rgba(0,200,255,',
+    '0':'rgba(255,255,255,',
+    '1':'rgba(0,255,200,',
+    '2':'rgba(255,50,80,',
+    '3':'rgba(255,200,50,',
+    '4':'rgba(0,255,100,',
+    '5':'rgba(200,100,255,',
+    '6':'rgba(255,140,0,'
+  };
+  const base=colors[String(gesture)]||'rgba(0,200,255,';
+
+  // Draw connections
+  hCtx.lineWidth=2;
+  hCtx.strokeStyle=base+'0.7)';
+  hCtx.shadowBlur=8;
+  hCtx.shadowColor=base+'0.5)';
+  HAND_CONNECTIONS.forEach(([a,b])=>{
+    hCtx.beginPath();
+    hCtx.moveTo(pts[a].x,pts[a].y);
+    hCtx.lineTo(pts[b].x,pts[b].y);
+    hCtx.stroke();
+  });
+
+  // Draw joints
+  hCtx.shadowBlur=12;
+  pts.forEach((p,i)=>{
+    const r=i===0?7:i%4===0?5:3.5;
+    hCtx.beginPath();
+    hCtx.arc(p.x,p.y,r,0,Math.PI*2);
+    hCtx.fillStyle=base+'0.9)';
+    hCtx.fill();
+  });
+  hCtx.shadowBlur=0;
+
+  // Update cursor to palm position (landmark 9)
+  const palm=pts[9];
+  handScreenX=palm.x/W;
+  handScreenY=palm.y/H;
+  curEl.style.left=palm.x+'px';
+  curEl.style.top=palm.y+'px';
+}
+
+// ═══════════════════════════════════════════
+//  FINGER COUNT
+// ═══════════════════════════════════════════
+function countExtendedFingers(lm){
+  let count=0;
+  // Thumb: tip vs base (x-axis, mirrored hand)
+  const thumbOpen=Math.abs(lm[4].x-lm[2].x)>0.05;
+  if(thumbOpen) count++;
+  // Fingers 2-5: tip.y < pip.y (tip above pip = extended)
+  const tips =[8,12,16,20];
+  const pips =[6,10,14,18];
+  for(let i=0;i<4;i++){
+    if(lm[tips[i]].y < lm[pips[i]].y) count++;
+  }
+  return count;
+}
+
+function detectFist(lm){
+  let closed=0;
+  [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>{ if(lm[t].y>lm[p].y) closed++; });
+  return closed>=3;
+}
+
+// 👌 OK gesture: thumb tip close to index tip, other 3 fingers extended
+function detectOK(lm){
+  const thumbTip=lm[4], indexTip=lm[8];
+  const pinchDist=Math.hypot(thumbTip.x-indexTip.x, thumbTip.y-indexTip.y);
+  const isPinched=pinchDist<0.06;
+  // Middle, ring, pinky must be extended
+  const midExt  = lm[12].y < lm[10].y;
+  const ringExt = lm[16].y < lm[14].y;
+  const pinkExt = lm[20].y < lm[18].y;
+  return isPinched && midExt && ringExt && pinkExt;
+}
+
+// ═══════════════════════════════════════════
+//  GESTURE ACTIONS
+// ═══════════════════════════════════════════
+
+// Helper: find closest planet to current hand screen position
+function findClosestPlanet(){
+  // Project all planet world positions to screen
+  const W=window.innerWidth, H=window.innerHeight;
+  const handNDC_x=handScreenX*2-1;  // -1..1
+  const handNDC_y=-(handScreenY*2-1);
+
+  // Use raycasting from hand screen position
+  const raycaster=new THREE.Raycaster();
+  raycaster.setFromCamera({x:handNDC_x,y:handNDC_y},camera);
+
+  let best=-1,bestD=9999;
+  planetMeshes.forEach((pg,i)=>{
+    const wPos=new THREE.Vector3();
+    pg.getWorldPosition(wPos);
+    // Distance from ray to planet center
+    const d=raycaster.ray.distanceToPoint(wPos);
+    if(d<bestD){bestD=d;best=i;}
+  });
+  return {index:best,dist:bestD};
+}
+
+// Gesture 1: zoom in
+function g1_zoom(){
+  const step=currentView==='solar'?2.5:currentView==='galaxy'?18:90;
+  tRadius=Math.max(4,tRadius-step);
+}
+
+// Gesture 2: explode nearest planet
+let g2Locked=-1;
+function g2_explode(){
+  if(currentView!=='solar') return;
+  const {index,dist}=findClosestPlanet();
+  if(index>=0 && dist<PLANETS[index].dist*.7+6){
+    if(g2Locked!==index){
+      g2Locked=index;
+      selectedPlanet=index;
+      showInfo(index);
+      doFlash('#ff3355');
+      shakeI=.22;
+    }
+    PLANETS.forEach((_,i)=>{explodeData[i].exploding=(i===index);});
+  }
+}
+
+// Gesture 3: rotate (drag)
+function g3_rotate(dx,dy){
+  tTheta-=dx*5;
+  tPhi=Math.max(.08,Math.min(Math.PI*.92,tPhi+dy*3.5));
+}
+
+// Gesture 4: zoom to specific planet
+let g4Locked=false;
+function g4_zoomPlanet(){
+  if(currentView!=='solar'||g4Locked) return;
+  const {index,dist}=findClosestPlanet();
+  if(index>=0&&dist<PLANETS[index].dist*.7+8){
+    g4Locked=true;
+    selectedPlanet=index;
+    showInfo(index);
+    doFlash('#00ff88');
+    const pg=planetMeshes[index];
+    const ang=Math.atan2(pg.position.x,pg.position.z);
+    tTheta=ang;tPhi=Math.PI/2.8;
+    tRadius=PLANETS[index].dist*1.1+4;
+    setTimeout(()=>g4Locked=false,2000);
+  }
+}
+
+// Gesture 5: full solar explosion
+function g5_solarBlast(){
+  if(currentView!=='solar') return;
+  solarExploding=true;
+  doFlash('#cc66ff');
+  shakeI=.4;
+}
+
+// ── GESTURE 6: 👌 — إبعاد المنظور (رؤية المجموعة الشمسية كاملة) ──
+let g6Active=false;
+let g6Cooldown=false;
+// حفظ موقع الكاميرا قبل الإبعاد للرجوع إليه لاحقاً
+let g6SavedRadius=45, g6SavedPhi=Math.PI/3.5, g6SavedTheta=0;
+
+function g6_perspective(){
+  if(g6Cooldown) return;
+  g6Cooldown=true;
+  setTimeout(()=>{ g6Cooldown=false; }, 2000);
+
+  if(g6Active){
+    // الرجوع للموقع المحفوظ
+    tRadius = g6SavedRadius;
+    tPhi    = g6SavedPhi;
+    tTheta  = g6SavedTheta;
+    g6Active = false;
+    doFlash('#00ccff');
+  } else {
+    // حفظ الموقع الحالي
+    g6SavedRadius = tRadius;
+    g6SavedPhi    = tPhi;
+    g6SavedTheta  = tTheta;
+    // الابتعاد حتى تظهر المجموعة الشمسية بالكامل مع الشمس
+    // نبتون أبعد كوكب dist=34 ، نضيف هامش لرؤية كل شيء
+    tRadius = 120;
+    tPhi    = Math.PI / 3;   // زاوية علوية مناسبة
+    g6Active = true;
+    doFlash('#ff8c00');
+    shakeI = .1;
+  }
+}
+
+// Fist: reset
+function gFist_reset(dx,dy){
+  solarExploding=false;
+  g2Locked=-1;
+  PLANETS.forEach((_,i)=>{explodeData[i].exploding=false;});
+  selectedPlanet=-1;showInfo(-1);
+  // Also rotate with fist drag
+  tTheta-=dx*4.5;
+  tPhi=Math.max(.08,Math.min(Math.PI*.92,tPhi+dy*3));
+}
+
+// ═══════════════════════════════════════════
+//  EXPLOSION UPDATE
+// ═══════════════════════════════════════════
+function updateExplosions(){
+  // Per-planet
+  PLANETS.forEach((_,i)=>{
+    const ed=explodeData[i];if(!ed)return;
+    const attr=ed.mesh.geometry.attributes.position;
+    const tgt=ed.exploding?7:0;
+    ed.factor=THREE.MathUtils.lerp(ed.factor,tgt,ed.exploding?.055:.2);
+
+    // Attract toward hand screen pos (converted to world)
+    let ax=0,ay=0,az=0;
+    if(ed.exploding){
+      // Unproject hand screen position to world at planet depth
+      const ndcX=handScreenX*2-1;
+      const ndcY=-(handScreenY*2-1);
+      const vec=new THREE.Vector3(ndcX,ndcY,.5);
+      vec.unproject(camera);
+      const pg=planetMeshes[i];
+      const local=pg.worldToLocal(vec.clone());
+      ax=local.x;ay=local.y;az=local.z;
+    }
+
+    for(let j=0;j<attr.count;j++){
+      const j3=j*3;
+      let x=ed.origPos[j3]+ed.ranDirs[j3]*ed.factor;
+      let y=ed.origPos[j3+1]+ed.ranDirs[j3+1]*ed.factor;
+      let z=ed.origPos[j3+2]+ed.ranDirs[j3+2]*ed.factor;
+      if(ed.exploding){
+        x=THREE.MathUtils.lerp(x,ax,.08);
+        y=THREE.MathUtils.lerp(y,ay,.08);
+        z=THREE.MathUtils.lerp(z,az,.08);
+      }
+      attr.array[j3]=x;attr.array[j3+1]=y;attr.array[j3+2]=z;
+    }
+    attr.needsUpdate=true;
+  });
+
+  // Full solar explosion
+  const stgt=solarExploding?12:0;
+  solarExF=THREE.MathUtils.lerp(solarExF,stgt,solarExploding?.04:.15);
+  if(solarExF>.05||solarExploding){
+    PLANETS.forEach((_,i)=>{
+      const ed=explodeData['s'+i];if(!ed)return;
+      const attr=ed.mesh.geometry.attributes.position;
+      for(let j=0;j<attr.count;j++){
+        const j3=j*3;
+        attr.array[j3]=ed.origPos[j3]+ed.ranDirs[j3]*solarExF;
+        attr.array[j3+1]=ed.origPos[j3+1]+ed.ranDirs[j3+1]*solarExF;
+        attr.array[j3+2]=ed.origPos[j3+2]+ed.ranDirs[j3+2]*solarExF;
+      }
+      attr.needsUpdate=true;
+    });
+  }
+}
+
+// ═══════════════════════════════════════════
+//  MISC HELPERS
+// ═══════════════════════════════════════════
+function resetAll(){
+  solarExploding=false;g2Locked=-1;g4Locked=false;
+  PLANETS.forEach((_,i)=>{if(explodeData[i])explodeData[i].exploding=false;});
+  selectedPlanet=-1;showInfo(-1);
+}
+
+function doFlash(col){
+  const f=document.getElementById('flash');
+  f.style.background=`radial-gradient(ellipse at center,${col}20,transparent 70%)`;
+  f.classList.add('on');setTimeout(()=>f.classList.remove('on'),250);
+}
+
+function showInfo(i){
+  const p=document.getElementById('info');
+  if(i<0){p.classList.add('hide');return;}
+  const pd=PLANETS[i];p.classList.remove('hide');
+  document.getElementById('ip-nm').textContent=pd.name;
+  document.getElementById('ip-tp').textContent=pd.nameEn.toUpperCase()+' · PLANET';
+  document.getElementById('ip-d').textContent=pd.diam;
+  document.getElementById('ip-o').textContent=pd.orb;
+  document.getElementById('ip-au').textContent=pd.au;
+  document.getElementById('ip-m').textContent=pd.moons;
+}
+
+const GNAME={'-1':'—','0':'RESET / ROTATE','1':'ZOOM IN','2':'EXPLODE PLANET','3':'ROTATE','4':'ZOOM TO PLANET','5':'SOLAR BLAST','6':'👌 OVERVIEW'};
+const GCLS={'-1':'','0':'','1':'green','2':'red','3':'gold','4':'green','5':'purple','6':'orange'};
+
+function updateHUD(g){
+  const hh=document.getElementById('h-hand');
+  const hg=document.getElementById('h-gest');
+  const ht=document.getElementById('h-tgt');
+  const hz=document.getElementById('h-zoom');
+  const gInd=document.getElementById('gind');
+
+  if(handVisible){
+    hh.textContent='ONLINE';hh.style.color='#00ff88';
+    const nm=GNAME[String(g)]||'—';
+    hg.textContent=nm;
+    hg.className='hs-v '+(GCLS[String(g)]||'');
+    gInd.textContent=nm;
+    gInd.className=g>=0?'show':'';
+  } else {
+    hh.textContent='OFFLINE';hh.style.color='';
+    hg.textContent='—';hg.className='hs-v';
+    gInd.className='';
+  }
+  if(selectedPlanet>=0&&selectedPlanet<PLANETS.length){
+    ht.textContent=PLANETS[selectedPlanet].nameEn;
+    ht.style.color='#'+new THREE.Color(PLANETS[selectedPlanet].color).getHexString();
+  } else {ht.textContent='—';ht.style.color='';}
+  hz.textContent=(12/Math.max(camRadius,1)*45).toFixed(1)+'×';
+
+  // Gesture cards
+  document.querySelectorAll('.gc').forEach(c=>c.classList.remove('on'));
+  const id=g===0?'gc0':(g>0?'gc'+g:'');
+  if(id){const el=document.getElementById(id);if(el)el.classList.add('on');}
+  setCursor(g===0?'fist':(g>0?g:0));
+}
+
+// ═══════════════════════════════════════════
+//  MINIMAP
+// ═══════════════════════════════════════════
+const mCtx=document.getElementById('mini-canvas').getContext('2d');
+function drawMinimap(){
+  if(currentView!=='solar')return;
+  mCtx.clearRect(0,0,104,104);
+  const cx=52,cy=52,sc=1.35;
+  mCtx.beginPath();mCtx.arc(cx,cy,5,0,Math.PI*2);
+  mCtx.fillStyle='#ffdd44';mCtx.fill();
+  planetMeshes.forEach((pg,i)=>{
+    const mx=cx+pg.position.x/sc,my=cy+pg.position.z/sc;
+    mCtx.beginPath();mCtx.arc(mx,my,2.5,0,Math.PI*2);
+    mCtx.fillStyle='#'+new THREE.Color(PLANETS[i].color).getHexString();mCtx.fill();
+    if(i===selectedPlanet){
+      mCtx.beginPath();mCtx.arc(mx,my,5,0,Math.PI*2);
+      mCtx.strokeStyle='rgba(0,255,200,.85)';mCtx.lineWidth=1;mCtx.stroke();
+    }
+  });
+  const cx2=cx+Math.sin(camTheta)*14,cy2=cy+Math.cos(camTheta)*14;
+  mCtx.beginPath();mCtx.moveTo(cx,cy);mCtx.lineTo(cx2,cy2);
+  mCtx.strokeStyle='rgba(0,200,255,.4)';mCtx.lineWidth=1;mCtx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  ANIMATE
+// ═══════════════════════════════════════════
+let t0=0;
+function animate(ts=0){
+  requestAnimationFrame(animate);
+  const dt=Math.min((ts-t0)/1000,.05);t0=ts;
+
+  camTheta=THREE.MathUtils.lerp(camTheta,tTheta,.07);
+  camPhi  =THREE.MathUtils.lerp(camPhi,  tPhi,  .07);
+  camRadius=THREE.MathUtils.lerp(camRadius,tRadius,.08);
+  applyCameraPos();
+
+  if(shakeI>.01){
+    camera.position.x+=(Math.random()-.5)*shakeI;
+    camera.position.y+=(Math.random()-.5)*shakeI;
+    shakeI*=.86;
+  }
+
+  if(currentView==='solar'&&!solarExploding){
+    planetMeshes.forEach((pg,i)=>{
+      pg.userData.angle+=PLANETS[i].spd*dt*.3;
+      pg.position.x=Math.cos(pg.userData.angle)*PLANETS[i].dist;
+      pg.position.z=Math.sin(pg.userData.angle)*PLANETS[i].dist;
+      pg.children[0].rotation.y+=.012;
+      const mc=pg.children[pg.children.length-1];
+      if(mc?.userData?.mA!==undefined){
+        mc.userData.mA+=.04;
+        mc.position.x=Math.cos(mc.userData.mA)*mc.userData.mD;
+        mc.position.z=Math.sin(mc.userData.mA)*mc.userData.mD;
+      }
+    });
+  }
+  if(sunMesh)sunMesh.rotation.y+=.003;
+  bgStars.rotation.y+=.00007;
+  if(galaxyGroup.visible)galaxyGroup.children.forEach(g=>{if(g.isPoints)g.rotation.y+=.00018;});
+  if(universeGroup.visible)universeGroup.rotation.y+=.00004;
+
+  updateExplosions();
+  drawMinimap();
+  // FPS
+  fc++;const now=performance.now();
+  if(now-lastFpsT>=1000){document.getElementById('fps').textContent=fc+' FPS';fc=0;lastFpsT=now;}
+  renderer.render(scene,camera);
+}
+
+// ═══════════════════════════════════════════
+//  START APP + MEDIAPIPE
+// ═══════════════════════════════════════════
+async function startApp(){
+  initThree();
+
+  const video=document.getElementById('input-video');
+  const loading=document.getElementById('loading');
+
+  const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+  hands.setOptions({
+    maxNumHands:1,
+    modelComplexity:1,
+    minDetectionConfidence:0.65,
+    minTrackingConfidence:0.65
+  });
+
+  let rawGesture=-1,rawCount=0;
+  // Previous palm position for drag gestures (normalized 0..1)
+  let prevPalmX=null,prevPalmY=null;
+
+  hands.onResults(res=>{
+    // Hide loading
+    if(!loading.classList.contains('out')){
+      loading.classList.add('out');
+      setTimeout(()=>{loading.style.display='none';},900);
+    }
+
+    if(res.multiHandLandmarks&&res.multiHandLandmarks.length>0){
+      const lm=res.multiHandLandmarks[0];
+      handVisible=true;
+
+      // ── Detect gesture ──
+      let detected;
+      if(detectFist(lm)){
+        detected=0;
+      } else if(detectOK(lm)){
+        detected=6;
+      } else {
+        detected=Math.min(5,Math.max(1,countExtendedFingers(lm)));
+      }
+
+      // Stabilize: require GESTURE_HOLD consecutive frames
+      if(detected===rawGesture){
+        rawCount++;
+      } else {
+        rawGesture=detected;rawCount=0;
+      }
+      if(rawCount>=GESTURE_HOLD) currentGesture=rawGesture;
+
+      // ── Draw hand on overlay canvas ──
+      drawHandCanvas(lm, currentGesture);
+
+      // ── Palm center (normalized, mirrored) ──
+      const palmX=1-lm[9].x; // mirrored
+      const palmY=lm[9].y;
+
+      // Delta from previous frame (for drag gestures)
+      let dx=0,dy=0;
+      if(prevPalmX!==null){
+        dx=palmX-prevPalmX;
+        dy=palmY-prevPalmY;
+      }
+
+      // ── Execute gesture ──
+      switch(currentGesture){
+        case 0: gFist_reset(dx,dy);    break;
+        case 1: g1_zoom();              break;
+        case 2: g2_explode();           break;
+        case 3: g3_rotate(dx,dy);       break;
+        case 4: g4_zoomPlanet();        break;
+        case 5: g5_solarBlast();        break;
+        case 6: g6_perspective();       break;
+      }
+
+      prevPalmX=palmX;prevPalmY=palmY;
+      updateHUD(currentGesture);
+
+    } else {
+      // No hand detected
+      handVisible=false;
+      hCtx.clearRect(0,0,hCanvas.width,hCanvas.height);
+      prevPalmX=null;prevPalmY=null;
+      rawCount=0;currentGesture=-1;
+      updateHUD(-1);
+    }
+  });
+
+  // Start camera feed
+  if(typeof Camera!=='undefined'){
+    new Camera(video,{
+      onFrame:async()=>{await hands.send({image:video});},
+      width:640,height:480
+    }).start();
+  } else {
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});
+      video.srcObject=stream;
+      video.onloadedmetadata=()=>{
+        video.play();
+        const loop=async()=>{
+          if(video.readyState>=2) await hands.send({image:video});
+          requestAnimationFrame(loop);
+        };
+        loop();
+      };
+    } catch(e){
+      document.getElementById('ld-sub').textContent='⚠ الكاميرا غير متاحة';
+    }
+  }
+}
+
+window.onload=startApp;
+
+window.addEventListener('resize',()=>{
+  if(camera&&renderer){
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+    resizeHandCanvas();
+  }
+});
+
+// ── Mouse/touch fallback ──
+let isDrag=false,lmx=0,lmy=0;
+document.addEventListener('mousedown',e=>{isDrag=true;lmx=e.clientX;lmy=e.clientY;});
+document.addEventListener('mouseup',()=>isDrag=false);
+document.addEventListener('mousemove',e=>{
+  if(!isDrag)return;
+  tTheta-=(e.clientX-lmx)*.005;
+  tPhi=Math.max(.08,Math.min(Math.PI*.92,tPhi+(e.clientY-lmy)*.005));
+  lmx=e.clientX;lmy=e.clientY;
+});
+document.addEventListener('wheel',e=>{
+  const f=currentView==='solar'?1.8:currentView==='galaxy'?10:35;
+  tRadius=Math.max(4,tRadius+e.deltaY*f*.0018);
+  e.preventDefault();
+},{passive:false});
+</script>
+</body>
+</html>

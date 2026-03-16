@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM PRO v5.0 — FEA ENGINEERING PLATFORM | ENG_ALAA MOHAMMED</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.12.0/math.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.3/plotly.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Cairo:wght@300;400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+    --void:#020408;--void-light:#0a1020;
+    --panel:#071525;--panel-hover:#0d1f35;
+    --border:#0f3a5c;--border-glow:rgba(0,212,255,0.3);
+    --cyan:#00d4ff;--cyan-dim:#0088aa;
+    --amber:#ffaa00;--amber-dim:#cc7700;
+    --red:#ff3333;--red-dim:#aa2222;
+    --green:#00ff88;--green-dim:#00aa55;
+    --purple:#aa00ff;--pink:#ff00aa;
+    --text:#e0f0ff;--text-dim:#8aa0b8;
+    --grid:rgba(0,212,255,0.05);
+    --shadow:0 8px 32px rgba(0,0,0,0.4);
+    --glow-cyan:0 0 20px rgba(0,212,255,0.4);
+    --glow-amber:0 0 20px rgba(255,170,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+    background:var(--void);
+    color:var(--text);
+    font-family:'Cairo','Rajdhani',sans-serif;
+    min-height:100vh;
+    overflow:hidden;
+    font-size:13px;
+}
+
+.bg-grid{
+    position:fixed;inset:0;
+    background-image:
+        linear-gradient(var(--grid) 1px,transparent 1px),
+        linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:50px 50px;
+    pointer-events:none;
+    z-index:0;
+    animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{
+    0%{transform:perspective(500px) rotateX(60deg) translateY(0)}
+    100%{transform:perspective(500px) rotateX(60deg) translateY(50px)}
+}
+
+.app-container{
+    display:grid;
+    grid-template-rows:50px 35px 1fr 30px;
+    height:100vh;
+    position:relative;
+    z-index:1;
+}
+
+/* HEADER */
+.top-bar{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--void) 100%);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    gap:20px;
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.logo-icon{
+    width:36px;height:36px;
+    background:linear-gradient(135deg,var(--cyan),var(--cyan-dim));
+    clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron';font-weight:900;font-size:14px;
+    color:var(--void);text-shadow:0 0 10px rgba(255,255,255,0.5);
+    animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px var(--cyan)}50%{box-shadow:0 0 25px var(--cyan),0 0 40px rgba(0,212,255,0.3)}}
+.brand-text h1{
+    font-family:'Orbitron';font-size:16px;
+    background:linear-gradient(90deg,var(--cyan),var(--text));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:2px;
+}
+.brand-text span{
+    font-family:'Share Tech Mono';font-size:9px;
+    color:var(--text-dim);letter-spacing:1px;
+}
+.main-menu{display:flex;gap:4px;flex:1;justify-content:center;}
+.menu-item{
+    padding:8px 16px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    font-family:'Rajdhani';font-size:12px;font-weight:600;
+    letter-spacing:1px;cursor:pointer;
+    border-radius:4px;transition:all 0.3s;
+    text-transform:uppercase;
+}
+.menu-item:hover,.menu-item.active{
+    background:rgba(0,212,255,0.1);
+    color:var(--cyan);
+    box-shadow:inset 0 0 10px rgba(0,212,255,0.1);
+}
+.status-bar{
+    display:flex;gap:15px;align-items:center;
+    font-family:'Share Tech Mono';font-size:10px;
+}
+.status-item{display:flex;align-items:center;gap:6px;color:var(--text-dim);}
+.status-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    animation:blink 2s infinite;
+}
+.status-dot.warning{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.status-dot.error{background:var(--red);box-shadow:0 0 8px var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* TOOLBAR */
+.toolbar{
+    background:var(--void-light);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;
+    padding:0 15px;gap:10px;
+}
+.tool-group{
+    display:flex;gap:2px;
+    padding:0 10px;
+    border-right:1px solid var(--border);
+}
+.tool-group:last-child{border-right:none}
+.tool-btn{
+    width:28px;height:28px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    border-radius:3px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;transition:all 0.2s;
+}
+.tool-btn:hover{background:rgba(0,212,255,0.1);color:var(--cyan);}
+.tool-btn.active{background:var(--cyan);color:var(--void);}
+.tool-separator{width:1px;height:20px;background:var(--border);margin:0 5px;}
+.tool-select{
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:4px 8px;
+    font-family:'Share Tech Mono';
+    font-size:10px;border-radius:3px;
+    outline:none;cursor:pointer;
+}
+
+/* WORKSPACE */
+.workspace{
+    display:grid;
+    grid-template-columns:300px 1fr 350px;
+    overflow:hidden;
+}
+
+/* LEFT PANEL */
+.left-panel{
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+}
+.panel-header{
+    padding:10px 15px;
+    background:linear-gradient(90deg,var(--void-light),transparent);
+    border-bottom:1px solid var(--border);
+    font-family:'Orbitron';font-size:10px;
+    color:var(--cyan);letter-spacing:2px;
+    display:flex;justify-content:space-between;align-items:center;
+}
+.tree-view{flex:1;overflow-y:auto;padding:10px;}
+.tree-item{
+    display:flex;align-items:center;
+    gap:8px;padding:6px 10px;
+    margin:2px 0;border-radius:4px;
+    cursor:pointer;transition:all 0.2s;
+    font-size:12px;color:var(--text-dim);
+}
+.tree-item:hover{background:rgba(0,212,255,0.05);color:var(--text)}
+.tree-item.active{
+    background:rgba(0,212,255,0.1);
+    color:var(--cyan);border-right:2px solid var(--cyan);
+}
+.tree-icon{font-size:14px;width:20px;text-align:center}
+.tree-children{margin-right:20px;border-right:1px dotted var(--border)}
+.properties-panel{
+    height:50%;border-top:1px solid var(--border);
+    overflow-y:auto;display:flex;flex-direction:column;
+}
+.prop-group{margin:10px 0}
+.prop-label{
+    padding:5px 15px;
+    font-family:'Share Tech Mono';font-size:9px;
+    color:var(--text-dim);text-transform:uppercase;
+    letter-spacing:1px;
+}
+.prop-row{
+    display:flex;justify-content:space-between;
+    align-items:center;padding:8px 15px;
+    border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.prop-name{color:var(--text);font-size:11px}
+.prop-input{
+    font-family:'Share Tech Mono';font-size:11px;
+    color:var(--cyan);background:var(--void);
+    padding:4px 8px;border-radius:3px;
+    border:1px solid var(--border);
+    width:100px;text-align:center;
+    outline:none;
+}
+.prop-input:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,212,255,0.2);}
+.prop-btn{
+    background:var(--cyan);color:var(--void);
+    border:none;padding:4px 12px;
+    font-family:'Rajdhani';font-weight:600;
+    font-size:10px;cursor:pointer;border-radius:3px;
+    margin:5px 15px;
+}
+.prop-btn:hover{background:var(--text);}
+
+/* CENTER VIEWPORT */
+.viewport{
+    position:relative;
+    background:radial-gradient(ellipse at center,var(--void-light) 0%,var(--void) 100%);
+    overflow:hidden;
+}
+.viewport-header{
+    position:absolute;top:0;left:0;right:0;
+    padding:10px 15px;
+    background:linear-gradient(180deg,rgba(2,4,8,0.9) 0%,transparent 100%);
+    display:flex;justify-content:space-between;
+    z-index:10;pointer-events:none;
+}
+.viewport-title{
+    font-family:'Orbitron';font-size:11px;
+    color:var(--cyan);letter-spacing:2px;
+}
+.viewport-info{
+    display:flex;gap:15px;
+    font-family:'Share Tech Mono';font-size:10px;
+    color:var(--text-dim);
+}
+#canvas-container{
+    width:100%;height:100%;
+    position:relative;
+}
+.viewport-toolbar{
+    position:absolute;bottom:20px;left:50%;
+    transform:translateX(-50%);
+    display:flex;gap:5px;
+    background:rgba(7,21,37,0.9);
+    padding:5px;border-radius:6px;
+    border:1px solid var(--border);
+    backdrop-filter:blur(10px);
+    z-index:10;
+}
+.vp-btn{
+    padding:8px 16px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    font-family:'Rajdhani';font-size:11px;font-weight:600;
+    cursor:pointer;border-radius:4px;transition:all 0.3s;
+    display:flex;align-items:center;gap:6px;
+}
+.vp-btn:hover,.vp-btn.active{
+    background:rgba(0,212,255,0.15);
+    color:var(--cyan);
+}
+.vp-btn.active{box-shadow:inset 0 0 10px rgba(0,212,255,0.2)}
+
+/* RIGHT PANEL */
+.right-panel{
+    background:var(--panel);
+    border-left:1px solid var(--border);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+}
+.results-tabs{
+    display:flex;border-bottom:1px solid var(--border);
+}
+.res-tab{
+    flex:1;padding:10px;
+    background:transparent;border:none;
+    color:var(--text-dim);
+    font-family:'Rajdhani';font-size:11px;font-weight:600;
+    cursor:pointer;transition:all 0.3s;
+    border-bottom:2px solid transparent;
+}
+.res-tab:hover{color:var(--text)}
+.res-tab.active{
+    color:var(--cyan);
+    border-bottom-color:var(--cyan);
+    background:rgba(0,212,255,0.05);
+}
+.results-content{
+    flex:1;overflow-y:auto;padding:15px;
+}
+.metric-card{
+    background:var(--void-light);
+    border:1px solid var(--border);
+    border-radius:6px;padding:15px;
+    margin-bottom:10px;transition:all 0.3s;
+}
+.metric-card:hover{
+    border-color:var(--border-glow);
+    transform:translateY(-2px);
+    box-shadow:var(--shadow);
+}
+.metric-header{
+    display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:10px;
+}
+.metric-name{
+    font-family:'Orbitron';font-size:10px;
+    color:var(--text-dim);letter-spacing:1px;
+}
+.metric-status{
+    padding:3px 8px;border-radius:3px;
+    font-family:'Share Tech Mono';font-size:9px;
+}
+.metric-status.pass{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid var(--green-dim)}
+.metric-status.warn{background:rgba(255,170,0,0.1);color:var(--amber);border:1px solid var(--amber-dim)}
+.metric-status.fail{background:rgba(255,51,51,0.1);color:var(--red);border:1px solid var(--red-dim)}
+.metric-value{
+    font-family:'Orbitron';font-size:24px;
+    color:var(--cyan);text-shadow:var(--glow-cyan);
+}
+.metric-unit{
+    font-family:'Share Tech Mono';font-size:10px;
+    color:var(--text-dim);margin-right:5px;
+}
+.metric-limit{
+    font-size:10px;color:var(--text-dim);
+    margin-top:5px;font-family:'Share Tech Mono';
+}
+.chart-container{
+    height:200px;background:var(--void);
+    border:1px solid var(--border);
+    border-radius:4px;margin-top:10px;
+    position:relative;overflow:hidden;
+}
+
+/* PROBLEM EDITOR */
+.problem-editor{
+    background:var(--void);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:10px;
+    margin:10px;
+    font-family:'Share Tech Mono';
+    font-size:11px;
+    max-height:200px;
+    overflow-y:auto;
+}
+.editor-row{
+    display:flex;gap:10px;
+    margin-bottom:8px;
+    align-items:center;
+}
+.editor-label{color:var(--text-dim);width:80px;}
+.editor-input{
+    flex:1;background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--cyan);
+    padding:4px 8px;
+    font-family:'Share Tech Mono';
+    font-size:11px;
+    border-radius:3px;
+    outline:none;
+}
+.editor-input:focus{border-color:var(--cyan);}
+
+/* BOTTOM BAR */
+.bottom-bar{
+    background:var(--void-light);
+    border-top:1px solid var(--border);
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    font-family:'Share Tech Mono';font-size:10px;
+    color:var(--text-dim);
+}
+.progress-bar{
+    width:200px;height:4px;
+    background:var(--border);border-radius:2px;
+    overflow:hidden;
+}
+.progress-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+    transition:width 0.3s;box-shadow:0 0 10px var(--cyan);
+}
+.console-output{
+    flex:1;margin:0 20px;
+    padding:5px 10px;
+    background:var(--void);
+    border:1px solid var(--border);
+    border-radius:3px;
+    font-size:10px;
+    overflow:hidden;white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+/* MODALS */
+.modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.8);
+    backdrop-filter:blur(5px);
+    z-index:1000;
+    display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.active{display:flex}
+.modal{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    width:90%;max-width:800px;
+    max-height:90vh;
+    overflow:hidden;
+    box-shadow:0 25px 50px rgba(0,0,0,0.5);
+}
+.modal-header{
+    padding:15px 20px;
+    background:linear-gradient(90deg,var(--void-light),transparent);
+    border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;
+}
+.modal-title{font-family:'Orbitron';font-size:14px;color:var(--cyan)}
+.modal-close{
+    background:none;border:none;color:var(--text-dim);
+    font-size:20px;cursor:pointer;
+}
+.modal-body{padding:20px;overflow-y:auto;max-height:60vh}
+.modal-footer{
+    padding:15px 20px;
+    border-top:1px solid var(--border);
+    display:flex;justify-content:flex-end;gap:10px;
+}
+.btn{
+    padding:8px 20px;
+    border:1px solid var(--border);
+    background:var(--void);
+    color:var(--text);
+    font-family:'Rajdhani';font-size:12px;font-weight:600;
+    cursor:pointer;border-radius:4px;transition:all 0.3s;
+}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{
+    background:var(--cyan);color:var(--void);border-color:var(--cyan);
+}
+.btn.primary:hover{
+    background:var(--text);box-shadow:var(--glow-cyan);
+}
+
+/* LOADING */
+.loading-overlay{
+    position:fixed;inset:0;
+    background:var(--void);
+    z-index:2000;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:30px;
+}
+.loading-logo{
+    font-family:'Orbitron';font-size:48px;
+    color:var(--cyan);
+    text-shadow:0 0 30px var(--cyan);
+    animation:logoPulse 1.5s ease-in-out infinite;
+}
+@keyframes logoPulse{
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.1);opacity:0.8}
+}
+.loading-bar{
+    width:300px;height:2px;
+    background:var(--border);
+    position:relative;overflow:hidden;
+}
+.loading-progress{
+    position:absolute;inset:0;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+    animation:loading 2s ease-in-out infinite;
+}
+@keyframes loading{
+    0%{transform:translateX(-100%)}
+    100%{transform:translateX(100%)}
+}
+.loading-text{
+    font-family:'Share Tech Mono';font-size:11px;
+    color:var(--text-dim);letter-spacing:3px;
+}
+
+/* SCROLLBARS */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{
+    background:var(--border);border-radius:3px;
+}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan-dim)}
+
+/* MATERIAL EDITOR */
+.material-list{
+    max-height:200px;
+    overflow-y:auto;
+    margin:10px 0;
+}
+.material-item{
+    display:flex;justify-content:space-between;
+    align-items:center;
+    padding:8px 12px;
+    background:var(--void);
+    border:1px solid var(--border);
+    border-radius:4px;
+    margin-bottom:5px;
+    cursor:pointer;
+    transition:all 0.2s;
+}
+.material-item:hover{
+    border-color:var(--cyan);
+    background:rgba(0,212,255,0.05);
+}
+.material-item.active{
+    border-color:var(--cyan);
+    background:rgba(0,212,255,0.1);
+}
+.material-name{font-family:'Rajdhani';font-weight:600;}
+.material-props{font-family:'Share Tech Mono';font-size:10px;color:var(--text-dim);}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading-overlay" id="loading">
+    <div class="loading-logo">AXIOM PRO</div>
+    <div class="loading-bar"><div class="loading-progress"></div></div>
+    <div class="loading-text">INITIALIZING FEA ENGINE...</div>
+</div>
+
+<!-- Background -->
+<div class="bg-grid"></div>
+
+<!-- Main App -->
+<div class="app-container">
+    
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="brand">
+            <div class="logo-icon">AX</div>
+            <div class="brand-text">
+                <h1>AXIOM PRO v5.0</h1>
+                <span>FINITE ELEMENT ANALYSIS ENGINE</span>
+            </div>
+        </div>
+        
+        <div class="main-menu">
+            <button class="menu-item active" onclick="switchTab('setup', this)">⚙️ الإعداد</button>
+            <button class="menu-item" onclick="switchTab('material', this)">🔧 المواد</button>
+            <button class="menu-item" onclick="switchTab('mesh', this)">🌐 الشبكة</button>
+            <button class="menu-item" onclick="switchTab('solve', this)">▶️ الحل</button>
+            <button class="menu-item" onclick="switchTab('results', this)">📊 النتائج</button>
+            <button class="menu-item" onclick="switchTab('report', this)">📄 التقرير</button>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot" id="solverStatus"></span>
+                <span id="statusText">SOLVER READY</span>
+            </div>
+            <div class="status-item">
+                <span style="color:var(--cyan)">ENG_ALAA MOHAMMED</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+        <div class="tool-group">
+            <button class="tool-btn active" title="Select">🔍</button>
+            <button class="tool-btn" title="Move">↔️</button>
+            <button class="tool-btn" title="Rotate">🔄</button>
+            <button class="tool-btn" title="Scale">📐</button>
+        </div>
+        <div class="tool-group">
+            <button class="tool-btn" onclick="toggleView('wireframe')" title="Wireframe">┊</button>
+            <button class="tool-btn active" onclick="toggleView('shaded')" title="Shaded">▣</button>
+            <button class="tool-btn" onclick="toggleView('stress')" title="Stress">◫</button>
+            <button class="tool-btn" onclick="toggleSection()" title="Section">✂</button>
+        </div>
+        <div class="tool-group">
+            <select class="tool-select" id="viewPreset" onchange="changeView(this.value)">
+                <option value="front">Front</option>
+                <option value="top">Top</option>
+                <option value="right">Right</option>
+                <option value="iso" selected>Isometric</option>
+            </select>
+        </div>
+        <div class="tool-group" style="margin-right:auto">
+            <button class="tool-btn" onclick="runAnalysis()" title="Run Analysis" style="color:var(--green)">▶</button>
+            <button class="tool-btn" onclick="resetAnalysis()" title="Reset">⏹</button>
+        </div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+        
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="panel-header">
+                <span>📁 MODEL TREE</span>
+                <button class="tool-btn" onclick="addComponent()" style="width:20px;height:20px;font-size:10px" title="Add Component">+</button>
+            </div>
+            
+            <div class="tree-view" id="treeView">
+                <div class="tree-item active" onclick="selectComponent('assembly')">
+                    <span class="tree-icon">📦</span>
+                    <span>Assembly_001</span>
+                </div>
+                <div class="tree-children" id="componentTree">
+                    <!-- Components will be added here dynamically -->
+                </div>
+            </div>
+            
+            <div class="properties-panel" id="propertiesPanel">
+                <div class="panel-header">
+                    <span>⚙️ PROPERTIES</span>
+                    <button class="tool-btn" onclick="editMaterial()" style="width:20px;height:20px;font-size:10px">✎</button>
+                </div>
+                
+                <div id="propContent">
+                    <div class="prop-group">
+                        <div class="prop-label">Material Properties</div>
+                        <div class="prop-row">
+                            <span class="prop-name">Grade</span>
+                            <select class="prop-input" id="matGrade" onchange="updateMaterial()">
+                                <option value="A36">ASTM A36</option>
+                                <option value="316L">AISI 316L</option>
+                                <option value="6061">Al 6061-T6</option>
+                                <option value="Ti64">Ti-6Al-4V</option>
+                            </select>
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">E (GPa)</span>
+                            <input type="number" class="prop-input" id="matE" value="200" step="1">
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">ν</span>
+                            <input type="number" class="prop-input" id="matNu" value="0.28" step="0.01">
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">Fy (MPa)</span>
+                            <input type="number" class="prop-input" id="matYield" value="250" step="10">
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">Density (kg/m³)</span>
+                            <input type="number" class="prop-input" id="matRho" value="7850" step="50">
+                        </div>
+                    </div>
+                    
+                    <div class="prop-group">
+                        <div class="prop-label">Loads & Constraints</div>
+                        <div class="prop-row">
+                            <span class="prop-name">Force X (N)</span>
+                            <input type="number" class="prop-input" id="loadX" value="0" step="100">
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">Force Y (N)</span>
+                            <input type="number" class="prop-input" id="loadY" value="-12000" step="100">
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">Force Z (N)</span>
+                            <input type="prop-input" class="prop-input" id="loadZ" value="0" step="100">
+                        </div>
+                        <button class="prop-btn" onclick="applyLoad()">تطبيق التحميل</button>
+                    </div>
+                    
+                    <div class="prop-group">
+                        <div class="prop-label">Mesh Settings</div>
+                        <div class="prop-row">
+                            <span class="prop-name">Element Size (mm)</span>
+                            <input type="number" class="prop-input" id="meshSize" value="5" step="1">
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-name">Element Order</span>
+                            <select class="prop-input" id="meshOrder">
+                                <option value="linear">Linear</option>
+                                <option value="quadratic">Quadratic</option>
+                            </select>
+                        </div>
+                        <button class="prop-btn" onclick="generateMesh()">توليد الشبكة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER VIEWPORT -->
+        <div class="viewport">
+            <div class="viewport-header">
+                <div class="viewport-title" id="viewportTitle">🔧 GEOMETRY VIEWPORT</div>
+                <div class="viewport-info">
+                    <span>Nodes: <b style="color:var(--cyan)" id="nodeCount">0</b></span>
+                    <span>Elements: <b style="color:var(--cyan)" id="elemCount">0</b></span>
+                    <span>Stress: <b style="color:var(--green)" id="maxStress">0 MPa</b></span>
+                </div>
+            </div>
+            
+            <div id="canvas-container"></div>
+            
+            <div class="viewport-toolbar">
+                <button class="vp-btn active" onclick="setResultType('geometry')">
+                    <span>🔷</span> Geometry
+                </button>
+                <button class="vp-btn" onclick="setResultType('stress')">
+                    <span>🌡️</span> Stress
+                </button>
+                <button class="vp-btn" onclick="setResultType('displacement')">
+                    <span>↔️</span> Displacement
+                </button>
+                <button class="vp-btn" onclick="setResultType('safety')">
+                    <span>🛡️</span> Safety Factor
+                </button>
+                <button class="vp-btn" onclick="setResultType('mesh')">
+                    <span>🌐</span> Mesh
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+            <div class="results-tabs">
+                <button class="res-tab active" onclick="switchResultTab('summary', this)">Summary</button>
+                <button class="res-tab" onclick="switchResultTab('graphs', this)">Graphs</button>
+                <button class="res-tab" onclick="switchResultTab('probe', this)">Probe</button>
+            </div>
+            
+            <div class="results-content" id="resultsPanel">
+                <!-- Problem Definition Editor -->
+                <div class="problem-editor" id="problemEditor">
+                    <div style="color:var(--cyan);margin-bottom:10px;font-family:'Orbitron';">📝 Problem Definition</div>
+                    <div class="editor-row">
+                        <span class="editor-label">Geometry:</span>
+                        <select class="editor-input" id="geomType" onchange="changeGeometry()">
+                            <option value="beam">Cantilever Beam</option>
+                            <option value="plate">Plate with Hole</option>
+                            <option value="bracket">L-Bracket</option>
+                            <option value="custom">Custom Import</option>
+                        </select>
+                    </div>
+                    <div class="editor-row">
+                        <span class="editor-label">Length (mm):</span>
+                        <input type="number" class="editor-input" id="geomL" value="300" step="10">
+                    </div>
+                    <div class="editor-row">
+                        <span class="editor-label">Height (mm):</span>
+                        <input type="number" class="editor-input" id="geomH" value="20" step="1">
+                    </div>
+                    <div class="editor-row">
+                        <span class="editor-label">Thickness (mm):</span>
+                        <input type="number" class="editor-input" id="geomT" value="10" step="1">
+                    </div>
+                    <div class="editor-row">
+                        <span class="editor-label">BC Type:</span>
+                        <select class="editor-input" id="bcType">
+                            <option value="fixed">Fixed Support</option>
+                            <option value="pinned">Pinned</option>
+                            <option value="roller">Roller</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Results Cards -->
+                <div id="resultsCards">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-name">VON MISES STRESS</span>
+                            <span class="metric-status pass" id="stressStatus">PASS</span>
+                        </div>
+                        <div>
+                            <span class="metric-value" id="stressValue">0.0</span>
+                            <span class="metric-unit">MPa</span>
+                        </div>
+                        <div class="metric-limit">Limit: <span id="yieldLimit">250</span> MPa | FOS: <span id="fosValue">--</span></div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-name">MAX DISPLACEMENT</span>
+                            <span class="metric-status pass" id="dispStatus">PASS</span>
+                        </div>
+                        <div>
+                            <span class="metric-value" id="dispValue">0.00</span>
+                            <span class="metric-unit">mm</span>
+                        </div>
+                        <div class="metric-limit">Allowable: L/250 = <span id="allowDisp">1.2</span> mm</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-name">STRAIN ENERGY</span>
+                            <span class="metric-status pass">--</span>
+                        </div>
+                        <div>
+                            <span class="metric-value" id="energyValue">0.0</span>
+                            <span class="metric-unit">J</span>
+                        </div>
+                        <div class="metric-limit">Convergence: <span id="convIter">--</span> iterations</div>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="stressChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="bottom-bar">
+        <div style="display:flex;gap:15px;align-items:center">
+            <span style="color:var(--cyan)" id="solveStatus">READY</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width:0%"></div>
+            </div>
+        </div>
+        <div class="console-output" id="console">
+            <span style="color:var(--green)">✓</span> System initialized | <span style="color:var(--cyan)">→</span> Define problem and click Run Analysis
+        </div>
+        <div style="display:flex;gap:15px">
+            <span>DOF: <span id="dofCount">0</span></span>
+            <span>CPU: <span id="cpuUsage">0</span>%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Material Editor Modal -->
+<div class="modal-overlay" id="materialModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">🔧 Material Database Editor</div>
+            <button class="modal-close" onclick="closeModal('materialModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="material-list" id="materialList"></div>
+            <div style="margin-top:15px;padding-top:15px;border-top:1px solid var(--border);">
+                <div style="color:var(--cyan);margin-bottom:10px;">Add New Material</div>
+                <div class="editor-row">
+                    <span class="editor-label">Name:</span>
+                    <input type="text" class="editor-input" id="newMatName" placeholder="e.g., Custom Steel">
+                </div>
+                <div class="editor-row">
+                    <span class="editor-label">E (GPa):</span>
+                    <input type="number" class="editor-input" id="newMatE" value="200">
+                </div>
+                <div class="editor-row">
+                    <span class="editor-label">ν:</span>
+                    <input type="number" class="editor-input" id="newMatNu" value="0.3" step="0.01">
+                </div>
+                <div class="editor-row">
+                    <span class="editor-label">Yield (MPa):</span>
+                    <input type="number" class="editor-input" id="newMatYield" value="250">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeModal('materialModal')">Cancel</button>
+            <button class="btn primary" onclick="addNewMaterial()">Add Material</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// AXIOM PRO v5.0 — REAL FEA ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+const AXIOM = {
+    version: '5.0.0',
+    solver: {
+        nodes: [],
+        elements: [],
+        displacements: [],
+        stresses: [],
+        reactions: [],
+        converged: false,
+        iterations: 0
+    },
+    model: {
+        geometry: null,
+        material: null,
+        loads: [],
+        constraints: [],
+        mesh: null
+    },
+    scene: null,
+    camera: null,
+    renderer: null,
+    controls: null,
+    meshes: {},
+    currentResult: 'geometry',
+    materials: {
+        'A36': { name: 'ASTM A36', E: 200e9, nu: 0.28, yield: 250e6, rho: 7850, color: 0x888899 },
+        '316L': { name: 'AISI 316L', E: 193e9, nu: 0.3, yield: 170e6, rho: 8000, color: 0xaaccdd },
+        '6061': { name: 'Al 6061-T6', E: 68.9e9, nu: 0.33, yield: 276e6, rho: 2700, color: 0xcccccc },
+        'Ti64': { name: 'Ti-6Al-4V', E: 113.8e9, nu: 0.342, yield: 880e6, rho: 4430, color: 0xaaaabb }
+    }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// MATRIX SOLVER UTILITIES
+// ═══════════════════════════════════════════════════════════════
+
+class MatrixSolver {
+    // Solve K * u = F using Gaussian elimination with partial pivoting
+    static solveLinearSystem(K, F) {
+        const n = F.length;
+        const A = K.map((row, i) => [...row, F[i]]); // Augmented matrix
+        
+        // Forward elimination
+        for (let i = 0; i < n; i++) {
+            // Partial pivoting
+            let maxRow = i;
+            for (let k = i + 1; k < n; k++) {
+                if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) {
+                    maxRow = k;
+                }
+            }
+            [A[i], A[maxRow]] = [A[maxRow], A[i]];
+            
+            // Check for singular matrix
+            if (Math.abs(A[i][i]) < 1e-12) {
+                console.warn('Matrix is nearly singular');
+                continue;
+            }
+            
+            // Eliminate column
+            for (let k = i + 1; k < n; k++) {
+                const factor = A[k][i] / A[i][i];
+                for (let j = i; j <= n; j++) {
+                    A[k][j] -= factor * A[i][j];
+                }
+            }
+        }
+        
+        // Back substitution
+        const x = new Array(n).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+            let sum = 0;
+            for (let j = i + 1; j < n; j++) {
+                sum += A[i][j] * x[j];
+            }
+            x[i] = (A[i][n] - sum) / A[i][i];
+        }
+        
+        return x;
+    }
+    
+    // Matrix multiplication
+    static multiply(A, B) {
+        const result = [];
+        for (let i = 0; i < A.length; i++) {
+            result[i] = [];
+            for (let j = 0; j < B[0].length; j++) {
+                let sum = 0;
+                for (let k = 0; k < B.length; k++) {
+                    sum += A[i][k] * B[k][j];
+                }
+                result[i][j] = sum;
+            }
+        }
+        return result;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FEA SOLVER ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+class FEASolver {
+    constructor() {
+        this.nodes = [];
+        this.elements = [];
+        this.displacements = [];
+        this.stresses = [];
+    }
+    
+    // Generate 2D quad mesh for beam/plate
+    generateMesh(width, height, thickness, elementSize) {
+        const nx = Math.max(2, Math.floor(width / elementSize));
+        const ny = Math.max(2, Math.floor(height / elementSize));
+        const dx = width / nx;
+        const dy = height / ny;
+        
+        this.nodes = [];
+        this.elements = [];
+        
+        // Generate nodes
+        for (let j = 0; j <= ny; j++) {
+            for (let i = 0; i <= nx; i++) {
+                this.nodes.push({
+                    id: this.nodes.length,
+                    x: i * dx,
+                    y: j * dy,
+                    z: 0,
+                    fixed: (i === 0), // Fixed at left end
+                    fx: 0, fy: 0, fz: 0,
+                    ux: 0, uy: 0, uz: 0
+                });
+            }
+        }
+        
+        // Generate quad elements (convert to triangles for simpler FEM)
+        for (let j = 0; j < ny; j++) {
+            for (let i = 0; i < nx; i++) {
+                const n1 = j * (nx + 1) + i;
+                const n2 = n1 + 1;
+                const n3 = n1 + (nx + 1);
+                const n4 = n3 + 1;
+                
+                // Two triangles per quad
+                this.elements.push({
+                    nodes: [n1, n2, n3],
+                    stress: 0,
+                    strain: 0
+                });
+                this.elements.push({
+                    nodes: [n2, n4, n3],
+                    stress: 0,
+                    strain: 0
+                });
+            }
+        }
+        
+        return { nodes: this.nodes.length, elements: this.elements.length };
+    }
+    
+    // Apply load at specific location
+    applyLoad(x, y, fx, fy) {
+        // Find nearest node
+        let nearest = null;
+        let minDist = Infinity;
+        
+        this.nodes.forEach(node => {
+            const dist = Math.sqrt((node.x - x)**2 + (node.y - y)**2);
+            if (dist < minDist) {
+                minDist = dist;
+                nearest = node;
+            }
+        });
+        
+        if (nearest) {
+            nearest.fx = fx;
+            nearest.fy = fy;
+        }
+    }
+    
+    // Solve structural problem using simplified FEM
+    solve(material) {
+        const E = material.E;
+        const nu = material.nu;
+        const thickness = parseFloat(document.getElementById('geomT').value) / 1000; // mm to m
+        
+        // Plane stress constitutive matrix
+        const D = [
+            [E/(1-nu*nu), E*nu/(1-nu*nu), 0],
+            [E*nu/(1-nu*nu), E/(1-nu*nu), 0],
+            [0, 0, E/(2*(1+nu))]
+        ];
+        
+        const nNodes = this.nodes.length;
+        const nDOF = nNodes * 2; // 2 DOF per node (u, v)
+        
+        // Initialize global stiffness matrix and force vector
+        let K = Array(nDOF).fill().map(() => Array(nDOF).fill(0));
+        let F = Array(nDOF).fill(0);
+        
+        // Assemble stiffness matrix
+        this.elements.forEach(elem => {
+            const [n1, n2, n3] = elem.nodes;
+            const node1 = this.nodes[n1];
+            const node2 = this.nodes[n2];
+            const node3 = this.nodes[n3];
+            
+            // Calculate element area
+            const area = 0.5 * Math.abs(
+                (node2.x - node1.x) * (node3.y - node1.y) -
+                (node3.x - node1.x) * (node2.y - node1.y)
+            );
+            
+            if (area < 1e-12) return;
+            
+            // Shape function derivatives (constant for linear triangle)
+            const B = [
+                [node2.y - node3.y, 0, node3.y - node1.y, 0, node1.y - node2.y, 0],
+                [0, node3.x - node2.x, 0, node1.x - node3.x, 0, node2.x - node1.x],
+                [node3.x - node2.x, node2.y - node3.y, node1.x - node3.x, node3.y - node1.y, node2.x - node1.x, node1.y - node2.y]
+            ].map(row => row.map(v => v / (2 * area)));
+            
+            // Element stiffness: Ke = B' * D * B * thickness * area
+            const DB = MatrixSolver.multiply(D, B);
+            const BTDB = MatrixSolver.multiply(B.map((_, i) => B.map((__, j) => B[j][i])), DB);
+            const Ke = BTDB.map(row => row.map(v => v * thickness * area));
+            
+            // Assemble to global matrix
+            const dofMap = [n1*2, n1*2+1, n2*2, n2*2+1, n3*2, n3*2+1];
+            
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 6; j++) {
+                    K[dofMap[i]][dofMap[j]] += Ke[i][j];
+                }
+            }
+        });
+        
+        // Apply boundary conditions
+        const fixedDOF = [];
+        this.nodes.forEach((node, i) => {
+            if (node.fixed) {
+                fixedDOF.push(i*2, i*2+1);
+            }
+        });
+        
+        // Apply loads to force vector
+        this.nodes.forEach((node, i) => {
+            F[i*2] = node.fx;
+            F[i*2+1] = node.fy;
+        });
+        
+        // Remove fixed DOF from system
+        const activeDOF = [];
+        for (let i = 0; i < nDOF; i++) {
+            if (!fixedDOF.includes(i)) activeDOF.push(i);
+        }
+        
+        const K_reduced = activeDOF.map(i => activeDOF.map(j => K[i][j]));
+        const F_reduced = activeDOF.map(i => F[i]);
+        
+        // Solve
+        const U_reduced = MatrixSolver.solveLinearSystem(K_reduced, F_reduced);
+        
+        // Reconstruct full displacement vector
+        const U = Array(nDOF).fill(0);
+        activeDOF.forEach((dof, i) => {
+            U[dof] = U_reduced[i];
+        });
+        
+        // Store displacements
+        this.displacements = [];
+        this.nodes.forEach((node, i) => {
+            node.ux = U[i*2];
+            node.uy = U[i*2+1];
+            this.displacements.push({ x: node.ux, y: node.uy });
+        });
+        
+        // Calculate stresses
+        this.elements.forEach(elem => {
+            const [n1, n2, n3] = elem.nodes;
+            const node1 = this.nodes[n1];
+            const node2 = this.nodes[n2];
+            const node3 = this.nodes[n3];
+            
+            const area = 0.5 * Math.abs(
+                (node2.x - node1.x) * (node3.y - node1.y) -
+                (node3.x - node1.x) * (node2.y - node1.y)
+            );
+            
+            const B = [
+                [node2.y - node3.y, 0, node3.y - node1.y, 0, node1.y - node2.y, 0],
+                [0, node3.x - node2.x, 0, node1.x - node3.x, 0, node2.x - node1.x],
+                [node3.x - node2.x, node2.y - node3.y, node1.x - node3.x, node3.y - node1.y, node2.x - node1.x, node1.y - node2.y]
+            ].map(row => row.map(v => v / (2 * area)));
+            
+            const u = [node1.ux, node1.uy, node2.ux, node2.uy, node3.ux, node3.uy];
+            
+            // Strain
+            const strain = MatrixSolver.multiply(B, [[node1.ux], [node1.uy], [node2.ux], [node2.uy], [node3.ux], [node3.uy]]).map(v => v[0]);
+            
+            // Stress
+            const stress = MatrixSolver.multiply(D, [strain.map(v => [v])]).map(v => v[0]);
+            
+            // Von Mises stress (plane stress)
+            const sx = stress[0], sy = stress[1], txy = stress[2];
+            elem.stress = Math.sqrt(sx*sx - sx*sy + sy*sy + 3*txy*txy);
+            elem.strain = strain;
+        });
+        
+        // Find max values
+        const maxStress = Math.max(...this.elements.map(e => e.stress));
+        const maxDisp = Math.max(...this.nodes.map(n => Math.sqrt(n.ux**2 + n.uy**2)));
+        
+        return {
+            maxStress: maxStress,
+            maxDisplacement: maxDisp,
+            strainEnergy: 0.5 * U.reduce((sum, u, i) => sum + u * F[i], 0),
+            iterations: 1,
+            converged: true
+        };
+    }
+}
+
+
+function switchTab(tab, btn) {
+    document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    const messages = {
+        setup: 'Editing problem setup...',
+        material: 'Editing material properties...',
+        mesh: 'Configuring mesh settings...',
+        solve: 'Running solver...',
+        results: 'Viewing results...',
+        report: 'Generating report...'
+    };
+    logConsole(messages[tab]);
+}
+
+function changeGeometry() {
+    updateGeometry();
+    updateComponentTree();
+}
+
+function updateComponentTree() {
+    const tree = document.getElementById('componentTree');
+    const type = document.getElementById('geomType').value;
+    
+    let components = [];
+    if (type === 'beam') {
+        components = [
+            { icon: '🔷', name: 'Beam_Main', type: 'solid' },
+            { icon: '⚡', name: 'Point_Load', type: 'load' },
+            { icon: '📌', name: 'Fixed_Support', type: 'constraint' }
+        ];
+    } else if (type === 'plate') {
+        components = [
+            { icon: '🔷', name: 'Plate_Main', type: 'solid' },
+            { icon: '⭕', name: 'Center_Hole', type: 'cut' },
+            { icon: '⚡', name: 'Edge_Load', type: 'load' }
+        ];
+    }
+    
+    tree.innerHTML = components.map((c, i) => `
+        <div class="tree-item" onclick="selectComponent('${c.type}_${i}')">
+            <span class="tree-icon">${c.icon}</span>
+            <span>${c.name}</span>
+        </div>
+    `).join('');
+}
+
+function selectComponent(id) {
+    document.querySelectorAll('.tree-item').forEach(item => item.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+
+function addComponent() {
+    logConsole('➕ Add component functionality - Select from toolbar');
+}
+
+function updateMaterial() {
+    const key = document.getElementById('matGrade').value;
+    const mat = AXIOM.materials[key];
+    if (mat) {
+        document.getElementById('matE').value = (mat.E / 1e9).toFixed(0);
+        document.getElementById('matNu').value = mat.nu;
+        document.getElementById('matYield').value = (mat.yield / 1e6).toFixed(0);
+        document.getElementById('matRho').value = mat.rho;
+        document.getElementById('yieldLimit').textContent = (mat.yield / 1e6).toFixed(0);
+        updateGeometry(); // Update color
+    }
+}
+
+function editMaterial() {
+    const list = document.getElementById('materialList');
+    list.innerHTML = Object.entries(AXIOM.materials).map(([key, mat]) => `
+        <div class="material-item" onclick="selectMaterial('${key}')">
+            <div>
+                <div class="material-name">${mat.name}</div>
+                <div class="material-props">E=${(mat.E/1e9).toFixed(0)}GPa, ν=${mat.nu}, Fy=${(mat.yield/1e6).toFixed(0)}MPa</div>
+            </div>
+            <button onclick="deleteMaterial('${key}')" style="background:none;border:none;color:var(--red);cursor:pointer;">×</button>
+        </div>
+    `).join('');
+    
+    document.getElementById('materialModal').classList.add('active');
+}
+
+function selectMaterial(key) {
+    document.getElementById('matGrade').value = key;
+    updateMaterial();
+    closeModal('materialModal');
+}
+
+function addNewMaterial() {
+    const name = document.getElementById('newMatName').value;
+    const E = parseFloat(document.getElementById('newMatE').value) * 1e9;
+    const nu = parseFloat(document.getElementById('newMatNu').value);
+    const yield_ = parseFloat(document.getElementById('newMatYield').value) * 1e6;
+    
+    if (name) {
+        const key = 'custom_' + Date.now();
+        AXIOM.materials[key] = {
+            name: name,
+            E: E,
+            nu: nu,
+            yield: yield_,
+            rho: 7850,
+            color: 0xffaa00
+        };
+        
+        const select = document.getElementById('matGrade');
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = name;
+        select.appendChild(option);
+        select.value = key;
+        
+        updateMaterial();
+        closeModal('materialModal');
+        logConsole(`✓ Added material: ${name}`);
+    }
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function applyLoad() {
+    const fx = parseFloat(document.getElementById('loadX').value) || 0;
+    const fy = parseFloat(document.getElementById('loadY').value) || 0;
+    const fz = parseFloat(document.getElementById('loadZ').value) || 0;
+    
+    logConsole(`⚡ Applied load: [${fx}, ${fy}, ${fz}] N`);
+    updateGeometry(); // Refresh arrows
+}
+
+function generateMesh() {
+    const size = parseFloat(document.getElementById('meshSize').value) / 1000; // mm to m
+    const L = parseFloat(document.getElementById('geomL').value) / 1000;
+    const H = parseFloat(document.getElementById('geomH').value) / 1000;
+    
+    const solver = new FEASolver();
+    const mesh = solver.generateMesh(L, H, 0.01, size);
+    
+    AXIOM.solver.nodes = solver.nodes;
+    AXIOM.solver.elements = solver.elements;
+    
+    document.getElementById('nodeCount').textContent = mesh.nodes;
+    document.getElementById('elemCount').textContent = mesh.elements;
+    document.getElementById('dofCount').textContent = mesh.nodes * 2;
+    
+    logConsole(`🌐 Mesh generated: ${mesh.nodes} nodes, ${mesh.elements} elements`);
+    
+    // Visualize mesh
+    AXIOM.currentResult = 'mesh';
+    visualizeMesh(solver);
+}
+
+function visualizeMesh(solver) {
+    const group = AXIOM.meshes.model;
+    if (!group) return;
+    
+    // Remove old mesh viz
+    const oldMesh = group.getObjectByName('wireframeMesh');
+    if (oldMesh) group.remove(oldMesh);
+    
+    const geom = new THREE.BufferGeometry();
+    const vertices = [];
+    
+    solver.elements.forEach(elem => {
+        if (elem.nodes.length === 3) {
+            const n1 = solver.nodes[elem.nodes[0]];
+            const n2 = solver.nodes[elem.nodes[1]];
+            const n3 = solver.nodes[elem.nodes[2]];
+            
+            vertices.push(n1.x, n1.y, 0, n2.x, n2.y, 0);
+            vertices.push(n2.x, n2.y, 0, n3.x, n3.y, 0);
+            vertices.push(n3.x, n3.y, 0, n1.x, n1.y, 0);
+        }
+    });
+    
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    
+    const mat = new THREE.LineBasicMaterial({ color: 0x00d4ff, opacity: 0.3, transparent: true });
+    const lines = new THREE.LineSegments(geom, mat);
+    lines.name = 'wireframeMesh';
+    group.add(lines);
+}
+
+function runAnalysis() {
+    logConsole('▶ Starting FEA analysis...');
+    document.getElementById('solveStatus').textContent = 'SOLVING';
+    document.getElementById('solverStatus').className = 'status-dot warning';
+    document.getElementById('statusText').textContent = 'SOLVING';
+    
+    const progress = document.getElementById('progressBar');
+    progress.style.width = '10%';
+    
+    setTimeout(() => {
+        // Generate mesh if not exists
+        if (!AXIOM.solver.nodes.length) {
+            generateMesh();
+        }
+        progress.style.width = '40%';
+        
+        setTimeout(() => {
+            // Get material
+            const matKey = document.getElementById('matGrade').value;
+            const material = AXIOM.materials[matKey];
+            
+            // Apply loads
+            const solver = new FEASolver();
+            solver.nodes = AXIOM.solver.nodes;
+            solver.elements = AXIOM.solver.elements;
+            
+            const L = parseFloat(document.getElementById('geomL').value) / 1000;
+            const H = parseFloat(document.getElementById('geomH').value) / 1000;
+            const fy = parseFloat(document.getElementById('loadY').value);
+            
+            solver.applyLoad(L * 0.9, H, 0, fy);
+            
+            progress.style.width = '70%';
+            
+            setTimeout(() => {
+                // Solve
+                const results = solver.solve(material);
+                AXIOM.solver = solver;
+                AXIOM.solver.converged = true;
+                
+                progress.style.width = '100%';
+                
+                // Update results
+                updateResults(results, material);
+                
+                // Visualize
+                visualizeResults(solver);
+                
+                document.getElementById('solveStatus').textContent = 'COMPLETED';
+                document.getElementById('solverStatus').className = 'status-dot';
+                document.getElementById('statusText').textContent = 'SOLVED';
+                
+                logConsole('✓ Analysis completed successfully');
+                
+                setTimeout(() => {
+                    progress.style.width = '0%';
+                    document.getElementById('solveStatus').textContent = 'READY';
+                }, 1000);
+                
+            }, 500);
+        }, 500);
+    }, 300);
+}
+
+function updateResults(results, material) {
+    // Stress                // Von Mises stress calculation for plane stress [^13^]
+                const sx = stress[0], sy = stress[1], txy = stress[2];
+                elem.stress = Math.sqrt(sx*sx - sx*sy + sy*sy + 3*txy*txy);
+                elem.strain = strain;
+            });
+            
+            // Find max values
+            const maxStress = Math.max(...this.elements.map(e => e.stress));
+            const maxDisp = Math.max(...this.nodes.map(n => Math.sqrt(n.ux**2 + n.uy**2)));
+            
+            return {
+                maxStress: maxStress,
+                maxDisplacement: maxDisp,
+                strainEnergy: 0.5 * U.reduce((sum, u, i) => sum + u * F[i], 0),
+                iterations: 1,
+                converged: true
+            };
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // THREE.JS VISUALIZATION
+    // ═══════════════════════════════════════════════════════════════
+
+    function initGraphics() {
+        const container = document.getElementById('canvas-container');
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        
+        AXIOM.scene = new THREE.Scene();
+        AXIOM.scene.fog = new THREE.FogExp2(0x020408, 0.02);
+        
+        AXIOM.camera = new THREE.PerspectiveCamera(45, width / height, 0.001, 1000);
+        AXIOM.camera.position.set(0.5, 0.3, 0.5);
+        
+        AXIOM.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        AXIOM.renderer.setSize(width, height);
+        AXIOM.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        AXIOM.renderer.shadowMap.enabled = true;
+        container.appendChild(AXIOM.renderer.domElement);
+        
+        try {
+            AXIOM.controls = new THREE.OrbitControls(AXIOM.camera, AXIOM.renderer.domElement);
+            AXIOM.controls.enableDamping = true;
+            AXIOM.controls.dampingFactor = 0.05;
+        } catch(e) { console.warn('OrbitControls not available:', e); }
+        
+        // Lighting
+        const ambient = new THREE.AmbientLight(0x404040, 1.5);
+        AXIOM.scene.add(ambient);
+        
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+        keyLight.position.set(5, 10, 7);
+        keyLight.castShadow = true;
+        AXIOM.scene.add(keyLight);
+        
+        const fillLight = new THREE.DirectionalLight(0x00d4ff, 0.3);
+        fillLight.position.set(-5, 0, -5);
+        AXIOM.scene.add(fillLight);
+        
+        // Grid
+        const grid = new THREE.GridHelper(1, 20, 0x0f3a5c, 0x071525);
+        AXIOM.scene.add(grid);
+        
+        createInitialModel();
+        animate();
+        
+        window.addEventListener('resize', onWindowResize);
+    }
+
+    function createInitialModel() {
+        updateGeometry();
+    }
+
+    function updateGeometry() {
+        const type = document.getElementById('geomType').value;
+        const L = parseFloat(document.getElementById('geomL').value) / 1000;
+        const H = parseFloat(document.getElementById('geomH').value) / 1000;
+        const T = parseFloat(document.getElementById('geomT').value) / 1000;
+        
+        if (AXIOM.meshes.model) {
+            AXIOM.scene.remove(AXIOM.meshes.model);
+        }
+        
+        const group = new THREE.Group();
+        
+        const matKey = document.getElementById('matGrade').value;
+        const matData = AXIOM.materials[matKey];
+        const color = matData ? matData.color : 0x888899;
+        
+        const material = new THREE.MeshPhysicalMaterial({
+            color: color,
+            metalness: 0.7,
+            roughness: 0.2,
+            clearcoat: 0.5,
+            side: THREE.DoubleSide
+        });
+        
+        if (type === 'beam') {
+            const geom = new THREE.BoxGeometry(L, H, T);
+            const beam = new THREE.Mesh(geom, material);
+            beam.position.set(L/2, H/2, 0);
+            beam.castShadow = true;
+            group.add(beam);
+            
+            // Fixed support
+            const supportGeom = new THREE.BoxGeometry(0.02, H*1.5, T*1.5);
+            const supportMat = new THREE.MeshBasicMaterial({ color: 0x00ff88, wireframe: true });
+            const support = new THREE.Mesh(supportGeom, supportMat);
+            support.position.set(-0.01, H/2, 0);
+            group.add(support);
+            
+            // Load arrow
+            const arrowGeom = new THREE.ConeGeometry(0.01, 0.04, 16);
+            const arrowMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
+            const arrow = new THREE.Mesh(arrowGeom, arrowMat);
+            arrow.rotation.x = Math.PI;
+            arrow.position.set(L*0.9, H + 0.05, 0);
+            group.add(arrow);
+            
+            const lineGeom = new THREE.CylinderGeometry(0.002, 0.002, 0.06, 8);
+            const line = new THREE.Mesh(lineGeom, arrowMat);
+            line.position.set(L*0.9, H + 0.08, 0);
+            group.add(line);
+        } else if (type === 'plate') {
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.lineTo(L, 0);
+            shape.lineTo(L, H);
+            shape.lineTo(0, H);
+            shape.lineTo(0, 0);
+            
+            const hole = new THREE.Path();
+            hole.absarc(L/2, H/2, H/4, 0, Math.PI * 2, true);
+            shape.holes.push(hole);
+            
+            const geom = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false });
+            const plate = new THREE.Mesh(geom, material);
+            plate.castShadow = true;
+            group.add(plate);
+        }
+        
+        AXIOM.meshes.model = group;
+        AXIOM.scene.add(group);
+        
+        AXIOM.controls.target.set(L/2, H/2, 0);
+        AXIOM.camera.position.set(L/2 + 0.3, H/2 + 0.2, 0.4);
+    }
+
+    function visualizeResults(solver) {
+        if (!solver.elements.length) return;
+        
+        const group = AXIOM.meshes.model;
+        if (!group) return;
+        
+        const oldStress = group.getObjectByName('stressMesh');
+        if (oldStress) group.remove(oldStress);
+        
+        if (AXIOM.currentResult === 'stress') {
+            const maxStress = Math.max(...solver.elements.map(e => e.stress));
+            const minStress = Math.min(...solver.elements.map(e => e.stress));
+            
+            solver.elements.forEach((elem, idx) => {
+                if (elem.nodes.length !== 3) return;
+                
+                const n1 = solver.nodes[elem.nodes[0]];
+                const n2 = solver.nodes[elem.nodes[1]];
+                const n3 = solver.nodes[elem.nodes[2]];
+                
+                const geom = new THREE.BufferGeometry();
+                const vertices = new Float32Array([
+                    n1.x, n1.y, 0,
+                    n2.x, n2.y, 0,
+                    n3.x, n3.y, 0
+                ]);
+                geom.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+                geom.computeVertexNormals();
+                
+                const ratio = (elem.stress - minStress) / (maxStress - minStress || 1);
+                const color = new THREE.Color().setHSL(0.7 - ratio * 0.7, 1, 0.5);
+                
+                const mat = new THREE.MeshBasicMaterial({ 
+                    color: color,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const mesh = new THREE.Mesh(geom, mat);
+                mesh.name = 'stressMesh';
+                group.add(mesh);
+            });
+            
+            group.children.forEach(child => {
+                if (child.name !== 'stressMesh' && child.type === 'Mesh') {
+                    child.visible = false;
+                }
+            });
+        } else if (AXIOM.currentResult === 'displacement') {
+            const scale = 1000;
+            
+            solver.elements.forEach(elem => {
+                if (elem.nodes.length !== 3) return;
+                
+                const n1 = solver.nodes[elem.nodes[0]];
+                const n2 = solver.nodes[elem.nodes[1]];
+                const n3 = solver.nodes[elem.nodes[2]];
+                
+                const geom = new THREE.BufferGeometry();
+                const vertices = new Float32Array([
+                    n1.x + n1.ux * scale, n1.y + n1.uy * scale, 0,
+                    n2.x + n2.ux * scale, n2.y + n2.uy * scale, 0,
+                    n3.x + n3.ux * scale, n3.y + n3.uy * scale, 0
+                ]);
+                geom.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+                
+                const mat = new THREE.MeshBasicMaterial({ 
+                    color: 0x00ff88,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const mesh = new THREE.Mesh(geom, mat);
+                mesh.name = 'stressMesh';
+                group.add(mesh);
+            });
+        } else {
+            group.children.forEach(child => {
+                child.visible = true;
+                if (child.name === 'stressMesh') {
+                    group.remove(child);
+                }
+            });
+        }
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        if (AXIOM.controls) AXIOM.controls.update();
+        if (AXIOM.renderer && AXIOM.scene && AXIOM.camera) {
+            AXIOM.renderer.render(AXIOM.scene, AXIOM.camera);
+        }
+    }
+
+    function onWindowResize() {
+        const container = document.getElementById('canvas-container');
+        if (!container || !AXIOM.camera || !AXIOM.renderer) return;
+        
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        
+        AXIOM.camera.aspect = width / height;
+        AXIOM.camera.updateProjectionMatrix();
+        AXIOM.renderer.setSize(width, height);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // UI INTERACTIONS
+    // ═══════════════════════════════════════════════════════════════
+
+    function switchTab(tab, btn) {
+        document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const messages = {
+            setup: 'Editing problem setup...',
+            material: 'Editing material properties...',
+            mesh: 'Configuring mesh settings...',
+            solve: 'Running solver...',
+            results: 'Viewing results...',
+            report: 'Generating report...'
+        };
+        logConsole(messages[tab]);
+    }
+
+    function changeGeometry() {
+        updateGeometry();
+        updateComponentTree();
+    }
+
+    function updateComponentTree() {
+        const tree = document.getElementById('componentTree');
+        const type = document.getElementById('geomType').value;
+        
+        let components = [];
+        if (type === 'beam') {
+            components = [
+                { icon: '🔷', name: 'Beam_Main', type: 'solid' },
+                { icon: '⚡', name: 'Point_Load', type: 'load' },
+                { icon: '📌', name: 'Fixed_Support', type: 'constraint' }
+            ];
+        } else if (type === 'plate') {
+            components = [
+                { icon: '🔷', name: 'Plate_Main', type: 'solid' },
+                { icon: '⭕', name: 'Center_Hole', type: 'cut' },
+                { icon: '⚡', name: 'Edge_Load', type: 'load' }
+            ];
+        }
+        
+        tree.innerHTML = components.map((c, i) => `
+            <div class="tree-item" onclick="selectComponent('${c.type}_${i}')">
+                <span class="tree-icon">${c.icon}</span>
+                <span>${c.name}</span>
+            </div>
+        `).join('');
+    }
+
+    function selectComponent(id) {
+        document.querySelectorAll('.tree-item').forEach(item => item.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    }
+
+    function addComponent() {
+        logConsole('➕ Add component functionality - Select from toolbar');
+    }
+
+    function updateMaterial() {
+        const key = document.getElementById('matGrade').value;
+        const mat = AXIOM.materials[key];
+        if (mat) {
+            document.getElementById('matE').value = (mat.E / 1e9).toFixed(0);
+            document.getElementById('matNu').value = mat.nu;
+            document.getElementById('matYield').value = (mat.yield / 1e6).toFixed(0);
+            document.getElementById('matRho').value = mat.rho;
+            document.getElementById('yieldLimit').textContent = (mat.yield / 1e6).toFixed(0);
+            updateGeometry();
+        }
+    }
+
+    function editMaterial() {
+        const list = document.getElementById('materialList');
+        list.innerHTML = Object.entries(AXIOM.materials).map(([key, mat]) => `
+            <div class="material-item" onclick="selectMaterial('${key}')">
+                <div>
+                    <div class="material-name">${mat.name}</div>
+                    <div class="material-props">E=${(mat.E/1e9).toFixed(0)}GPa, ν=${mat.nu}, Fy=${(mat.yield/1e6).toFixed(0)}MPa</div>
+                </div>
+                <button onclick="event.stopPropagation(); deleteMaterial('${key}')" style="background:none;border:none;color:var(--red);cursor:pointer;">×</button>
+            </div>
+        `).join('');
+        
+        document.getElementById('materialModal').classList.add('active');
+    }
+
+    function selectMaterial(key) {
+        document.getElementById('matGrade').value = key;
+        updateMaterial();
+        closeModal('materialModal');
+    }
+
+    function deleteMaterial(key) {
+        if (key.startsWith('custom_')) {
+            delete AXIOM.materials[key];
+            const select = document.getElementById('matGrade');
+            select.querySelector(`option[value="${key}"]`).remove();
+            editMaterial();
+        }
+    }
+
+    function addNewMaterial() {
+        const name = document.getElementById('newMatName').value;
+        const E = parseFloat(document.getElementById('newMatE').value) * 1e9;
+        const nu = parseFloat(document.getElementById('newMatNu').value);
+        const yield_ = parseFloat(document.getElementById('newMatYield').value) * 1e6;
+        
+        if (name) {
+            const key = 'custom_' + Date.now();
+            AXIOM.materials[key] = {
+                name: name,
+                E: E,
+                nu: nu,
+                yield: yield_,
+                rho: 7850,
+                color: 0xffaa00
+            };
+            
+            const select = document.getElementById('matGrade');
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = name;
+            select.appendChild(option);
+            select.value = key;
+            
+            updateMaterial();
+            closeModal('materialModal');
+            logConsole(`✓ Added material: ${name}`);
+        }
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function applyLoad() {
+        const fx = parseFloat(document.getElementById('loadX').value) || 0;
+        const fy = parseFloat(document.getElementById('loadY').value) || 0;
+        const fz = parseFloat(document.getElementById('loadZ').value) || 0;
+        
+        logConsole(`⚡ Applied load: [${fx}, ${fy}, ${fz}] N`);
+        updateGeometry();
+    }
+
+    function generateMesh() {
+        const size = parseFloat(document.getElementById('meshSize').value) / 1000;
+        const L = parseFloat(document.getElementById('geomL').value) / 1000;
+        const H = parseFloat(document.getElementById('geomH').value) / 1000;
+        
+        const solver = new FEASolver();
+        const mesh = solver.generateMesh(L, H, 0.01, size);
+        
+        AXIOM.solver.nodes = solver.nodes;
+        AXIOM.solver.elements = solver.elements;
+        
+        document.getElementById('nodeCount').textContent = mesh.nodes;
+        document.getElementById('elemCount').textContent = mesh.elements;
+        document.getElementById('dofCount').textContent = mesh.nodes * 2;
+        
+        logConsole(`🌐 Mesh generated: ${mesh.nodes} nodes, ${mesh.elements} elements`);
+        
+        AXIOM.currentResult = 'mesh';
+        visualizeMesh(solver);
+    }
+
+    function visualizeMesh(solver) {
+        const group = AXIOM.meshes.model;
+        if (!group) return;
+        
+        const oldMesh = group.getObjectByName('wireframeMesh');
+        if (oldMesh) group.remove(oldMesh);
+        
+        const geom = new THREE.BufferGeometry();
+        const vertices = [];
+        
+        solver.elements.forEach(elem => {
+            if (elem.nodes.length === 3) {
+                const n1 = solver.nodes[elem.nodes[0]];
+                const n2 = solver.nodes[elem.nodes[1]];
+                const n3 = solver.nodes[elem.nodes[2]];
+                
+                vertices.push(n1.x, n1.y, 0, n2.x, n2.y, 0);
+                vertices.push(n2.x, n2.y, 0, n3.x, n3.y, 0);
+                vertices.push(n3.x, n3.y, 0, n1.x, n1.y, 0);
+            }
+        });
+        
+        geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+        
+        const mat = new THREE.LineBasicMaterial({ color: 0x00d4ff, opacity: 0.3, transparent: true });
+        const lines = new THREE.LineSegments(geom, mat);
+        lines.name = 'wireframeMesh';
+        group.add(lines);
+    }
+
+    function runAnalysis() {
+        logConsole('▶ Starting FEA analysis...');
+        document.getElementById('solveStatus').textContent = 'SOLVING';
+        document.getElementById('solverStatus').className = 'status-dot warning';
+        document.getElementById('statusText').textContent = 'SOLVING';
+        
+        const progress = document.getElementById('progressBar');
+        progress.style.width = '10%';
+        
+        setTimeout(() => {
+            if (!AXIOM.solver.nodes.length) {
+                generateMesh();
+            }
+            progress.style.width = '40%';
+            
+            setTimeout(() => {
+                const matKey = document.getElementById('matGrade').value;
+                const material = AXIOM.materials[matKey];
+                
+                const solver = new FEASolver();
+                solver.nodes = AXIOM.solver.nodes;
+                solver.elements = AXIOM.solver.elements;
+                
+                const L = parseFloat(document.getElementById('geomL').value) / 1000;
+                const H = parseFloat(document.getElementById('geomH').value) / 1000;
+                const fy = parseFloat(document.getElementById('loadY').value);
+                
+                solver.applyLoad(L * 0.9, H, 0, fy);
+                
+                progress.style.width = '70%';
+                
+                setTimeout(() => {
+                    const results = solver.solve(material);
+                    AXIOM.solver = solver;
+                    AXIOM.solver.converged = true;
+                    
+                    progress.style.width = '100%';
+                    
+                    updateResults(results, material);
+                    visualizeResults(solver);
+                    plotStressChart(solver);
+                    
+                    document.getElementById('solveStatus').textContent = 'COMPLETED';
+                    document.getElementById('solverStatus').className = 'status-dot';
+                    document.getElementById('statusText').textContent = 'SOLVED';
+                    
+                    logConsole('✓ Analysis completed successfully');
+                    
+                    setTimeout(() => {
+                        progress.style.width = '0%';
+                        document.getElementById('solveStatus').textContent = 'READY';
+                    }, 1000);
+                    
+                }, 500);
+            }, 500);
+        }, 300);
+    }
+
+    function updateResults(results, material) {
+        const stressMPa = results.maxStress / 1e6;
+        const yieldMPa = material.yield / 1e6;
+        const fos = yieldMPa / stressMPa;
+        
+        document.getElementById('stressValue').textContent = stressMPa.toFixed(1);
+        document.getElementById('maxStress').textContent = stressMPa.toFixed(1) + ' MPa';
+        document.getElementById('fosValue').textContent = fos.toFixed(2);
+        
+        const stressStatus = document.getElementById('stressStatus');
+        if (stressMPa > yieldMPa) {
+            stressStatus.textContent = 'FAIL';
+            stressStatus.className = 'metric-status fail';
+        } else if (fos < 1.5) {
+            stressStatus.textContent = 'WARNING';
+            stressStatus.className = 'metric-status warn';
+        } else {
+            stressStatus.textContent = 'PASS';
+            stressStatus.className = 'metric-status pass';
+        }
+        
+        const dispMM = results.maxDisplacement * 1000;
+        document.getElementById('dispValue').textContent = dispMM.toFixed(2);
+        
+        const L = parseFloat(document.getElementById('geomL').value);
+        const allowDisp = L / 250;
+        document.getElementById('allowDisp').textContent = allowDisp.toFixed(1);
+        
+        const dispStatus = document.getElementById('dispStatus');
+        if (dispMM > allowDisp) {
+            dispStatus.textContent = 'FAIL';
+            dispStatus.className = 'metric-status fail';
+        } else if (dispMM > allowDisp * 0.8) {
+            dispStatus.textContent = 'WARNING';
+            dispStatus.className = 'metric-status warn';
+        } else {
+            dispStatus.textContent = 'PASS';
+            dispStatus.className = 'metric-status pass';
+        }
+        
+        document.getElementById('energyValue').textContent = results.strainEnergy.toFixed(2);
+        document.getElementById('convIter').textContent = results.iterations;
+    }
+
+    function plotStressChart(solver) {
+        const nodes = solver.nodes;
+        const x = nodes.map(n => n.x * 1000); // convert to mm
+        const y = nodes.map(n => n.y * 1000);
+        const z = nodes.map(n => {
+            const elem = solver.elements.find(e => e.nodes.includes(n.id));
+            return elem ? elem.stress / 1e6 : 0;
+        });
+        
+        const data = [{
+            x: x,
+            y: y,
+            mode: 'markers',
+            marker: {
+                size: 8,
+                color: z,
+                colorscale: 'Jet',
+                showscale: true,
+                colorbar: { title: 'Stress (MPa)' }
+            },
+            text: z.map(s => s.toFixed(2) + ' MPa'),
+            hoverinfo: 'text'
+        }];
+        
+        const layout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#8aa0b8', family: 'Share Tech Mono' },
+            xaxis: { title: 'X (mm)', gridcolor: '#0f3a5c', zerolinecolor: '#0f3a5c' },
+            yaxis: { title: 'Y (mm)', gridcolor: '#0f3a5c', zerolinecolor: '#0f3a5c' },
+            margin: { t: 20, r: 20, b: 40, l: 60 }
+        };
+        
+        Plotly.newPlot('stressChart', data, layout, {responsive: true});
+    }
+
+    function resetAnalysis() {
+        AXIOM.solver = { nodes: [], elements: [], displacements: [], stresses: [], converged: false };
+        document.getElementById('nodeCount').textContent = '0';
+        document.getElementById('elemCount').textContent = '0';
+        document.getElementById('dofCount').textContent = '0';
+        document.getElementById('stressValue').textContent = '0.0';
+        document.getElementById('dispValue').textContent = '0.00';
+        document.getElementById('fosValue').textContent = '--';
+        document.getElementById('energyValue').textContent = '0.0';
+        document.getElementById('maxStress').textContent = '0 MPa';
+        
+        if (AXIOM.meshes.model) {
+            AXIOM.meshes.model.children.forEach(child => {
+                if (child.name === 'stressMesh' || child.name === 'wireframeMesh') {
+                    AXIOM.meshes.model.remove(child);
+                } else {
+                    child.visible = true;
+                }
+            });
+        }
+        
+        logConsole('⏹ Analysis reset');
+    }
+
+    function setResultType(type) {
+        document.querySelectorAll('.vp-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        AXIOM.currentResult = type;
+        
+        if (AXIOM.solver.converged) {
+            visualizeResults(AXIOM.solver);
+        }
+        
+        const titles = {
+            geometry: '🔧 GEOMETRY VIEWPORT',
+            stress: '🌡️ STRESS ANALYSIS',
+            displacement: '↔️ DISPLACEMENT FIELD',
+            safety: '🛡️ SAFETY FACTOR',
+            mesh: '🌐 MESH VIEW'
+        };
+        document.getElementById('viewportTitle').textContent = titles[type];
+    }
+
+    function toggleView(mode) {
+        document.querySelectorAll('.tool-btn').forEach((btn, idx) => {
+            if (idx >= 4 && idx <= 6) btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        if (mode === 'wireframe') {
+            AXIOM.scene.traverse(child => {
+                if (child.isMesh && child.material) {
+                    child.material.wireframe = true;
+                }
+            });
+        } else if (mode === 'shaded') {
+            AXIOM.scene.traverse(child => {
+                if (child.isMesh && child.material) {
+                    child.material.wireframe = false;
+                    if (child.material.emissive) child.material.emissive.setHex(0x000000);
+                }
+            });
+        } else if (mode === 'stress') {
+            setResultType('stress');
+        }
+    }
+
+    function toggleSection() {
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        AXIOM.renderer.clippingPlanes = [plane];
+        logConsole('✂ Section view active');
+    }
+
+    function changeView(view) {
+        const pos = {
+            front: [0.5, 0, 1],
+            top: [0.5, 1, 0],
+            right: [1, 0.5, 0],
+            iso: [0.5, 0.3, 0.5]
+        };
+        
+        if (pos[view]) {
+            AXIOM.camera.position.set(...pos[view]);
+            AXIOM.camera.lookAt(AXIOM.controls.target);
+        }
+    }
+
+    function switchResultTab(tab, btn) {
+        document.querySelectorAll('.res-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const panel = document.getElementById('resultsPanel');
+        if (tab === 'summary') {
+            document.getElementById('resultsCards').style.display = 'block';
+            document.getElementById('problemEditor').style.display = 'block';
+            document.getElementById('stressChart').style.display = 'block';
+        } else if (tab === 'graphs') {
+            document.getElementById('resultsCards').style.display = 'none';
+            document.getElementById('problemEditor').style.display = 'none';
+            document.getElementById('stressChart').style.display = 'block';
+            if (AXIOM.solver.converged) plotStressChart(AXIOM.solver);
+        } else if (tab === 'probe') {
+            logConsole('🔍 Click on model to probe values');
+        }
+    }
+
+    function logConsole(msg) {
+        const console = document.getElementById('console');
+        console.innerHTML = msg;
+        console.style.color = 'var(--cyan)';
+        setTimeout(() => {
+            console.style.color = '';
+        }, 300);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // INITIALIZATION
+    // ═══════════════════════════════════════════════════════════════
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('loading').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        }, 800);
+        
+        initGraphics();
+        updateMaterial();
+        updateComponentTree();
+        
+        console.log('AXIOM PRO v5.0 FEA Engine initialized');
+    });
+</script>
+</body>
+</html>

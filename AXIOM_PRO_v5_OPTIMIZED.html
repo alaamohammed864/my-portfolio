@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM PRO v5.0 — ENGINEERING ANALYSIS SUITE | ENG_ALAA MOHAMMED</title>
+
+<!-- Three.js via CDN (ES Module-compatible global build) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Cairo:wght@300;400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════════════════
+   AXIOM PRO v5.0 — DESIGN SYSTEM
+════════════════════════════════════════════════════════ */
+:root {
+  --void:       #020408;
+  --void-light: #0a1020;
+  --panel:      #071525;
+  --panel-hover:#0d1f35;
+  --border:     #0f3a5c;
+  --border-glow:rgba(0,212,255,0.3);
+  --cyan:       #00d4ff;
+  --cyan-dim:   #0088aa;
+  --amber:      #ffaa00;
+  --amber-dim:  #cc7700;
+  --red:        #ff3333;
+  --red-dim:    #aa2222;
+  --green:      #00ff88;
+  --green-dim:  #00aa55;
+  --purple:     #aa00ff;
+  --pink:       #ff00aa;
+  --text:       #e0f0ff;
+  --text-dim:   #8aa0b8;
+  --grid:       rgba(0,212,255,0.05);
+  --shadow:     0 8px 32px rgba(0,0,0,0.4);
+  --glow-cyan:  0 0 20px rgba(0,212,255,0.4);
+  --glow-amber: 0 0 20px rgba(255,170,0,0.4);
+  --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Cairo','Rajdhani',sans-serif;
+  min-height: 100vh;
+  overflow: hidden;
+  font-size: 13px;
+  user-select: none;
+}
+
+/* Animated grid background */
+.bg-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+  animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove {
+  0%   { background-position: 0 0; }
+  100% { background-position: 0 50px; }
+}
+
+/* ── App Layout ── */
+.app-container {
+  display: grid;
+  grid-template-rows: 50px 38px 1fr 32px;
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Top Bar ── */
+.top-bar {
+  background: linear-gradient(180deg, var(--panel) 0%, rgba(7,21,37,0.95) 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.brand { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron'; font-weight: 900; font-size: 13px;
+  color: var(--void);
+  animation: logoPulse 2.5s ease-in-out infinite;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.logo-icon:hover { transform: scale(1.1) rotate(15deg); }
+@keyframes logoPulse {
+  0%,100% { box-shadow: 0 0 10px var(--cyan); }
+  50%      { box-shadow: 0 0 28px var(--cyan), 0 0 50px rgba(0,212,255,0.3); }
+}
+
+.brand-text h1 {
+  font-family: 'Orbitron'; font-size: 15px;
+  background: linear-gradient(90deg, var(--cyan), var(--text));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 2px; white-space: nowrap;
+}
+.brand-text span {
+  font-family: 'Share Tech Mono'; font-size: 8px;
+  color: var(--text-dim); letter-spacing: 1px;
+}
+
+/* Signature badge */
+.eng-badge {
+  font-family: 'Orbitron'; font-size: 10px; font-weight: 700;
+  color: var(--amber);
+  border: 1px solid var(--amber-dim);
+  padding: 3px 10px; border-radius: 3px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(255,170,0,0.5);
+  animation: badgePulse 3s ease-in-out infinite;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@keyframes badgePulse {
+  0%,100% { box-shadow: 0 0 6px rgba(255,170,0,0.2); }
+  50%      { box-shadow: 0 0 14px rgba(255,170,0,0.5); }
+}
+
+.main-menu { display:flex; gap:3px; flex:1; justify-content:center; }
+.menu-item {
+  padding: 7px 14px;
+  background: transparent; border: none;
+  color: var(--text-dim);
+  font-family: 'Rajdhani'; font-size: 11px; font-weight: 600;
+  letter-spacing: 1px; cursor: pointer;
+  border-radius: 4px; transition: var(--transition);
+  text-transform: uppercase; white-space: nowrap;
+  position: relative; overflow: hidden;
+}
+.menu-item::after {
+  content: ''; position: absolute; bottom: 0; left: 50%; right: 50%;
+  height: 2px; background: var(--cyan);
+  transition: var(--transition);
+}
+.menu-item:hover::after, .menu-item.active::after { left: 0; right: 0; }
+.menu-item:hover, .menu-item.active {
+  background: rgba(0,212,255,0.08);
+  color: var(--cyan);
+}
+
+.status-bar { display:flex; gap:12px; align-items:center; font-family:'Share Tech Mono'; font-size:10px; flex-shrink:0; }
+.status-item { display:flex; align-items:center; gap:5px; color:var(--text-dim); }
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 8px var(--green);
+  animation: blink 2s infinite;
+  cursor: pointer; transition: var(--transition);
+}
+.status-dot:hover { transform: scale(1.5); }
+.status-dot.warning { background:var(--amber); box-shadow:0 0 8px var(--amber); }
+.status-dot.error   { background:var(--red);   box-shadow:0 0 8px var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+/* ── Toolbar ── */
+.toolbar {
+  background: var(--void-light);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 12px; gap: 6px;
+  overflow-x: auto;
+}
+.toolbar::-webkit-scrollbar { height: 0; }
+
+.tool-group { display:flex; gap:1px; padding:0 8px; border-right:1px solid var(--border); flex-shrink:0; }
+.tool-group:last-child { border-right:none; margin-right:0; }
+.tool-group.push-left { margin-right: auto; }
+
+.tool-btn {
+  width: 28px; height: 28px;
+  background: transparent; border: none;
+  color: var(--text-dim);
+  border-radius: 4px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; transition: var(--transition);
+  position: relative;
+}
+.tool-btn:hover  { background:rgba(0,212,255,0.12); color:var(--cyan); transform:scale(1.1); }
+.tool-btn.active { background:var(--cyan); color:var(--void); }
+.tool-btn.playing{ background:var(--green); color:var(--void); }
+.tool-btn:active { transform: scale(0.92); }
+
+/* Tooltip */
+.tool-btn[title]:hover::before {
+  content: attr(title);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Share Tech Mono'; font-size: 9px;
+  padding: 3px 7px; border-radius: 3px; white-space: nowrap;
+  pointer-events: none; z-index: 100;
+}
+
+.tool-select {
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--text); padding: 4px 8px;
+  font-family: 'Share Tech Mono'; font-size: 10px;
+  border-radius: 3px; outline: none; cursor: pointer;
+  transition: var(--transition);
+}
+.tool-select:hover, .tool-select:focus { border-color: var(--cyan); }
+
+/* ── Workspace ── */
+.workspace {
+  display: grid;
+  grid-template-columns: 290px 1fr 310px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Left Panel ── */
+.left-panel {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0;
+}
+
+.panel-header {
+  padding: 9px 14px;
+  background: linear-gradient(90deg, var(--void-light), transparent);
+  border-bottom: 1px solid var(--border);
+  font-family: 'Orbitron'; font-size: 9px;
+  color: var(--cyan); letter-spacing: 2px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-shrink: 0;
+}
+
+.tree-view { flex: 1; overflow-y: auto; padding: 8px; min-height: 0; }
+.tree-item {
+  display: flex; align-items: center;
+  gap: 8px; padding: 6px 10px;
+  margin: 1px 0; border-radius: 4px;
+  cursor: pointer; transition: var(--transition);
+  font-size: 12px; color: var(--text-dim);
+  border-right: 2px solid transparent;
+}
+.tree-item:hover  { background:rgba(0,212,255,0.06); color:var(--text); }
+.tree-item.active {
+  background: rgba(0,212,255,0.1);
+  color: var(--cyan); border-right-color: var(--cyan);
+}
+.tree-icon { font-size: 13px; width: 20px; text-align: center; flex-shrink: 0; }
+.tree-label { flex: 1; }
+.tree-count {
+  font-family: 'Share Tech Mono'; font-size: 9px;
+  background: rgba(0,212,255,0.1); color: var(--cyan);
+  padding: 1px 5px; border-radius: 8px;
+}
+.tree-actions { display:flex; gap:4px; }
+.tree-btn {
+  background: transparent; border: none;
+  color: var(--text-dim); cursor: pointer;
+  font-size: 11px; padding: 3px 6px;
+  border-radius: 3px; transition: var(--transition);
+}
+.tree-btn:hover { background:rgba(0,212,255,0.2); color:var(--cyan); }
+
+/* Tree children indent */
+.tree-children {
+  padding-right: 18px;
+  border-right: 1px dotted rgba(0,212,255,0.15);
+  margin-right: 10px;
+}
+
+/* Properties panel */
+.properties-panel {
+  height: 45%; border-top: 1px solid var(--border);
+  overflow-y: auto; display: flex; flex-direction: column;
+  flex-shrink: 0;
+}
+.prop-group   { margin: 8px 0; }
+.prop-label   {
+  padding: 5px 14px;
+  font-family: 'Share Tech Mono'; font-size: 9px;
+  color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px;
+  background: rgba(0,212,255,0.04);
+}
+.prop-row {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 7px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  gap: 8px;
+}
+.prop-name  { color:var(--text); font-size:11px; }
+.prop-input {
+  font-family: 'Share Tech Mono'; font-size: 11px;
+  color: var(--cyan); background: var(--void);
+  padding: 4px 8px; border-radius: 3px;
+  border: 1px solid var(--border);
+  width: 100px; text-align: center;
+  outline: none; transition: var(--transition);
+}
+.prop-input:focus { border-color:var(--cyan); box-shadow:0 0 8px rgba(0,212,255,0.2); }
+.prop-value {
+  font-family: 'Share Tech Mono'; font-size: 11px;
+  color: var(--cyan); background: var(--void);
+  padding: 3px 8px; border-radius: 3px;
+  border: 1px solid var(--border);
+  min-width: 80px; text-align: center;
+}
+
+/* ── Viewport ── */
+.viewport {
+  position: relative;
+  background: radial-gradient(ellipse at center, var(--void-light) 0%, var(--void) 100%);
+  overflow: hidden;
+}
+
+.viewport-header {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(2,4,8,0.95) 0%, transparent 100%);
+  display: flex; justify-content: space-between;
+  z-index: 10; pointer-events: none;
+}
+.viewport-title {
+  font-family: 'Orbitron'; font-size: 11px;
+  color: var(--cyan); letter-spacing: 2px;
+}
+.viewport-info {
+  display: flex; gap: 14px;
+  font-family: 'Share Tech Mono'; font-size: 10px;
+  color: var(--text-dim);
+}
+
+#canvas-container { width:100%; height:100%; position:relative; }
+
+/* ViewCube */
+.view-cube {
+  position: absolute; top: 50px; left: 14px;
+  width: 80px; height: 80px;
+  z-index: 10; cursor: pointer;
+  border-radius: 4px;
+  transition: var(--transition);
+}
+.view-cube:hover { transform: scale(1.08); }
+
+/* Viewport bottom toolbar */
+.viewport-toolbar {
+  position: absolute; bottom: 16px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 3px;
+  background: rgba(7,21,37,0.92);
+  padding: 4px; border-radius: 6px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+}
+.vp-btn {
+  padding: 7px 14px;
+  background: transparent; border: none;
+  color: var(--text-dim);
+  font-family: 'Rajdhani'; font-size: 11px; font-weight: 600;
+  cursor: pointer; border-radius: 4px; transition: var(--transition);
+  display: flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+.vp-btn:hover, .vp-btn.active {
+  background: rgba(0,212,255,0.15);
+  color: var(--cyan);
+}
+.vp-btn.active { box-shadow: inset 0 0 10px rgba(0,212,255,0.15); }
+
+/* ── Right Panel ── */
+.right-panel {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0;
+}
+
+.results-tabs { display:flex; border-bottom:1px solid var(--border); flex-shrink:0; }
+.res-tab {
+  flex: 1; padding: 10px 6px;
+  background: transparent; border: none;
+  color: var(--text-dim);
+  font-family: 'Rajdhani'; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  border-bottom: 2px solid transparent;
+}
+.res-tab:hover { color:var(--text); }
+.res-tab.active {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+  background: rgba(0,212,255,0.05);
+}
+
+.results-content { flex:1; overflow-y:auto; padding:14px; min-height:0; }
+
+/* Metric cards */
+.metric-card {
+  background: var(--void-light);
+  border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px;
+  margin-bottom: 10px; transition: var(--transition);
+  cursor: default;
+}
+.metric-card:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.metric-header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 9px;
+}
+.metric-name {
+  font-family: 'Orbitron'; font-size: 9px;
+  color: var(--text-dim); letter-spacing: 1px;
+}
+.metric-status {
+  padding: 2px 7px; border-radius: 3px;
+  font-family: 'Share Tech Mono'; font-size: 9px;
+}
+.metric-status.pass { background:rgba(0,255,136,0.1); color:var(--green); border:1px solid var(--green-dim); }
+.metric-status.warn { background:rgba(255,170,0,0.1); color:var(--amber); border:1px solid var(--amber-dim); }
+.metric-status.fail { background:rgba(255,51,51,0.1);  color:var(--red);   border:1px solid var(--red-dim); }
+
+.metric-value {
+  font-family: 'Orbitron'; font-size: 24px;
+  color: var(--cyan); text-shadow: var(--glow-cyan);
+}
+.metric-unit  { font-family:'Share Tech Mono'; font-size:10px; color:var(--text-dim); margin-right:4px; }
+.metric-limit { font-size:10px; color:var(--text-dim); margin-top:5px; font-family:'Share Tech Mono'; }
+
+.chart-container {
+  height: 150px; background: var(--void);
+  border: 1px solid var(--border);
+  border-radius: 4px; margin-top: 10px;
+  position: relative; overflow: hidden;
+}
+
+/* Color scale */
+.color-scale {
+  display: flex; height: 18px;
+  border-radius: 3px; overflow: hidden;
+  margin: 8px 0; border: 1px solid var(--border);
+}
+.color-step { flex: 1; }
+.scale-labels {
+  display: flex; justify-content: space-between;
+  font-size: 9px; color: var(--text-dim);
+  font-family: 'Share Tech Mono';
+}
+
+/* Timeline */
+.timeline {
+  height: 58px; border-top: 1px solid var(--border);
+  background: var(--void-light);
+  padding: 8px 12px; flex-shrink: 0;
+}
+.timeline-label {
+  display: flex; justify-content: space-between;
+  font-size: 9px; color: var(--text-dim);
+  font-family: 'Share Tech Mono';
+}
+.timeline-slider {
+  width: 100%; height: 4px;
+  -webkit-appearance: none;
+  background: var(--border); border-radius: 2px;
+  outline: none; margin-top: 8px; cursor: pointer;
+  transition: var(--transition);
+}
+.timeline-slider:hover { background: var(--border-glow); }
+.timeline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  background: var(--cyan); border-radius: 50%;
+  cursor: pointer; box-shadow: 0 0 10px var(--cyan);
+  transition: var(--transition);
+}
+.timeline-slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+/* ── Bottom Bar ── */
+.bottom-bar {
+  background: var(--void-light);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-family: 'Share Tech Mono'; font-size: 10px;
+  color: var(--text-dim);
+}
+.bottom-left { display:flex; gap:12px; align-items:center; }
+.bottom-right { display:flex; gap:12px; align-items:center; }
+
+.progress-bar {
+  width: 180px; height: 3px;
+  background: var(--border); border-radius: 2px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transition: width 0.5s ease; box-shadow: 0 0 8px var(--cyan);
+}
+.console-output {
+  flex: 1; margin: 0 16px;
+  padding: 4px 10px;
+  background: var(--void);
+  border: 1px solid var(--border);
+  border-radius: 3px; font-size: 10px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.console-output:hover { border-color: var(--cyan-dim); }
+
+/* System stats interactive */
+.sys-stat {
+  display: flex; gap: 4px; align-items: center;
+  cursor: default;
+  transition: var(--transition);
+}
+.sys-stat:hover { color: var(--cyan); }
+
+/* ── Modals ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 90%; max-width: 480px;
+  max-height: 82vh; overflow: hidden;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 40px rgba(0,212,255,0.08);
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn {
+  from { opacity:0; transform:scale(0.94) translateY(-10px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.modal-header {
+  padding: 14px 18px;
+  background: linear-gradient(90deg, var(--void-light), transparent);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title { font-family:'Orbitron'; font-size:13px; color:var(--cyan); }
+.modal-close {
+  background: none; border: none; color: var(--text-dim);
+  font-size: 20px; cursor: pointer; padding: 2px 6px;
+  border-radius: 3px; transition: var(--transition);
+  line-height: 1;
+}
+.modal-close:hover { background:rgba(255,51,51,0.15); color:var(--red); }
+
+.modal-body { padding: 18px; overflow-y: auto; max-height: 52vh; }
+.modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block; font-family: 'Share Tech Mono';
+  font-size: 9px; color: var(--text-dim);
+  margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;
+}
+.form-input, .form-select {
+  width: 100%; padding: 8px 12px;
+  background: var(--void); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Share Tech Mono';
+  font-size: 12px; border-radius: 4px;
+  outline: none; transition: var(--transition);
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px rgba(0,212,255,0.15);
+}
+
+.btn {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  background: var(--void); color: var(--text);
+  font-family: 'Rajdhani'; font-size: 12px; font-weight: 600;
+  cursor: pointer; border-radius: 4px; transition: var(--transition);
+}
+.btn:hover { border-color:var(--cyan); color:var(--cyan); }
+.btn.primary { background:var(--cyan); color:var(--void); border-color:var(--cyan); }
+.btn.primary:hover { background:var(--text); box-shadow:var(--glow-cyan); }
+.btn.danger  { background:var(--red);   color:var(--void); border-color:var(--red); }
+.btn.danger:hover { box-shadow:0 0 14px rgba(255,51,51,0.4); }
+.btn:active  { transform: scale(0.96); }
+
+/* ── Loading Overlay ── */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--void); z-index: 9999;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 28px;
+}
+.loading-logo {
+  font-family: 'Orbitron'; font-size: 48px;
+  color: var(--cyan); text-shadow: 0 0 30px var(--cyan);
+  animation: logoPulse2 1.5s ease-in-out infinite;
+}
+@keyframes logoPulse2 {
+  0%,100% { transform:scale(1); opacity:1; }
+  50%      { transform:scale(1.05); opacity:0.85; }
+}
+.loading-subtitle {
+  font-family: 'Orbitron'; font-size: 11px;
+  color: var(--amber); letter-spacing: 3px;
+}
+.loading-bar {
+  width: 320px; height: 2px;
+  background: var(--border); position: relative; overflow: hidden;
+  border-radius: 2px;
+}
+.loading-progress {
+  position: absolute; height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  width: 0%; border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.loading-text {
+  font-family: 'Share Tech Mono'; font-size: 10px;
+  color: var(--text-dim); letter-spacing: 3px;
+  text-align: center;
+}
+
+/* ── Analysis Panel ── */
+.analysis-panel {
+  background: var(--void-light);
+  border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px;
+  margin-bottom: 14px;
+}
+.analysis-title {
+  font-family: 'Orbitron'; font-size: 10px;
+  color: var(--cyan); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.analysis-input {
+  width: 100%; padding: 8px;
+  background: var(--void); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Share Tech Mono';
+  font-size: 11px; border-radius: 4px;
+  margin-bottom: 8px; resize: vertical; min-height: 70px;
+  outline: none; transition: var(--transition);
+}
+.analysis-input:focus { border-color: var(--cyan); }
+
+.solve-btn {
+  width: 100%; padding: 11px;
+  background: linear-gradient(90deg, var(--cyan), var(--cyan-dim));
+  border: none; color: var(--void);
+  font-family: 'Orbitron'; font-size: 11px; font-weight: 700;
+  cursor: pointer; border-radius: 4px; transition: var(--transition);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.solve-btn:hover   { box-shadow:0 0 22px rgba(0,212,255,0.4); transform:translateY(-1px); }
+.solve-btn:active  { transform:translateY(1px); }
+.solve-btn:disabled {
+  background: var(--border); color: var(--text-dim);
+  cursor: not-allowed; transform: none; box-shadow: none;
+}
+
+.result-display {
+  background: var(--void); border: 1px solid var(--border);
+  border-radius: 4px; padding: 10px;
+  font-family: 'Share Tech Mono'; font-size: 11px;
+  color: var(--text); margin-top: 10px;
+  max-height: 200px; overflow-y: auto;
+}
+.result-line {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.result-line:last-child { border-bottom: none; }
+.result-label   { color:var(--text-dim); }
+.result-value   { color:var(--cyan); font-weight:bold; }
+.result-formula { color:var(--amber); font-size:9px; }
+
+/* ── Engineering Solver Modal ── */
+#eng-solver-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(7px);
+  z-index: 2000;
+  display: none; align-items: center; justify-content: center;
+}
+#eng-solver-overlay.active { display: flex; }
+
+#eng-solver-modal {
+  background: var(--panel);
+  border: 1px solid rgba(0,212,255,0.35);
+  border-radius: 10px;
+  width: min(980px, 96vw); max-height: 92vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 0 80px rgba(0,212,255,0.1), 0 30px 60px rgba(0,0,0,0.6);
+  overflow: hidden;
+  animation: modalIn 0.3s ease;
+}
+
+.eng-modal-header {
+  padding: 13px 18px 10px;
+  background: linear-gradient(90deg, var(--void-light), transparent);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-shrink: 0;
+}
+.eng-modal-title {
+  font-family: 'Orbitron'; font-size: 12px;
+  color: var(--cyan); letter-spacing: 3px;
+  text-shadow: 0 0 15px rgba(0,212,255,0.5);
+  display: flex; align-items: center; gap: 10px;
+}
+.eng-modal-close {
+  background: none; border: none; color: var(--text-dim);
+  font-size: 20px; cursor: pointer; transition: var(--transition);
+  padding: 3px 8px; border-radius: 3px;
+}
+.eng-modal-close:hover { color:var(--red); background:rgba(255,51,51,0.1); }
+
+.eng-subject-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+  background: var(--void-light); flex-shrink: 0;
+}
+.eng-stab {
+  flex: 1; padding: 10px 5px;
+  background: transparent; border: none;
+  color: var(--text-dim); font-family: 'Orbitron'; font-size: 9px;
+  letter-spacing: 1px; cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+}
+.eng-stab:hover { color:var(--text); background:rgba(0,212,255,0.04); }
+.eng-stab.active {
+  color: var(--cyan); border-bottom-color: var(--cyan);
+  background: rgba(0,212,255,0.06);
+  text-shadow: 0 0 8px rgba(0,212,255,0.4);
+}
+.eng-stab.heat.active  { color:var(--amber); border-bottom-color:var(--amber); text-shadow:0 0 8px rgba(255,170,0,0.4); }
+.eng-stab.design.active{ color:var(--green); border-bottom-color:var(--green); text-shadow:0 0 8px rgba(0,255,136,0.4); }
+
+.eng-modal-body { display:flex; flex:1; overflow:hidden; min-height:0; }
+
+.eng-left-col {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 14px; gap: 12px;
+  overflow-y: auto; border-right: 1px solid var(--border);
+}
+.eng-left-col::-webkit-scrollbar { width:5px; }
+.eng-left-col::-webkit-scrollbar-track { background:transparent; }
+.eng-left-col::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+.eng-section-hdr {
+  font-family: 'Orbitron'; font-size: 9px;
+  color: var(--text-dim); letter-spacing: 2px; margin-bottom: 4px;
+}
+
+.eng-formula-sel {
+  width: 100%; background: var(--void);
+  border: 1px solid var(--border); color: var(--text);
+  font-family: 'Share Tech Mono'; font-size: 11px;
+  padding: 8px 10px; border-radius: 4px;
+  outline: none; cursor: pointer;
+  transition: var(--transition);
+}
+.eng-formula-sel:focus { border-color: var(--cyan); }
+
+.eng-problem-textarea {
+  width: 100%; min-height: 70px;
+  background: var(--void); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Share Tech Mono'; font-size: 11px;
+  line-height: 1.7; padding: 9px 11px;
+  border-radius: 4px; resize: vertical; outline: none;
+  transition: var(--transition);
+}
+.eng-problem-textarea:focus { border-color:var(--cyan); box-shadow:0 0 10px rgba(0,212,255,0.1); }
+.eng-problem-textarea::placeholder { color:var(--text-dim); }
+
+.eng-params-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.eng-param-group { display:flex; flex-direction:column; gap:4px; }
+.eng-param-lbl {
+  font-family: 'Share Tech Mono'; font-size: 9px;
+  color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase;
+}
+.eng-param-inp {
+  background: var(--void); border: 1px solid var(--border);
+  color: var(--cyan); font-family: 'Share Tech Mono'; font-size: 12px;
+  padding: 6px 9px; border-radius: 4px;
+  outline: none; width: 100%; transition: var(--transition);
+}
+.eng-param-inp:focus { border-color:var(--cyan); box-shadow:0 0 8px rgba(0,212,255,0.15); }
+
+.eng-solve-btn {
+  padding: 11px 24px;
+  background: linear-gradient(90deg, rgba(0,180,100,0.85), rgba(0,220,120,0.9));
+  border: 1px solid rgba(0,255,136,0.5); color: var(--void);
+  font-family: 'Orbitron'; font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; cursor: pointer; border-radius: 4px;
+  box-shadow: 0 0 18px rgba(0,200,100,0.2);
+  transition: var(--transition); align-self: flex-start;
+}
+.eng-solve-btn:hover  { box-shadow:0 0 32px rgba(0,255,136,0.4); transform:translateY(-1px); }
+.eng-solve-btn:active { transform:translateY(1px); }
+
+.eng-solution-output {
+  background: var(--void); border: 1px solid var(--border);
+  border-radius: 4px; padding: 11px;
+  font-family: 'Share Tech Mono'; font-size: 10px;
+  line-height: 1.9; color: var(--text);
+  min-height: 90px; max-height: 230px;
+  overflow-y: auto; white-space: pre-wrap;
+}
+.eng-solution-output::-webkit-scrollbar { width:5px; }
+.eng-solution-output::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+.sol-hdr      { color:var(--cyan); font-size:11px; font-family:'Orbitron'; letter-spacing:1px; }
+.sol-step-lbl { color:var(--green); }
+.sol-val      { color:#fff; font-size:12px; font-weight:bold; }
+.sol-eq       { color:var(--amber); }
+.sol-warn-txt { color:var(--red); }
+.sol-note     { color:var(--text-dim); font-size:9px; }
+
+.eng-right-col {
+  width: 300px; flex-shrink: 0;
+  display: flex; flex-direction: column;
+  padding: 14px; gap: 10px;
+}
+.eng-3d-section-lbl {
+  font-family: 'Orbitron'; font-size: 9px;
+  color: var(--text-dim); letter-spacing: 2px;
+}
+#eng-3d-canvas {
+  width: 268px; height: 268px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: radial-gradient(ellipse at center, #060c18 0%, #020408 100%);
+  display: block;
+}
+.eng-shape-desc {
+  font-family: 'Share Tech Mono'; font-size: 9px;
+  color: var(--text-dim); line-height: 1.7;
+  border-top: 1px solid var(--border); padding-top: 9px;
+}
+
+/* ── Context Menu ── */
+#ctx-menu {
+  display: none; position: fixed; z-index: 3500;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 6px; min-width: 185px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  overflow: hidden; font-family: 'Rajdhani'; font-size: 13px;
+  animation: fadeIn 0.12s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.ctx-item {
+  padding: 9px 15px; cursor: pointer;
+  color: var(--text); transition: var(--transition);
+}
+.ctx-item:hover { background:rgba(0,212,255,0.12); color:var(--cyan); padding-right:20px; }
+.ctx-sep { height:1px; background:var(--border); margin:3px 0; }
+
+/* ── Toast ── */
+#toast-container {
+  position: fixed; bottom: 45px; right: 20px;
+  z-index: 4000; display: flex;
+  flex-direction: column; gap: 7px;
+  pointer-events: none;
+}
+.toast {
+  padding: 10px 15px; border-radius: 5px;
+  font-family: 'Share Tech Mono'; font-size: 11px;
+  border-left: 3px solid var(--cyan);
+  background: rgba(7,21,37,0.97);
+  color: var(--text); backdrop-filter: blur(8px);
+  animation: toastIn 0.3s ease, toastOut 0.4s 2.7s ease forwards;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  min-width: 210px;
+}
+.toast.success { border-left-color:var(--green); }
+.toast.warn    { border-left-color:var(--amber); }
+.toast.error   { border-left-color:var(--red);   }
+@keyframes toastIn  { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+@keyframes toastOut { from{opacity:1} to{opacity:0;transform:translateX(40px)} }
+
+/* ── Keyboard Help ── */
+#kbd-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.78);
+  backdrop-filter: blur(6px); z-index: 3000;
+  align-items: center; justify-content: center;
+}
+#kbd-overlay.active { display: flex; }
+.kbd-panel {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; padding: 26px; min-width: 420px;
+  box-shadow: 0 0 60px rgba(0,212,255,0.12);
+  animation: modalIn 0.25s ease;
+}
+.kbd-title {
+  font-family: 'Orbitron'; color: var(--cyan); font-size: 12px;
+  letter-spacing: 3px; margin-bottom: 18px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.kbd-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px 18px; font-family: 'Share Tech Mono'; font-size: 11px; line-height: 1.8;
+}
+.kbd-key   { color: var(--amber); }
+.kbd-label { color: var(--text-dim); }
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar          { width:5px; height:5px; }
+::-webkit-scrollbar-track    { background:var(--void); }
+::-webkit-scrollbar-thumb    { background:var(--border); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--cyan-dim); }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  .workspace { grid-template-columns: 250px 1fr 260px; }
+}
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: 1fr; }
+  .left-panel, .right-panel { display: none; }
+}
+
+/* ── Watermark signature ── */
+.viewport-watermark {
+  position: absolute; bottom: 60px; right: 12px;
+  font-family: 'Orbitron'; font-size: 9px;
+  color: rgba(0,212,255,0.15); letter-spacing: 2px;
+  pointer-events: none; z-index: 5;
+  transform: rotate(-90deg); transform-origin: right center;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- ════════ LOADING SCREEN ════════ -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-logo">AXIOM PRO</div>
+  <div class="loading-subtitle">ENG_ALAA MOHAMMED</div>
+  <div class="loading-bar"><div class="loading-progress" id="loadProgress"></div></div>
+  <div class="loading-text" id="loadText">INITIALIZING ENGINEERING ENGINE...</div>
+</div>
+
+<div class="bg-grid"></div>
+
+<!-- ════════ APP SHELL ════════ -->
+<div class="app-container">
+
+  <!-- ── TOP BAR ── -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="logo-icon" onclick="showToast('AXIOM PRO v5.0 — ENG_ALAA MOHAMMED','info')" title="AXIOM PRO v5.0">AX</div>
+      <div class="brand-text">
+        <h1>AXIOM PRO v5.0</h1>
+        <span>STRUCTURAL ANALYSIS SUITE</span>
+      </div>
+    </div>
+
+    <div class="main-menu">
+      <button class="menu-item active" onclick="switchTab('setup',this)">⚙️ الإعداد</button>
+      <button class="menu-item" onclick="switchTab('material',this)">🔧 المواد</button>
+      <button class="menu-item" onclick="switchTab('mesh',this)">🌐 الشبكة</button>
+      <button class="menu-item" onclick="switchTab('solve',this)">▶️ الحل</button>
+      <button class="menu-item" onclick="switchTab('results',this)">📊 النتائج</button>
+      <button class="menu-item" onclick="switchTab('report',this)">📄 التقرير</button>
+      <button class="menu-item" onclick="openEngSolver()" style="background:rgba(0,212,100,0.08);color:#00ff88;border:1px solid rgba(0,255,136,0.3);border-radius:4px;">⚗️ المعادلات</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="status-bar">
+        <div class="status-item" onclick="cycleSolverStatus()" style="cursor:pointer;" title="Click to cycle status">
+          <span class="status-dot" id="solverStatus"></span>
+          <span id="solverText">SOLVER READY</span>
+        </div>
+      </div>
+      <div class="eng-badge">ENG_ALAA MOHAMMED</div>
+    </div>
+  </div>
+
+  <!-- ── TOOLBAR ── -->
+  <div class="toolbar">
+    <!-- Tool Mode -->
+    <div class="tool-group" id="toolModeGroup">
+      <button class="tool-btn active" id="toolSelect" onclick="setToolMode('select',this)" title="Select — تحديد (S)">🔍</button>
+      <button class="tool-btn"        id="toolMove"   onclick="setToolMode('move',this)"   title="Move — تحريك (G)">↔️</button>
+      <button class="tool-btn"        id="toolRotate" onclick="setToolMode('rotate',this)" title="Rotate — دوران (R)">🔄</button>
+      <button class="tool-btn"        id="toolScale"  onclick="setToolMode('scale',this)"  title="Scale — تكبير (E)">📐</button>
+    </div>
+
+    <!-- View Mode -->
+    <div class="tool-group" id="viewModeGroup">
+      <button class="tool-btn"        id="btnWire"    onclick="setViewMode('wireframe',this)" title="Wireframe (W)">┊</button>
+      <button class="tool-btn active" id="btnShaded"  onclick="setViewMode('shaded',this)"   title="Shaded (F)">▣</button>
+      <button class="tool-btn"        id="btnStressV" onclick="setViewMode('stress',this)"   title="Stress Colors">◫</button>
+      <button class="tool-btn"        id="btnSection" onclick="toggleSectionCut(this)"       title="Section Cut — قطع">✂</button>
+    </div>
+
+    <!-- View Preset -->
+    <div class="tool-group">
+      <select class="tool-select" id="viewPreset" onchange="setViewPreset(this.value)" title="Camera Preset">
+        <option value="front">FRONT</option>
+        <option value="top">TOP</option>
+        <option value="right">RIGHT</option>
+        <option value="iso" selected>ISO</option>
+      </select>
+    </div>
+
+    <!-- Animation Controls -->
+    <div class="tool-group push-left">
+      <button class="tool-btn" id="btnPlay"  onclick="playAnimation()"  title="Play Animation (Space)">▶</button>
+      <button class="tool-btn" id="btnPause" onclick="pauseAnimation()" title="Pause (Space)">⏸</button>
+      <button class="tool-btn" id="btnStop"  onclick="resetAnimation()" title="Stop / Reset">⏹</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="tool-group">
+      <button class="tool-btn" onclick="openModal('materialModal')" title="Add Material (M)">🧪</button>
+      <button class="tool-btn" onclick="addNewItem()"               title="Add Geometry (A)">➕</button>
+      <button class="tool-btn" onclick="exportReport()"             title="Export Report (P)">📥</button>
+      <button class="tool-btn" onclick="takeScreenshot()"           title="Screenshot">📷</button>
+      <button class="tool-btn" onclick="toggleKeyboardHelp()"       title="Keyboard Shortcuts (?)">⌨</button>
+    </div>
+  </div>
+
+  <!-- ── WORKSPACE ── -->
+  <div class="workspace">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <span>📁 MODEL TREE</span>
+        <div class="tree-actions">
+          <button class="tree-btn" onclick="addNewItem()"     title="Add New">+</button>
+          <button class="tree-btn" onclick="deleteSelected()" title="Delete">🗑</button>
+          <button class="tree-btn" onclick="collapseAll()"    title="Collapse All">⤒</button>
+        </div>
+      </div>
+      <div class="tree-view" id="treeView"></div>
+
+      <div class="properties-panel">
+        <div class="panel-header">
+          <span>⚙️ PROPERTIES</span>
+          <div class="tree-actions">
+            <button class="tree-btn" onclick="editProperties()" title="Edit Properties">✎</button>
+            <button class="tree-btn" onclick="applyProperties()" title="Apply Changes" style="color:var(--green)">✓</button>
+          </div>
+        </div>
+        <div id="propertiesContent"></div>
+      </div>
+    </div>
+
+    <!-- VIEWPORT -->
+    <div class="viewport" id="mainViewport">
+      <div class="viewport-header">
+        <div class="viewport-title" id="viewportTitle">🔧 GEOMETRY VIEWPORT</div>
+        <div class="viewport-info">
+          <span>Nodes: <b style="color:var(--cyan)" id="nodeCount">0</b></span>
+          <span>Elems: <b style="color:var(--cyan)" id="elemCount">0</b></span>
+          <span>Time: <b style="color:var(--green)" id="timeDisplay">0.00s</b></span>
+        </div>
+      </div>
+
+      <div id="canvas-container"></div>
+      <canvas class="view-cube" id="viewCube" width="80" height="80" onclick="handleViewCubeClick(event)" title="Click face to set view"></canvas>
+
+      <div class="viewport-watermark">ENG_ALAA MOHAMMED — AXIOM PRO v5.0</div>
+
+      <div class="viewport-toolbar">
+        <button class="vp-btn active" onclick="setResultType('geometry')"    id="btnGeometry">🔷 Geometry</button>
+        <button class="vp-btn"        onclick="setResultType('stress')"      id="btnStress">🌡️ Stress</button>
+        <button class="vp-btn"        onclick="setResultType('displacement')" id="btnDisp">↔️ Displace</button>
+        <button class="vp-btn"        onclick="setResultType('safety')"      id="btnSafety">🛡️ Safety</button>
+        <button class="vp-btn"        onclick="setResultType('mesh')"        id="btnMesh">🌐 Mesh</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="results-tabs">
+        <button class="res-tab active" id="rtSummary"  onclick="switchResultTab('summary',this)">📊 Summary</button>
+        <button class="res-tab"         id="rtAnalysis" onclick="switchResultTab('analysis',this)">📝 Analysis</button>
+        <button class="res-tab"         id="rtGraphs"   onclick="switchResultTab('graphs',this)">📈 Graphs</button>
+      </div>
+
+      <div class="results-content" id="resultsPanel">
+
+        <!-- Summary Tab -->
+        <div id="summaryTab">
+          <div class="metric-card" onclick="setResultType('stress')" style="cursor:pointer;" title="Click to view stress">
+            <div class="metric-header">
+              <span class="metric-name">VON MISES STRESS</span>
+              <span class="metric-status pass" id="stressStatus">WAITING</span>
+            </div>
+            <div>
+              <span class="metric-value" id="stressValue">--</span>
+              <span class="metric-unit">MPa</span>
+            </div>
+            <div class="metric-limit" id="stressLimit">Run analysis to calculate</div>
+            <div class="color-scale" id="stressScale" style="display:none;">
+              <div class="color-step" style="background:#0000ff"></div>
+              <div class="color-step" style="background:#00ffff"></div>
+              <div class="color-step" style="background:#00ff00"></div>
+              <div class="color-step" style="background:#ffff00"></div>
+              <div class="color-step" style="background:#ff0000"></div>
+            </div>
+            <div class="scale-labels" id="stressLabels" style="display:none;">
+              <span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+
+          <div class="metric-card" onclick="setResultType('displacement')" style="cursor:pointer;" title="Click to view displacement">
+            <div class="metric-header">
+              <span class="metric-name">MAX DISPLACEMENT</span>
+              <span class="metric-status pass" id="dispStatus">WAITING</span>
+            </div>
+            <div>
+              <span class="metric-value" id="dispValue">--</span>
+              <span class="metric-unit">mm</span>
+            </div>
+            <div class="metric-limit" id="dispLimit">Run analysis to calculate</div>
+          </div>
+
+          <div class="metric-card" onclick="setResultType('safety')" style="cursor:pointer;" title="Click to view safety factor">
+            <div class="metric-header">
+              <span class="metric-name">SAFETY FACTOR</span>
+              <span class="metric-status pass" id="safetyStatus">WAITING</span>
+            </div>
+            <div>
+              <span class="metric-value" id="safetyValue" style="color:var(--text-dim)">--</span>
+              <span class="metric-unit">—</span>
+            </div>
+            <div class="metric-limit" id="safetyLimit">Run analysis to calculate</div>
+          </div>
+
+          <div class="metric-card" id="warningCard" style="display:none;border-color:var(--amber)">
+            <div class="metric-header">
+              <span class="metric-name">⚠️ WARNINGS</span>
+              <span class="metric-status warn">WARNING</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-dim);line-height:1.7;margin-top:8px" id="warningText"></div>
+          </div>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div id="analysisTab" style="display:none;">
+          <div class="analysis-panel">
+            <div class="analysis-title">📝 INPUT PROBLEM</div>
+            <textarea class="analysis-input" id="problemInput" placeholder="Example:&#10;Beam length: 2m&#10;Load: 10kN at center&#10;Support: Simply supported&#10;Material: ASTM A36&#10;Cross-section: I-beam 200x100"></textarea>
+            <button class="solve-btn" onclick="solveProblem()" id="solveBtn">▶ RUN ANALYSIS</button>
+          </div>
+          <div class="analysis-panel" id="calculationPanel" style="display:none;">
+            <div class="analysis-title">📐 CALCULATIONS</div>
+            <div class="result-display" id="calculationResults"></div>
+          </div>
+        </div>
+
+        <!-- Graphs Tab -->
+        <div id="graphsTab" style="display:none;">
+          <div class="metric-card">
+            <div class="metric-header"><span class="metric-name">STRESS DISTRIBUTION</span></div>
+            <canvas id="stressChart" width="280" height="150" style="width:100%;height:150px;background:var(--void);border:1px solid var(--border);border-radius:4px;display:block;"></canvas>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header"><span class="metric-name">DEFLECTION CURVE</span></div>
+            <canvas id="deflectionChart" width="280" height="150" style="width:100%;height:150px;background:var(--void);border:1px solid var(--border);border-radius:4px;display:block;"></canvas>
+          </div>
+        </div>
+      </div><!-- /results-content -->
+
+      <!-- Timeline -->
+      <div class="timeline">
+        <div class="timeline-label">
+          <span>0%</span><span>Load Factor</span><span>100%</span>
+        </div>
+        <input type="range" class="timeline-slider" min="0" max="100" value="0"
+               id="animSlider" oninput="updateAnimation(this.value)">
+        <div style="text-align:center;font-size:9px;color:var(--cyan);margin-top:4px;font-family:'Share Tech Mono'">
+          Factor: <span id="loadFactor">0.00</span>
+        </div>
+      </div>
+    </div><!-- /right-panel -->
+
+  </div><!-- /workspace -->
+
+  <!-- ── BOTTOM BAR ── -->
+  <div class="bottom-bar">
+    <div class="bottom-left">
+      <span style="color:var(--cyan);font-weight:bold" id="statusText">READY</span>
+      <div class="progress-bar" id="solveProgress">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="console-output" id="consoleOutput" onclick="openConsoleModal()" title="Click for full console">
+      <span style="color:var(--green)">✓</span> System initialized — ENG_ALAA MOHAMMED
+    </div>
+    <div class="bottom-right">
+      <span class="sys-stat" title="CPU Usage">CPU: <b id="cpuUsage">0</b>%</span>
+      <span class="sys-stat" title="GPU Usage">GPU: <b id="gpuUsage">0</b>%</span>
+      <span class="sys-stat" title="Memory Usage">MEM: <b id="memUsage">0</b>MB</span>
+    </div>
+  </div>
+
+</div><!-- /app-container -->
+
+<!-- ════════════ ADD MATERIAL MODAL ════════════ -->
+<div class="modal-overlay" id="materialModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🧪 ADD NEW MATERIAL</span>
+      <button class="modal-close" onclick="closeModal('materialModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Material Name</label>
+        <input type="text" class="form-input" id="newMatName" placeholder="e.g., Custom Steel">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Young's Modulus E (GPa)</label>
+        <input type="number" class="form-input" id="newMatE" value="200" step="0.1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Poisson's Ratio ν</label>
+        <input type="number" class="form-input" id="newMatNu" value="0.3" step="0.01" min="0" max="0.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Yield Strength Fy (MPa)</label>
+        <input type="number" class="form-input" id="newMatYield" value="250" step="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Density ρ (kg/m³)</label>
+        <input type="number" class="form-input" id="newMatRho" value="7850" step="10">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('materialModal')">Cancel</button>
+      <button class="btn primary" onclick="addMaterial()">Add Material</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ ADD GEOMETRY MODAL ════════════ -->
+<div class="modal-overlay" id="geometryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">➕ ADD GEOMETRY</span>
+      <button class="modal-close" onclick="closeModal('geometryModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Component Name</label>
+        <input type="text" class="form-input" id="newGeomName" placeholder="e.g., Beam_Segment_2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" id="newGeomType">
+          <option value="beam">Beam</option>
+          <option value="plate">Plate</option>
+          <option value="cylinder">Cylinder / Shaft</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dimensions (mm)</label>
+        <input type="text" class="form-input" id="newGeomDim" placeholder="L:2000, W:100, H:50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Material</label>
+        <select class="form-select" id="newGeomMaterial"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('geometryModal')">Cancel</button>
+      <button class="btn primary" onclick="addGeometry()">Add Component</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ CONSOLE MODAL ════════════ -->
+<div class="modal-overlay" id="consoleModal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <span class="modal-title">💻 SYSTEM CONSOLE</span>
+      <button class="modal-close" onclick="closeModal('consoleModal')">&times;</button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <div id="consoleLog" style="font-family:'Share Tech Mono';font-size:10px;padding:12px;max-height:400px;overflow-y:auto;line-height:1.8;background:var(--void);"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="clearConsoleLog()">Clear</button>
+      <button class="btn" onclick="closeModal('consoleModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ KEYBOARD SHORTCUTS ════════════ -->
+<div id="kbd-overlay">
+  <div class="kbd-panel">
+    <div class="kbd-title">
+      <span>⌨ KEYBOARD SHORTCUTS</span>
+      <button onclick="toggleKeyboardHelp()" style="background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;padding:2px 7px;border-radius:3px;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-dim)'">✕</button>
+    </div>
+    <div class="kbd-grid">
+      <div><span class="kbd-key">S</span> <span class="kbd-label">— Select tool</span></div>
+      <div><span class="kbd-key">G</span> <span class="kbd-label">— Move tool</span></div>
+      <div><span class="kbd-key">R</span> <span class="kbd-label">— Rotate tool</span></div>
+      <div><span class="kbd-key">E</span> <span class="kbd-label">— Scale tool</span></div>
+      <div><span class="kbd-key">1</span> <span class="kbd-label">— Front view</span></div>
+      <div><span class="kbd-key">2</span> <span class="kbd-label">— Top view</span></div>
+      <div><span class="kbd-key">3</span> <span class="kbd-label">— Right view</span></div>
+      <div><span class="kbd-key">4</span> <span class="kbd-label">— Isometric</span></div>
+      <div><span class="kbd-key">W</span> <span class="kbd-label">— Wireframe</span></div>
+      <div><span class="kbd-key">F</span> <span class="kbd-label">— Shaded view</span></div>
+      <div><span class="kbd-key">Space</span> <span class="kbd-label">— Play/Pause</span></div>
+      <div><span class="kbd-key">Enter</span> <span class="kbd-label">— Run Analysis</span></div>
+      <div><span class="kbd-key">M</span> <span class="kbd-label">— Add Material</span></div>
+      <div><span class="kbd-key">A</span> <span class="kbd-label">— Add Geometry</span></div>
+      <div><span class="kbd-key">P</span> <span class="kbd-label">— Export Report</span></div>
+      <div><span class="kbd-key">Q</span> <span class="kbd-label">— Eng. Solver</span></div>
+      <div><span class="kbd-key">Del</span> <span class="kbd-label">— Delete selected</span></div>
+      <div><span class="kbd-key">Esc</span> <span class="kbd-label">— Close modals</span></div>
+    </div>
+    <div style="margin-top:14px;font-family:'Share Tech Mono';font-size:9px;color:var(--text-dim);text-align:center;letter-spacing:1px;">
+      ENG_ALAA MOHAMMED — AXIOM PRO v5.0
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ TOAST CONTAINER ════════════ -->
+<div id="toast-container"></div>
+
+<!-- ════════════ RIGHT-CLICK CONTEXT MENU ════════════ -->
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="ctxAction('isolate')">👁 Isolate Object</div>
+  <div class="ctx-item" onclick="ctxAction('showAll')">👀 Show All</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('resetView')">🔄 Reset View</div>
+  <div class="ctx-item" onclick="ctxAction('frameAll')">📐 Frame All</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('screenshot')">📷 Screenshot</div>
+  <div class="ctx-item" onclick="ctxAction('exportReport')">📥 Export Report</div>
+  <div class="ctx-item" onclick="ctxAction('copyCoords')">📋 Copy Camera Position</div>
+</div>
+
+<!-- ════════════ ENGINEERING SOLVER MODAL ════════════ -->
+<div id="eng-solver-overlay">
+  <div id="eng-solver-modal">
+
+    <div class="eng-modal-header">
+      <div class="eng-modal-title">
+        <span>⚗️</span> ENGINEERING PROBLEM SOLVER
+        <span style="font-size:9px;color:var(--text-dim);letter-spacing:2px;font-family:'Share Tech Mono'">ENG_ALAA MOHAMMED</span>
+      </div>
+      <button class="eng-modal-close" onclick="closeEngSolver()">✕</button>
+    </div>
+
+    <div class="eng-subject-tabs">
+      <button class="eng-stab active"  id="stab-fluid"  onclick="switchEngTab('fluid')">
+        💧 ميكانيكا الموائع<br><span style="font-size:8px;opacity:.6">FLUID MECHANICS</span>
+      </button>
+      <button class="eng-stab heat"   id="stab-heat"   onclick="switchEngTab('heat')">
+        🔥 انتقال الحرارة<br><span style="font-size:8px;opacity:.6">HEAT TRANSFER</span>
+      </button>
+      <button class="eng-stab design" id="stab-design" onclick="switchEngTab('design')">
+        ⚙️ تصميم الآلات<br><span style="font-size:8px;opacity:.6">MACHINE DESIGN</span>
+      </button>
+    </div>
+
+    <div class="eng-modal-body">
+      <div class="eng-left-col">
+        <div>
+          <div class="eng-section-hdr">▸ SELECT FORMULA / اختر المعادلة</div>
+          <select class="eng-formula-sel" id="engFormulaSelect" onchange="onFormulaChange()"></select>
+        </div>
+        <div>
+          <div class="eng-section-hdr">▸ PROBLEM DESCRIPTION / وصف المسألة</div>
+          <textarea class="eng-problem-textarea" id="engProblemText"
+            placeholder="اكتب وصف المسألة هنا...&#10;مثال: أنبوب ماء قطره 50mm وسرعة جريانه 2m/s — احسب رقم رينولدز"></textarea>
+        </div>
+        <div>
+          <div class="eng-section-hdr">▸ PARAMETERS / المتغيرات</div>
+          <div class="eng-params-grid" id="engParamsGrid"></div>
+        </div>
+        <button class="eng-solve-btn" onclick="runEngSolver()">▶ SOLVE / حل المسألة</button>
+        <div>
+          <div class="eng-section-hdr">▸ SOLUTION / الحل</div>
+          <div class="eng-solution-output" id="engSolutionOutput">
+            <span style="color:var(--text-dim)">اختر معادلة وأدخل البيانات ثم اضغط SOLVE...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="eng-right-col">
+        <div class="eng-3d-section-lbl">▸ 3D VISUALIZATION</div>
+        <canvas id="eng-3d-canvas" width="268" height="268"></canvas>
+        <div class="eng-shape-desc" id="engShapeDesc">اختر معادلة لعرض الشكل الهندسي...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ENGINEERING SOLVER ENGINE
+════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── Engineering Solver Data ──────────────────────────────────────
+const ENG = {
+  activeSubject: 'fluid',
+  activeFormula: null,
+  scene3d: null, camera3d: null, renderer3d: null,
+  animFrame3d: null, mesh3d: null,
+
+  subjects: {
+    fluid: {
+      label: 'Fluid Mechanics',
+      formulas: [
+        {
+          id:'reynolds', name:'Reynolds Number — رقم رينولدز',
+          params:[
+            {id:'rho',label:'Density ρ (kg/m³)',default:'1000'},
+            {id:'v',  label:'Velocity v (m/s)', default:'2'},
+            {id:'D',  label:'Diameter D (m)',   default:'0.05'},
+            {id:'mu', label:'Viscosity μ (Pa·s)',default:'0.001'}
+          ],
+          shape:'pipe', shapeDesc:'أنبوب أسطواني — نوع الجريان داخله',
+          solve(p){
+            const Re=(p.rho*p.v*p.D)/p.mu;
+            const type=Re<2300?'LAMINAR (طباقي)':Re<4000?'TRANSITIONAL (انتقالي)':'TURBULENT (اضطرابي)';
+            return[
+              {t:'hdr',txt:'Reynolds Number Calculation'},
+              {t:'eq', txt:'Re = (ρ × v × D) / μ'},
+              {t:'step',txt:`Re = (${p.rho} × ${p.v} × ${p.D}) / ${p.mu}`},
+              {t:'val', txt:`Re = ${Re.toFixed(2)}`},
+              {t:'step',txt:`Flow Type = ${type}`},
+              {t:'note',txt:'Re < 2300: Laminar | 2300–4000: Transitional | >4000: Turbulent'},
+            ];
+          }
+        },
+        {
+          id:'bernoulli',name:"Bernoulli's Equation — معادلة برنولي",
+          params:[
+            {id:'p1', label:'Pressure P₁ (Pa)',   default:'200000'},
+            {id:'v1', label:'Velocity v₁ (m/s)', default:'2'},
+            {id:'z1', label:'Height z₁ (m)',      default:'0'},
+            {id:'rho',label:'Density ρ (kg/m³)',  default:'1000'},
+            {id:'v2', label:'Velocity v₂ (m/s)', default:'4'},
+            {id:'z2', label:'Height z₂ (m)',      default:'1'},
+          ],
+          shape:'venturi', shapeDesc:'أنبوب فنتوري — تغير الضغط مع تغير المقطع',
+          solve(p){
+            const g=9.81;
+            const P2=p.p1+0.5*p.rho*p.v1*p.v1+p.rho*g*p.z1-0.5*p.rho*p.v2*p.v2-p.rho*g*p.z2;
+            const Etot=p.p1/(p.rho*g)+p.v1*p.v1/(2*g)+p.z1;
+            return[
+              {t:'hdr',txt:"Bernoulli's Equation: P + ½ρv² + ρgz = const"},
+              {t:'eq', txt:'P₂ = P₁ + ½ρ(v₁²−v₂²) + ρg(z₁−z₂)'},
+              {t:'step',txt:`P₂ = ${p.p1} + 0.5×${p.rho}×(${p.v1}²−${p.v2}²) + ${p.rho}×9.81×(${p.z1}−${p.z2})`},
+              {t:'val', txt:`P₂ = ${P2.toFixed(2)} Pa = ${(P2/1000).toFixed(3)} kPa`},
+              {t:'step',txt:`Total Head H = ${Etot.toFixed(3)} m`},
+            ];
+          }
+        },
+        {
+          id:'darcy',name:'Darcy-Weisbach — هدر الضغط',
+          params:[
+            {id:'f',  label:'Friction Factor f', default:'0.02'},
+            {id:'L',  label:'Length L (m)',       default:'100'},
+            {id:'D',  label:'Diameter D (m)',     default:'0.05'},
+            {id:'rho',label:'Density ρ (kg/m³)',  default:'1000'},
+            {id:'v',  label:'Velocity v (m/s)',   default:'2'},
+          ],
+          shape:'pipe', shapeDesc:'أنبوب مستقيم — هدر الضغط بسبب الاحتكاك',
+          solve(p){
+            const g=9.81;
+            const hf=p.f*(p.L/p.D)*(p.v*p.v)/(2*g);
+            const dP=p.f*(p.L/p.D)*0.5*p.rho*p.v*p.v;
+            return[
+              {t:'hdr',txt:'Darcy-Weisbach Pressure Loss'},
+              {t:'eq', txt:'ΔP = f × (L/D) × ½ρv²'},
+              {t:'step',txt:`ΔP = ${p.f} × (${p.L}/${p.D}) × 0.5 × ${p.rho} × ${p.v}²`},
+              {t:'val', txt:`ΔP = ${dP.toFixed(2)} Pa = ${(dP/1000).toFixed(3)} kPa`},
+              {t:'step',txt:`Head Loss hf = ${hf.toFixed(4)} m`},
+              {t:'note',txt:'f from Moody chart or Colebrook equation'},
+            ];
+          }
+        },
+        {
+          id:'continuity',name:'Continuity Equation — معادلة الاستمرارية',
+          params:[
+            {id:'A1',label:'Area A₁ (m²)',     default:'0.01'},
+            {id:'v1',label:'Velocity v₁ (m/s)',default:'2'},
+            {id:'A2',label:'Area A₂ (m²)',     default:'0.005'},
+          ],
+          shape:'venturi', shapeDesc:'توسع/انقباض — معادلة الاستمرارية A₁v₁ = A₂v₂',
+          solve(p){
+            const Q=p.A1*p.v1;
+            const v2=Q/p.A2;
+            return[
+              {t:'hdr',txt:'Continuity Equation — Conservation of Mass'},
+              {t:'eq', txt:'Q = A₁v₁ = A₂v₂'},
+              {t:'step',txt:`Q = ${p.A1} × ${p.v1} = ${Q.toFixed(4)} m³/s`},
+              {t:'step',txt:`v₂ = Q / A₂ = ${Q.toFixed(4)} / ${p.A2}`},
+              {t:'val', txt:`v₂ = ${v2.toFixed(3)} m/s`},
+              {t:'step',txt:`Q = ${Q.toFixed(4)} m³/s = ${(Q*1000).toFixed(2)} L/s`},
+            ];
+          }
+        },
+      ]
+    },
+    heat: {
+      label: 'Heat Transfer',
+      formulas: [
+        {
+          id:'conduction',name:'Fourier Conduction — التوصيل الحراري',
+          params:[
+            {id:'k', label:'Conductivity k (W/m·K)',default:'50'},
+            {id:'A', label:'Area A (m²)',           default:'0.1'},
+            {id:'dT',label:'ΔT = T₁−T₂ (K)',       default:'100'},
+            {id:'L', label:'Thickness L (m)',        default:'0.01'},
+          ],
+          shape:'slab', shapeDesc:'جدار مستوي — Fourier: q = k·A·ΔT/L',
+          solve(p){
+            const q=p.k*p.A*p.dT/p.L;
+            const R=p.L/(p.k*p.A);
+            return[
+              {t:'hdr',txt:"Fourier's Law — Thermal Conduction"},
+              {t:'eq', txt:'q = k × A × ΔT / L'},
+              {t:'step',txt:`q = ${p.k} × ${p.A} × ${p.dT} / ${p.L}`},
+              {t:'val', txt:`q = ${q.toFixed(2)} W = ${(q/1000).toFixed(4)} kW`},
+              {t:'step',txt:`Thermal Resistance R = ${R.toFixed(5)} K/W`},
+            ];
+          }
+        },
+        {
+          id:'convection',name:"Newton's Convection — الحمل الحراري",
+          params:[
+            {id:'h', label:'Convection h (W/m²·K)',default:'200'},
+            {id:'A', label:'Surface Area A (m²)',   default:'0.5'},
+            {id:'Ts',label:'Surface Temp Ts (°C)',  default:'80'},
+            {id:'Tf',label:'Fluid Temp Tf (°C)',    default:'25'},
+          ],
+          shape:'cylinder', shapeDesc:'سطح أسطواني — Newton: q = h·A·(Ts−Tf)',
+          solve(p){
+            const dT=p.Ts-p.Tf;
+            const q=p.h*p.A*dT;
+            const R=1/(p.h*p.A);
+            return[
+              {t:'hdr',txt:"Newton's Law of Cooling"},
+              {t:'eq', txt:'q = h × A × (Ts − Tf)'},
+              {t:'step',txt:`ΔT = ${p.Ts} − ${p.Tf} = ${dT} K`},
+              {t:'val', txt:`q = ${q.toFixed(2)} W = ${(q/1000).toFixed(4)} kW`},
+              {t:'step',txt:`Thermal Resistance R = ${R.toFixed(5)} K/W`},
+            ];
+          }
+        },
+        {
+          id:'radiation',name:'Stefan-Boltzmann — الإشعاع الحراري',
+          params:[
+            {id:'eps', label:'Emissivity ε (0–1)',  default:'0.9'},
+            {id:'A',   label:'Area A (m²)',          default:'0.5'},
+            {id:'Ts',  label:'Surface Temp Ts (K)', default:'500'},
+            {id:'Tsurr',label:'Surround T∞ (K)',    default:'300'},
+          ],
+          shape:'sphere', shapeDesc:'جسم كروي — Stefan-Boltzmann: q = ε·σ·A·(Ts⁴−T∞⁴)',
+          solve(p){
+            const sigma=5.67e-8;
+            const q=p.eps*sigma*p.A*(Math.pow(p.Ts,4)-Math.pow(p.Tsurr,4));
+            return[
+              {t:'hdr',txt:'Stefan-Boltzmann — Thermal Radiation'},
+              {t:'eq', txt:'q = ε × σ × A × (Ts⁴ − T∞⁴)'},
+              {t:'step',txt:'σ = 5.67×10⁻⁸ W/m²·K⁴'},
+              {t:'val', txt:`q = ${q.toFixed(2)} W`},
+              {t:'note',txt:'ε=1 for blackbody. Temperatures MUST be in Kelvin'},
+            ];
+          }
+        },
+        {
+          id:'lmtd',name:'LMTD — فرق درجة الحرارة اللوغاريتمي',
+          params:[
+            {id:'Th1',label:'Hot In Th1 (°C)',  default:'120'},
+            {id:'Th2',label:'Hot Out Th2 (°C)', default:'60'},
+            {id:'Tc1',label:'Cold In Tc1 (°C)', default:'20'},
+            {id:'Tc2',label:'Cold Out Tc2 (°C)',default:'80'},
+            {id:'U',  label:'U Coeff (W/m²·K)', default:'500'},
+            {id:'A',  label:'Area A (m²)',       default:'2'},
+          ],
+          shape:'heatexchanger', shapeDesc:'مبادل حراري — LMTD لحساب انتقال الحرارة',
+          solve(p){
+            const dT1=p.Th1-p.Tc2, dT2=p.Th2-p.Tc1;
+            const LMTD=Math.abs(dT1-dT2)<0.001?dT1:(dT1-dT2)/Math.log(dT1/dT2);
+            const q=p.U*p.A*LMTD;
+            return[
+              {t:'hdr',txt:'LMTD Method'},
+              {t:'eq', txt:'LMTD = (ΔT₁ − ΔT₂) / ln(ΔT₁/ΔT₂)'},
+              {t:'step',txt:`ΔT₁ = ${p.Th1} − ${p.Tc2} = ${dT1} K`},
+              {t:'step',txt:`ΔT₂ = ${p.Th2} − ${p.Tc1} = ${dT2} K`},
+              {t:'val', txt:`LMTD = ${LMTD.toFixed(3)} K`},
+              {t:'val', txt:`q = ${p.U} × ${p.A} × ${LMTD.toFixed(2)} = ${q.toFixed(2)} W`},
+            ];
+          }
+        },
+      ]
+    },
+    design: {
+      label: 'Machine Design',
+      formulas: [
+        {
+          id:'bending',name:'Bending Stress — إجهاد الانحناء',
+          params:[
+            {id:'M',label:'Moment M (N·m)',  default:'5000'},
+            {id:'y',label:'Distance y (m)',  default:'0.05'},
+            {id:'I',label:'Inertia I (m⁴)', default:'0.0000002'},
+          ],
+          shape:'beam', shapeDesc:'عارضة مستطيلة — σ = M·y/I',
+          solve(p){
+            const sigma=(p.M*p.y)/p.I;
+            return[
+              {t:'hdr',txt:'Bending Stress Formula'},
+              {t:'eq', txt:'σ = M × y / I'},
+              {t:'step',txt:`σ = ${p.M} × ${p.y} / ${p.I}`},
+              {t:'val', txt:`σ = ${sigma.toFixed(0)} Pa = ${(sigma/1e6).toFixed(3)} MPa`},
+              {t:'note',txt:'M: moment | y: dist from NA | I: moment of inertia'},
+            ];
+          }
+        },
+        {
+          id:'torsion',name:'Torsional Shear Stress — إجهاد الالتواء',
+          params:[
+            {id:'T',label:'Torque T (N·m)',    default:'2000'},
+            {id:'r',label:'Radius r (m)',       default:'0.03'},
+            {id:'J',label:'Polar I J (m⁴)',    default:'0.00000127'},
+          ],
+          shape:'shaft', shapeDesc:'شفط دوار — τ = T·r/J',
+          solve(p){
+            const tau=(p.T*p.r)/p.J;
+            const G=80e9;
+            const phi=p.T*0.5/(G*p.J);
+            return[
+              {t:'hdr',txt:'Torsional Shear Stress'},
+              {t:'eq', txt:'τ = T × r / J'},
+              {t:'val', txt:`τ = ${tau.toFixed(0)} Pa = ${(tau/1e6).toFixed(3)} MPa`},
+              {t:'step',txt:`Twist φ (L=0.5m, Steel) = ${(phi*180/Math.PI).toFixed(4)}°`},
+              {t:'note',txt:'J = πd⁴/32 for solid shaft'},
+            ];
+          }
+        },
+        {
+          id:'deflection',name:'Beam Deflection — انهيار العارضة',
+          params:[
+            {id:'P',label:'Load P (N)',       default:'10000'},
+            {id:'L',label:'Length L (m)',     default:'2'},
+            {id:'E',label:'Modulus E (Pa)',   default:'200e9'},
+            {id:'I',label:'Inertia I (m⁴)', default:'0.0000002'},
+          ],
+          shape:'beam', shapeDesc:'عارضة محمولة في المنتصف — δ = PL³/48EI',
+          solve(p){
+            const E=parseFloat(p.E);
+            const delta=(p.P*Math.pow(p.L,3))/(48*E*p.I);
+            const R=(48*E*p.I)/Math.pow(p.L,3);
+            return[
+              {t:'hdr',txt:'Simply Supported Beam — Center Load Deflection'},
+              {t:'eq', txt:'δ_max = P·L³ / (48·E·I)'},
+              {t:'val', txt:`δ = ${delta.toFixed(6)} m = ${(delta*1000).toFixed(3)} mm`},
+              {t:'step',txt:`Stiffness K = ${R.toFixed(2)} N/m`},
+            ];
+          }
+        },
+        {
+          id:'safety',name:'Safety Factor — معامل الأمان',
+          params:[
+            {id:'Sut',label:'Ultimate Sut (MPa)',default:'500'},
+            {id:'sig',label:'Applied σ (MPa)',   default:'150'},
+            {id:'Sy', label:'Yield Sy (MPa)',    default:'350'},
+          ],
+          shape:'beam', shapeDesc:'تحليل الإجهاد ومعامل الأمان',
+          solve(p){
+            const N_y=p.Sy/p.sig, N_u=p.Sut/p.sig;
+            const status=N_y>=2?'✓ SAFE':N_y>=1.5?'⚠ MARGINAL':'✗ FAIL';
+            return[
+              {t:'hdr',txt:'Safety Factor Analysis'},
+              {t:'eq', txt:'N = S_yt / σ_applied'},
+              {t:'step',txt:`N (yield)   = ${p.Sy} / ${p.sig} = ${N_y.toFixed(3)}`},
+              {t:'step',txt:`N (ultimate) = ${p.Sut} / ${p.sig} = ${N_u.toFixed(3)}`},
+              {t:'val', txt:`Status: ${status}`},
+              {t:'note',txt:'Recommended N ≥ 2.0 for static loading'},
+            ];
+          }
+        },
+        {
+          id:'shaft_power',name:'Shaft Power & Torque — قدرة وعزم الشفط',
+          params:[
+            {id:'P_kW',label:'Power P (kW)', default:'75'},
+            {id:'rpm', label:'Speed N (rpm)',default:'1500'},
+          ],
+          shape:'shaft', shapeDesc:'شفط دوار — حساب العزم من القدرة',
+          solve(p){
+            const omega=2*Math.PI*p.rpm/60;
+            const P_W=p.P_kW*1000;
+            const T=P_W/omega;
+            const d=2*Math.pow((16*T)/(Math.PI*60e6),1/3);
+            return[
+              {t:'hdr',txt:'Shaft Power & Torque'},
+              {t:'eq', txt:'T = P / ω     |     ω = 2πN/60'},
+              {t:'step',txt:`ω = ${omega.toFixed(3)} rad/s`},
+              {t:'val', txt:`T = ${T.toFixed(2)} N·m`},
+              {t:'step',txt:`Min shaft dia (τ=60 MPa) = ${(d*1000).toFixed(1)} mm`},
+            ];
+          }
+        },
+      ]
+    }
+  }
+};
+
+// ── Eng Solver UI ─────────────────────────────────────────────────
+function openEngSolver() {
+  document.getElementById('eng-solver-overlay').classList.add('active');
+  switchEngTab('fluid');
+  initEng3D();
+}
+function closeEngSolver() {
+  document.getElementById('eng-solver-overlay').classList.remove('active');
+  if (ENG.animFrame3d) cancelAnimationFrame(ENG.animFrame3d);
+}
+function switchEngTab(subject) {
+  ENG.activeSubject = subject;
+  document.querySelectorAll('.eng-stab').forEach(b => b.classList.remove('active'));
+  document.getElementById('stab-' + subject).classList.add('active');
+  populateFormulaSelect();
+  onFormulaChange();
+}
+function populateFormulaSelect() {
+  const sel = document.getElementById('engFormulaSelect');
+  if (!sel) return;
+  const formulas = ENG.subjects[ENG.activeSubject].formulas;
+  sel.innerHTML = formulas.map((f, i) => `<option value="${i}">${f.name}</option>`).join('');
+  sel.value = 0;
+}
+function onFormulaChange() {
+  const sel = document.getElementById('engFormulaSelect');
+  if (!sel) return;
+  const idx = parseInt(sel.value) || 0;
+  const formula = ENG.subjects[ENG.activeSubject].formulas[idx];
+  ENG.activeFormula = formula;
+  const grid = document.getElementById('engParamsGrid');
+  if (grid) {
+    grid.innerHTML = formula.params.map(p => `
+      <div class="eng-param-group">
+        <div class="eng-param-lbl">${p.label}</div>
+        <input class="eng-param-inp" id="ep_${p.id}" type="number" step="any" value="${p.default}">
+      </div>`).join('');
+  }
+  const shapeDesc = document.getElementById('engShapeDesc');
+  if (shapeDesc) shapeDesc.textContent = formula.shapeDesc;
+  const out = document.getElementById('engSolutionOutput');
+  if (out) out.innerHTML = '<span style="color:var(--text-dim)">أدخل البيانات ثم اضغط SOLVE...</span>';
+  drawEng3DShape(formula.shape);
+}
+function runEngSolver() {
+  const formula = ENG.activeFormula;
+  if (!formula) return;
+  const params = {};
+  let hasError = false;
+  formula.params.forEach(p => {
+    const el = document.getElementById('ep_' + p.id);
+    if (!el) return;
+    const val = parseFloat(el.value);
+    if (isNaN(val)) { hasError = true; el.style.borderColor = 'var(--red)'; }
+    else { el.style.borderColor = ''; params[p.id] = val; }
+  });
+  if (hasError) {
+    document.getElementById('engSolutionOutput').innerHTML =
+      '<span class="sol-warn-txt">⚠ Please fill all parameters with valid numbers</span>';
+    return;
+  }
+  let steps;
+  try { steps = formula.solve(params); }
+  catch(e) {
+    document.getElementById('engSolutionOutput').innerHTML =
+      `<span class="sol-warn-txt">⚠ Calculation error: ${e.message}</span>`;
+    return;
+  }
+  document.getElementById('engSolutionOutput').innerHTML = steps.map(s => {
+    if (s.t === 'hdr')  return `<div class="sol-hdr">═══ ${s.txt} ═══</div>`;
+    if (s.t === 'eq')   return `<div class="sol-eq">  📐 ${s.txt}</div>`;
+    if (s.t === 'step') return `<div class="sol-step-lbl">  ▶ ${s.txt}</div>`;
+    if (s.t === 'val')  return `<div class="sol-val">  ✓ ${s.txt}</div>`;
+    if (s.t === 'note') return `<div class="sol-note">  ℹ ${s.txt}</div>`;
+    return '';
+  }).join('');
+}
+
+// ── Eng 3D ────────────────────────────────────────────────────────
+function initEng3D() {
+  if (ENG.renderer3d) return;
+  const canvas = document.getElementById('eng-3d-canvas');
+  const W = 268, H = 268;
+  ENG.scene3d = new THREE.Scene();
+  ENG.scene3d.background = new THREE.Color(0x020c18);
+  ENG.camera3d = new THREE.PerspectiveCamera(45, W/H, 0.01, 1000);
+  ENG.camera3d.position.set(3, 2, 4);
+  ENG.camera3d.lookAt(0, 0, 0);
+  ENG.renderer3d = new THREE.WebGLRenderer({ canvas, antialias: true });
+  ENG.renderer3d.setSize(W, H);
+  ENG.renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  ENG.scene3d.add(new THREE.AmbientLight(0x112233, 1.2));
+  const dir = new THREE.DirectionalLight(0x00d4ff, 2.5);
+  dir.position.set(5, 8, 5); ENG.scene3d.add(dir);
+  const pt = new THREE.PointLight(0x00ff88, 1.5, 20);
+  pt.position.set(-3, 3, -3); ENG.scene3d.add(pt);
+  ENG.scene3d.add(new THREE.GridHelper(8, 16, 0x0f3a5c, 0x071525));
+  (function loop() {
+    ENG.animFrame3d = requestAnimationFrame(loop);
+    if (ENG.mesh3d) ENG.mesh3d.rotation.y += 0.008;
+    ENG.renderer3d.render(ENG.scene3d, ENG.camera3d);
+  })();
+  if (ENG.activeFormula) drawEng3DShape(ENG.activeFormula.shape);
+}
+
+function clearEng3DShape() {
+  if (!ENG.mesh3d) return;
+  if (Array.isArray(ENG.mesh3d)) ENG.mesh3d.forEach(m => ENG.scene3d.remove(m));
+  else ENG.scene3d.remove(ENG.mesh3d);
+  ENG.mesh3d = null;
+}
+
+function drawEng3DShape(shapeType) {
+  if (!ENG.renderer3d) return;
+  clearEng3DShape();
+  const mat = (color, emissive=0x001a33) => new THREE.MeshPhongMaterial({
+    color, emissive, specular:0x00aaff, shininess:80,
+    transparent:true, opacity:0.92
+  });
+  const group = new THREE.Group();
+
+  if (shapeType === 'pipe') {
+    const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,3,32), mat(0x00aacc,0x002233));
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,3.1,32), mat(0x001122,0x000000));
+    inner.material.opacity = 0.5;
+    [-0.8,0,0.8].forEach(y => {
+      const arr = new THREE.Mesh(new THREE.ConeGeometry(0.08,0.35,8), mat(0x00ff88,0x00aa44));
+      arr.position.set(0,y,0); arr.rotation.z = -Math.PI/2; group.add(arr);
+    });
+    group.add(outer); group.add(inner);
+    group.rotation.z = Math.PI/2;
+  } else if (shapeType === 'venturi') {
+    const r1=0.55, r2=0.25;
+    const geos=[
+      new THREE.CylinderGeometry(r1,r1,1,32),
+      new THREE.CylinderGeometry(r2,r1,0.6,32),
+      new THREE.CylinderGeometry(r2,r2,0.8,32),
+      new THREE.CylinderGeometry(r1,r2,0.6,32),
+      new THREE.CylinderGeometry(r1,r1,1,32),
+    ];
+    [-1.6,-0.95,-0.1,0.65,1.4].forEach((y,i) => {
+      const m = new THREE.Mesh(geos[i], mat(0x0088bb+i*0x001100,0x001a33));
+      m.position.y = y; group.add(m);
+    });
+    group.rotation.z = Math.PI/2;
+  } else if (shapeType === 'slab') {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(3,2,0.6), mat(0x4488cc,0x002244));
+    const hotM = new THREE.MeshBasicMaterial({color:0xff4400,transparent:true,opacity:0.25,side:THREE.DoubleSide});
+    const coldM= new THREE.MeshBasicMaterial({color:0x0044ff,transparent:true,opacity:0.25,side:THREE.DoubleSide});
+    const hot  = new THREE.Mesh(new THREE.PlaneGeometry(3,2), hotM); hot.position.z=0.31;
+    const cold = new THREE.Mesh(new THREE.PlaneGeometry(3,2), coldM); cold.position.z=-0.31;
+    group.add(slab); group.add(hot); group.add(cold);
+  } else if (shapeType === 'cylinder') {
+    group.add(new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.6,2.5,32), mat(0xcc6600,0x331100)));
+    for(let i=1;i<=3;i++){
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.6+i*0.22,0.03,8,48),
+        new THREE.MeshBasicMaterial({color:0xff4400,transparent:true,opacity:0.5-i*0.12}));
+      r.rotation.x=Math.PI/2; group.add(r);
+    }
+  } else if (shapeType === 'sphere') {
+    group.add(new THREE.Mesh(new THREE.SphereGeometry(1,32,32), mat(0xbb4400,0x441100)));
+    for(let i=0;i<12;i++){
+      const a=(i/12)*Math.PI*2;
+      const cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.6,6), mat(0xff6600,0x221100));
+      cyl.position.set(Math.cos(a)*1.4,Math.sin(a)*1.4,0);
+      cyl.rotation.z=a+Math.PI/2; group.add(cyl);
+    }
+  } else if (shapeType === 'heatexchanger') {
+    [0.25,-0.25].forEach((y,i) => {
+      const m=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,3.5,24),
+        mat(i===0?0xff3300:0x0044ff, i===0?0x220000:0x000022));
+      m.position.y=y; m.rotation.z=Math.PI/2; group.add(m);
+    });
+    for(let x=-1.4;x<=1.4;x+=0.35){
+      const fin=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.52,0.02), mat(0x445566,0x001122));
+      fin.position.x=x; group.add(fin);
+    }
+  } else if (shapeType === 'beam') {
+    const topM=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.15,3.5), mat(0x3399cc,0x002244));
+    const botM=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.15,3.5), mat(0x3399cc,0x002244));
+    const webM=new THREE.Mesh(new THREE.BoxGeometry(0.15,1.2,3.5), mat(0x4499cc,0x002244));
+    topM.position.y=0.675; botM.position.y=-0.675;
+    group.add(topM); group.add(botM); group.add(webM);
+    const arr=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.5,8), mat(0xff4400,0x221100));
+    arr.position.y=1.4; group.add(arr);
+    [-1.7,1.7].forEach(z=>{
+      const s=new THREE.Mesh(new THREE.ConeGeometry(0.25,0.5,4), mat(0x005566,0x001122));
+      s.position.set(0,-1,z); s.rotation.x=Math.PI; group.add(s);
+    });
+  } else if (shapeType === 'shaft') {
+    group.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,3.5,32), mat(0x668899,0x001122)));
+    for(let i=0;i<6;i++){
+      const a=(i/6)*Math.PI*2;
+      const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.3,8), mat(0xffaa00,0x331100));
+      arrow.position.set(Math.cos(a)*0.65,(i/6-0.5)*2.4,Math.sin(a)*0.65);
+      arrow.rotation.z=Math.cos(a)*Math.PI/2;
+      arrow.rotation.x=-Math.sin(a)*Math.PI/2;
+      group.add(arrow);
+    }
+  }
+
+  ENG.scene3d.add(group);
+  ENG.mesh3d = group;
+}
+
+// Init eng solver when DOM ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { populateFormulaSelect(); onFormulaChange(); });
+} else {
+  populateFormulaSelect(); onFormulaChange();
+}
+</script>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MAIN ANALYSIS ENGINE — AXIOM PRO v5.0
+════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── Global State ──────────────────────────────────────────────────
+const AXIOM = {
+  version: '5.0.0',
+  solver:  { status:'ready', converged:false, iterations:0 },
+  model:   { materials:{}, geometry:[], loads:[], constraints:[] },
+  results: { stress:null, displacement:null, safetyFactor:null },
+  scene: null, camera: null, renderer: null, controls: null,
+  meshes: {},
+  currentResult: 'geometry',
+  animation: { playing:false, frame:0, maxFrames:100 },
+  consoleLog: [],
+  sectionCutActive: false,
+};
+
+// ── Material Database ──────────────────────────────────────────────
+const MaterialDB = {
+  'ASTM A36':   { name:'Carbon Steel A36',   E:200,  nu:0.28, rho:7850, yield:250, ultimate:400, color:0x888899, type:'steel' },
+  'AISI 316L':  { name:'Stainless Steel 316L',E:193, nu:0.30, rho:8000, yield:170, ultimate:485, color:0xaaccdd, type:'steel' },
+  'Al 6061-T6': { name:'Aluminum 6061-T6',   E:68.9, nu:0.33, rho:2700, yield:276, ultimate:310, color:0xcccccc, type:'aluminum' },
+  'Ti-6Al-4V':  { name:'Titanium Ti-6Al-4V', E:113.8,nu:0.342,rho:4430, yield:880, ultimate:950, color:0xaaaabb, type:'titanium' },
+  'Concrete C30':{ name:'Concrete Grade C30', E:30,  nu:0.20, rho:2400, yield:30,  ultimate:30,  color:0x999999, type:'concrete' },
+};
+
+// ── Structural Analysis Engine ─────────────────────────────────────
+class StructuralAnalyzer {
+  constructor() { this.problem = null; this.solution = null; }
+
+  parseProblem(input) {
+    const problem = {
+      type:'beam', length:2,
+      load:{ type:'point', magnitude:10, position:1 },
+      supports:{ type:'simply', positions:[0,2] },
+      material:'ASTM A36',
+      section:{ type:'rectangular', width:0.1, height:0.2 }
+    };
+    // Length
+    const lm = input.match(/(\d+\.?\d*)\s*(m|meter|meters|mm|cm)/i);
+    if (lm) {
+      let v=parseFloat(lm[1]);
+      const u=lm[2].toLowerCase();
+      if(u==='mm') v/=1000; else if(u==='cm') v/=100;
+      problem.length=v;
+    }
+    // Load
+    const ldm = input.match(/(\d+\.?\d*)\s*(kN|N)\b/i);
+    if (ldm) {
+      problem.load.magnitude = parseFloat(ldm[1]);
+      if (ldm[2].toLowerCase()==='kn') problem.load.magnitude *= 1;
+    }
+    if (/center|mid|middle/i.test(input)) problem.load.position = problem.length/2;
+    // Material
+    Object.keys(MaterialDB).forEach(m => {
+      if (input.toLowerCase().includes(m.toLowerCase())) problem.material=m;
+    });
+    // Section
+    if (/I-beam|I beam/i.test(input)) {
+      const dm = input.match(/(\d+)x(\d+)/);
+      if (dm) {
+        problem.section={type:'I-beam',h:parseInt(dm[1])/1000,b:parseInt(dm[2])/1000,tf:0.01,tw:0.008};
+      }
+    }
+    // Support
+    if (/cantilever/i.test(input)) { problem.supports={type:'fixed',position:0}; problem.type='cantilever'; }
+    else if (/fixed.*both|both.*fixed/i.test(input)) { problem.supports={type:'fixed_both',positions:[0,problem.length]}; }
+    else if (/simply\s*supported|simple\s*support/i.test(input)) { problem.supports={type:'simply',positions:[0,problem.length]}; }
+    else if (/fixed/i.test(input)) { problem.supports={type:'fixed',position:0}; problem.type='cantilever'; }
+    this.problem = problem;
+    return problem;
+  }
+
+  calculate() {
+    if (!this.problem) return null;
+    const p=this.problem;
+    const mat=MaterialDB[p.material];
+    const E=mat.E*1e9, Fy=mat.yield*1e6;
+    let I, A, c, sectionModulus;
+    if (p.section.type==='rectangular') {
+      I=(p.section.width*Math.pow(p.section.height,3))/12;
+      A=p.section.width*p.section.height;
+      c=p.section.height/2;
+      sectionModulus=I/c;
+    } else {
+      const {h,b,tf,tw}=p.section;
+      const hw=h-2*tf;
+      I=(b*Math.pow(h,3)-(b-tw)*Math.pow(hw,3))/12;
+      A=2*b*tf+hw*tw; c=h/2; sectionModulus=I/c;
+    }
+    let maxMoment, maxShear, maxDeflection, reactions;
+    if (p.type==='cantilever') {
+      const a=p.load.position||p.length;
+      maxMoment=p.load.magnitude*1000*a;
+      maxShear=p.load.magnitude*1000;
+      maxDeflection=(p.load.magnitude*1000*Math.pow(a,3))/(3*E*I);
+      reactions={moment:maxMoment,force:maxShear};
+    } else if (p.supports.type==='fixed_both') {
+      maxMoment=(p.load.magnitude*1000*p.length)/8;
+      maxShear=p.load.magnitude*1000/2;
+      maxDeflection=(p.load.magnitude*1000*Math.pow(p.length,3))/(192*E*I);
+      reactions={M1:maxMoment,M2:maxMoment,R1:maxShear,R2:maxShear};
+    } else {
+      const a=p.load.position, b=p.length-a;
+      maxMoment=(p.load.magnitude*1000*a*b)/p.length;
+      maxShear=Math.max(p.load.magnitude*1000*b/p.length, p.load.magnitude*1000*a/p.length);
+      maxDeflection=(p.load.magnitude*1000*Math.pow(p.length,3))/(48*E*I);
+      reactions={R1:p.load.magnitude*1000*b/p.length, R2:p.load.magnitude*1000*a/p.length};
+    }
+    const maxStress=(maxMoment*c)/I;
+    const safetyFactor=Fy/maxStress;
+    const deflectionLimit=p.length/250;
+    this.solution={
+      problem:p,
+      section:{I,A,S:sectionModulus,c},
+      reactions,
+      internalForces:{moment:maxMoment,shear:maxShear},
+      stress:{max:maxStress/1e6,vonMises:maxStress/1e6,allowable:Fy/1e6},
+      deflection:{max:maxDeflection*1000,limit:deflectionLimit*1000,ratio:maxDeflection/deflectionLimit},
+      safety:{factor:safetyFactor,status:safetyFactor>=2?'PASS':safetyFactor>=1.5?'MARGINAL':'FAIL'},
+      checks:{stress:maxStress<Fy,deflection:maxDeflection<deflectionLimit}
+    };
+    return this.solution;
+  }
+}
+
+// ── THREE.JS Graphics Engine ──────────────────────────────────────
+function initGraphics() {
+  const container = document.getElementById('canvas-container');
+  if (!container) return;
+  const w = container.clientWidth, h = container.clientHeight;
+
+  AXIOM.scene = new THREE.Scene();
+  AXIOM.scene.fog = new THREE.FogExp2(0x020408, 0.4);
+
+  AXIOM.camera = new THREE.PerspectiveCamera(45, w/h, 0.001, 100);
+  AXIOM.camera.position.set(3, 2, 3);
+
+  AXIOM.renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' });
+  AXIOM.renderer.setSize(w, h);
+  AXIOM.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  AXIOM.renderer.shadowMap.enabled = true;
+  AXIOM.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(AXIOM.renderer.domElement);
+
+  // OrbitControls (built into r128 global)
+  if (THREE.OrbitControls) {
+    AXIOM.controls = new THREE.OrbitControls(AXIOM.camera, AXIOM.renderer.domElement);
+    AXIOM.controls.enableDamping = true;
+    AXIOM.controls.dampingFactor = 0.05;
+    AXIOM.controls.minDistance = 0.5;
+    AXIOM.controls.maxDistance = 20;
+  }
+
+  setupLighting();
+  setupEnvironment();
+  window.addEventListener('resize', onWindowResize);
+  animate();
+}
+
+function setupLighting() {
+  AXIOM.scene.add(new THREE.AmbientLight(0x404040, 1.5));
+  const key = new THREE.DirectionalLight(0xffffff, 1);
+  key.position.set(5,10,7); key.castShadow=true; AXIOM.scene.add(key);
+  const fill = new THREE.DirectionalLight(0x00d4ff, 0.3);
+  fill.position.set(-5,0,-5); AXIOM.scene.add(fill);
+}
+
+function setupEnvironment() {
+  AXIOM.scene.add(new THREE.GridHelper(10, 50, 0x0f3a5c, 0x071525));
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(20,20),
+    new THREE.MeshStandardMaterial({color:0x020408,roughness:0.1,metalness:0.5,transparent:true,opacity:0.3})
+  );
+  plane.rotation.x = -Math.PI/2;
+  plane.position.y = -0.001;
+  AXIOM.scene.add(plane);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const time = Date.now() * 0.001;
+  if (AXIOM.meshes.loadArrow && AXIOM.animation.playing) {
+    const s = 1 + Math.sin(time*4)*0.2;
+    AXIOM.meshes.loadArrow.scale.set(1, s, 1);
+  }
+  if (AXIOM.controls) AXIOM.controls.update();
+  if (AXIOM.renderer && AXIOM.scene && AXIOM.camera) {
+    AXIOM.renderer.render(AXIOM.scene, AXIOM.camera);
+  }
+}
+
+function onWindowResize() {
+  const container = document.getElementById('canvas-container');
+  if (!container || !AXIOM.camera || !AXIOM.renderer) return;
+  const w=container.clientWidth, h=container.clientHeight;
+  AXIOM.camera.aspect = w/h;
+  AXIOM.camera.updateProjectionMatrix();
+  AXIOM.renderer.setSize(w, h);
+}
+
+// Beam visualization
+function createBeamVisualization(problem, solution) {
+  if (AXIOM.meshes.model) AXIOM.scene.remove(AXIOM.meshes.model);
+  const group = new THREE.Group();
+  const p=problem, length=p.length;
+  const height = p.section.height||0.2;
+  const width  = p.section.width||0.1;
+
+  // Beam
+  const beamMat = new THREE.MeshPhysicalMaterial({
+    color:0x00d4ff, metalness:0.7, roughness:0.2, clearcoat:0.5, transparent:true, opacity:0.9
+  });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(length, height, width), beamMat);
+  beam.castShadow = true;
+  group.add(beam);
+
+  // Vertex colors for stress
+  if (solution) {
+    const geom = beam.geometry;
+    const pos = geom.attributes.position;
+    const cols = [];
+    for (let i=0;i<pos.count;i++) {
+      const y=pos.getY(i);
+      const ratio=Math.abs(y)/(height/2);
+      const c=new THREE.Color(); c.setHSL(0.6-ratio*0.6,1,0.5);
+      cols.push(c.r,c.g,c.b);
+    }
+    geom.setAttribute('color', new THREE.Float32BufferAttribute(cols,3));
+    beam.material = new THREE.MeshPhysicalMaterial({vertexColors:true,metalness:0.7,roughness:0.2,transparent:true,opacity:0.9});
+  }
+
+  // Supports
+  const supMat = new THREE.MeshBasicMaterial({color:0x00ff88});
+  if (p.type==='cantilever'||p.supports?.type==='fixed') {
+    const s=new THREE.Mesh(new THREE.BoxGeometry(0.05,height*1.5,width*1.2),supMat);
+    s.position.set(-length/2-0.025,0,0); group.add(s);
+  } else {
+    const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,height*1.2,16),supMat);
+    pin.position.set(-length/2,-height/2-0.05,0); group.add(pin);
+    const roll=new THREE.Mesh(new THREE.SphereGeometry(0.03,16,16),supMat);
+    roll.position.set(length/2,-height/2-0.05,0); group.add(roll);
+  }
+
+  // Load arrow
+  const loadGroup = new THREE.Group();
+  const arrowMat = new THREE.MeshBasicMaterial({color:0xff3333});
+  const arr=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.1,16),arrowMat);
+  arr.rotation.x=Math.PI; arr.position.y=0.15; loadGroup.add(arr);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,0.15,8),arrowMat);
+  shaft.position.y=0.075; loadGroup.add(shaft);
+  loadGroup.position.set(-length/2+p.load.position, height/2+0.05, 0);
+  loadGroup.name='loadArrow';
+  group.add(loadGroup);
+
+  // Deflection curve
+  if (solution) {
+    const pts=[];
+    for(let i=0;i<=50;i++){
+      const x=(i/50)*length-length/2;
+      let y=0;
+      if(p.type==='cantilever'){
+        const a=p.load.position;
+        if(x+length/2<=a) y=-(solution.deflection.max/1000)*Math.pow((x+length/2)/a,2)*(3-2*(x+length/2)/a);
+      } else {
+        const a=p.load.position, xR=x+length/2;
+        y=-(solution.deflection.max/1000)*(3*xR*p.length-4*xR*xR)/(3*a*p.length-4*a*a+0.0001);
+      }
+      pts.push(new THREE.Vector3(x,y,width/2+0.02));
+    }
+    const curve=new THREE.CatmullRomCurve3(pts);
+    const tube=new THREE.Mesh(
+      new THREE.TubeGeometry(curve,64,0.005,8,false),
+      new THREE.MeshBasicMaterial({color:0xffaa00,transparent:true,opacity:0.8})
+    );
+    tube.name='deflectionCurve'; tube.visible=false; group.add(tube);
+  }
+
+  AXIOM.meshes.model = group;
+  AXIOM.meshes.loadArrow = loadGroup;
+  AXIOM.scene.add(group);
+  if (AXIOM.controls) AXIOM.controls.target.set(0,0,0);
+  if (AXIOM.camera) AXIOM.camera.position.set(length*1.5,length*0.8,length*1.2);
+}
+
+// ── Console & Status ──────────────────────────────────────────────
+function updateConsole(msg, type='info') {
+  const el = document.getElementById('consoleOutput');
+  const color = type==='error'?'var(--red)':type==='success'?'var(--green)':'var(--cyan)';
+  const icon  = type==='error'?'✗':type==='success'?'✓':'▶';
+  if (el) el.innerHTML = `<span style="color:${color}">${icon}</span> ${msg}`;
+  // append to log
+  const ts = new Date().toTimeString().slice(0,8);
+  AXIOM.consoleLog.push({ts, msg, type});
+  if (AXIOM.consoleLog.length > 100) AXIOM.consoleLog.shift();
+}
+
+function openConsoleModal() {
+  const log = document.getElementById('consoleLog');
+  if (!log) return;
+  log.innerHTML = AXIOM.consoleLog.map(e => {
+    const c = e.type==='error'?'var(--red)':e.type==='success'?'var(--green)':'var(--cyan)';
+    const ic = e.type==='error'?'✗':e.type==='success'?'✓':'▶';
+    return `<div style="color:var(--text-dim);margin-bottom:2px"><span style="color:#556677">[${e.ts}]</span> <span style="color:${c}">${ic}</span> ${e.msg}</div>`;
+  }).join('') || '<span style="color:var(--text-dim)">No entries yet.</span>';
+  openModal('consoleModal');
+  log.scrollTop = log.scrollHeight;
+}
+
+function clearConsoleLog() {
+  AXIOM.consoleLog = [];
+  const log = document.getElementById('consoleLog');
+  if (log) log.innerHTML = '<span style="color:var(--text-dim)">Console cleared.</span>';
+}
+
+function setSolverStatus(status) {
+  const dot  = document.getElementById('solverStatus');
+  const text = document.getElementById('solverText');
+  const stat = document.getElementById('statusText');
+  if (!dot) return;
+  dot.className = 'status-dot' + (status==='busy'?' warning':status==='error'?' error':'');
+  if (text) text.textContent = status==='busy'?'SOLVING...':status==='error'?'ERROR':'SOLVER READY';
+  if (stat) {
+    stat.textContent = status==='busy'?'RUNNING':status==='error'?'ERROR':'READY';
+    stat.style.color = status==='busy'?'var(--amber)':status==='error'?'var(--red)':'var(--cyan)';
+  }
+}
+
+function cycleSolverStatus() {
+  const states = ['ready','busy','error'];
+  const dot = document.getElementById('solverStatus');
+  const cur = dot?.classList.contains('warning')?'busy':dot?.classList.contains('error')?'error':'ready';
+  const next = states[(states.indexOf(cur)+1)%states.length];
+  setSolverStatus(next);
+}
+
+// ── UI Interactions ────────────────────────────────────────────────
+let currentAnalyzer = null;
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const messages = {
+    setup:'Configuring model setup...', material:'Accessing material database...',
+    mesh:'Generating finite element mesh...', solve:'Preparing solver...',
+    results:'Processing results...', report:'Generating engineering report...'
+  };
+  updateConsole(messages[tab] || tab);
+  if (tab==='solve'||tab==='results') switchResultTab('analysis', document.getElementById('rtAnalysis'));
+}
+
+function switchResultTab(tab, btn) {
+  document.querySelectorAll('.res-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else document.getElementById('rt'+tab.charAt(0).toUpperCase()+tab.slice(1))?.classList.add('active');
+  document.getElementById('summaryTab').style.display  = tab==='summary' ?'block':'none';
+  document.getElementById('analysisTab').style.display = tab==='analysis'?'block':'none';
+  document.getElementById('graphsTab').style.display   = tab==='graphs'  ?'block':'none';
+}
+
+function solveProblem() {
+  const input = (document.getElementById('problemInput')?.value||'').trim();
+  if (!input) { showToast('Please enter a problem description','warn'); return; }
+  const btn = document.getElementById('solveBtn');
+  if (btn) { btn.disabled=true; btn.textContent='⏳ SOLVING...'; }
+  updateConsole('Parsing problem statement...');
+  setSolverStatus('busy');
+
+  setTimeout(() => {
+    currentAnalyzer = new StructuralAnalyzer();
+    const problem = currentAnalyzer.parseProblem(input);
+    updateConsole(`Problem: ${problem.type} beam, L=${problem.length}m, Load=${problem.load.magnitude}kN`);
+
+    setTimeout(() => {
+      const solution = currentAnalyzer.calculate();
+      if (solution) {
+        displayResults(solution);
+        createBeamVisualization(problem, solution);
+        updateCharts(solution);
+        document.getElementById('calculationPanel').style.display='block';
+        document.getElementById('calculationResults').innerHTML = generateCalculationHTML(solution);
+        updateConsole('Analysis completed successfully', 'success');
+        setSolverStatus('ready');
+        showToast('Analysis complete — '+solution.safety.status, solution.safety.status==='PASS'?'success':'warn');
+        // switch to summary
+        switchResultTab('summary', document.getElementById('rtSummary'));
+      } else {
+        updateConsole('Error: Failed to solve problem','error');
+        setSolverStatus('error');
+        showToast('Solver failed','error');
+      }
+      if (btn) { btn.disabled=false; btn.textContent='▶ RUN ANALYSIS'; }
+    }, 600);
+  }, 400);
+}
+
+function generateCalculationHTML(s) {
+  const sfColor = s.safety.factor>=2?'var(--green)':s.safety.factor>=1.5?'var(--amber)':'var(--red)';
+  const stColor = s.safety.status==='PASS'?'var(--green)':s.safety.status==='MARGINAL'?'var(--amber)':'var(--red)';
+  return `
+    <div class="result-line"><span class="result-label">Section Inertia (I):</span><span class="result-value">${(s.section.I*1e12).toFixed(2)} mm⁴</span><span class="result-formula">I=bh³/12</span></div>
+    <div class="result-line"><span class="result-label">Max Moment (M):</span><span class="result-value">${(s.internalForces.moment/1000).toFixed(2)} kN·m</span></div>
+    <div class="result-line"><span class="result-label">Bending Stress (σ):</span><span class="result-value">${s.stress.max.toFixed(2)} MPa</span><span class="result-formula">σ=M·c/I</span></div>
+    <div class="result-line"><span class="result-label">Max Deflection (δ):</span><span class="result-value">${s.deflection.max.toFixed(3)} mm</span><span class="result-formula">δ=PL³/48EI</span></div>
+    <div class="result-line"><span class="result-label">Defl. Limit (L/250):</span><span class="result-value">${s.deflection.limit.toFixed(3)} mm</span></div>
+    <div class="result-line"><span class="result-label">Safety Factor:</span><span class="result-value" style="color:${sfColor}">${s.safety.factor.toFixed(2)}</span><span class="result-formula">SF=Fy/σ</span></div>
+    <div class="result-line"><span class="result-label">Status:</span><span class="result-value" style="color:${stColor}">${s.safety.status}</span></div>`;
+}
+
+function displayResults(s) {
+  document.getElementById('stressValue').textContent  = s.stress.max.toFixed(1);
+  document.getElementById('stressLimit').textContent  = `Allowable: ${s.stress.allowable.toFixed(0)} MPa`;
+  const stEl = document.getElementById('stressStatus');
+  stEl.textContent = s.checks.stress?'PASS':'FAIL';
+  stEl.className   = 'metric-status '+(s.checks.stress?'pass':'fail');
+
+  document.getElementById('dispValue').textContent = s.deflection.max.toFixed(3);
+  document.getElementById('dispLimit').textContent = `Limit (L/250): ${s.deflection.limit.toFixed(2)} mm`;
+  const dEl = document.getElementById('dispStatus');
+  dEl.textContent = s.checks.deflection?'PASS':'FAIL';
+  dEl.className   = 'metric-status '+(s.checks.deflection?'pass':'fail');
+
+  const sfEl = document.getElementById('safetyValue');
+  sfEl.textContent = s.safety.factor.toFixed(2);
+  sfEl.style.color = s.safety.factor>=2?'var(--green)':s.safety.factor>=1.5?'var(--amber)':'var(--red)';
+  const saEl = document.getElementById('safetyStatus');
+  saEl.textContent = s.safety.status;
+  saEl.className = 'metric-status '+(s.safety.status==='PASS'?'pass':s.safety.status==='MARGINAL'?'warn':'fail');
+  document.getElementById('safetyLimit').textContent = 'Min recommended: 2.0';
+
+  const warnings=[];
+  if(!s.checks.stress) warnings.push('⚠ Bending stress exceeds yield strength');
+  if(!s.checks.deflection) warnings.push('⚠ Deflection exceeds L/250 limit');
+  if(s.safety.factor<1.5) warnings.push('⚠ Safety factor critically low');
+  const wc = document.getElementById('warningCard');
+  if(warnings.length>0){
+    wc.style.display='block';
+    document.getElementById('warningText').innerHTML=warnings.join('<br>');
+  } else { wc.style.display='none'; }
+
+  const pct = Math.min(100, s.safety.factor>=2?100:s.safety.factor*50);
+  const pf = document.getElementById('progressFill');
+  if (pf) pf.style.width = pct+'%';
+  document.getElementById('stressScale').style.display='flex';
+  document.getElementById('stressLabels').style.display='flex';
+}
+
+// ── Charts ────────────────────────────────────────────────────────
+function updateCharts(solution) {
+  drawStressChart(solution);
+  drawDeflectionChart(solution);
+}
+
+function drawStressChart(solution) {
+  const canvas=document.getElementById('stressChart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#020408'; ctx.fillRect(0,0,W,H);
+  const p=solution.problem, allow=solution.stress.allowable;
+  const pts=[], segments=50;
+  for(let i=0;i<=segments;i++){
+    const xR=(i/segments)*p.length;
+    let moment=0;
+    if(p.type==='cantilever'){
+      moment=p.load.magnitude*1000*(p.load.position-xR);
+      if(moment<0) moment=0;
+    } else {
+      const a=p.load.position,b=p.length-a,L=p.length;
+      if(xR<=a) moment=(p.load.magnitude*1000*b/L)*xR;
+      else moment=(p.load.magnitude*1000*a/L)*(L-xR);
+    }
+    const s=Math.abs((moment*solution.section.c)/solution.section.I)/1e6;
+    pts.push({x:xR,s});
+  }
+  const maxS=Math.max(...pts.map(p=>p.s),allow);
+  const pad=20, scX=(W-pad*2)/p.length, scY=(H-pad*2)/maxS;
+  ctx.strokeStyle='rgba(15,58,92,0.5)'; ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const y=H-pad-(i/4)*(H-pad*2);
+    ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y); ctx.stroke();
+  }
+  const yA=H-pad-allow*scY;
+  ctx.strokeStyle='rgba(255,50,50,0.6)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(pad,yA); ctx.lineTo(W-pad,yA); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.strokeStyle='#00d4ff'; ctx.lineWidth=2;
+  pts.forEach((pt,i)=>{ const x=pad+pt.x*scX, y=H-pad-pt.s*scY; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+  ctx.beginPath();
+  pts.forEach((pt,i)=>{ const x=pad+pt.x*scX, y=H-pad-pt.s*scY; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.lineTo(W-pad,H-pad); ctx.lineTo(pad,H-pad); ctx.closePath();
+  ctx.fillStyle='rgba(0,212,255,0.1)'; ctx.fill();
+  ctx.fillStyle='#8aa0b8'; ctx.font='8px Share Tech Mono';
+  ctx.fillText('Stress (MPa)',pad,pad-5);
+  ctx.fillText(allow.toFixed(0)+' MPa (allow)',W-pad-75,yA-3);
+}
+
+function drawDeflectionChart(solution) {
+  const canvas=document.getElementById('deflectionChart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#020408'; ctx.fillRect(0,0,W,H);
+  const p=solution.problem, maxD=solution.deflection.max/1000;
+  const pts=[],segments=50;
+  for(let i=0;i<=segments;i++){
+    const xR=(i/segments)*p.length;
+    let y=0;
+    if(p.type==='cantilever'){
+      const a=p.load.position;
+      if(xR<=a) y=maxD*Math.pow(xR/a,2)*(3-2*xR/a);
+    } else {
+      const a=p.load.position,L=p.length;
+      if(xR<=a) y=maxD*(3*xR*L-4*xR*xR)/(3*a*L-4*a*a+0.0001);
+      else y=maxD*(3*(L-xR)*L-4*(L-xR)*(L-xR))/(3*(L-a)*L-4*(L-a)*(L-a)+0.0001);
+    }
+    pts.push({x:xR,y:Math.abs(y)});
+  }
+  const pad=20, scX=(W-pad*2)/p.length, scY=(H-pad*2)/(maxD||0.001);
+  ctx.strokeStyle='rgba(15,58,92,0.5)'; ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const yy=H-pad-(i/4)*(H-pad*2);
+    ctx.beginPath(); ctx.moveTo(pad,yy); ctx.lineTo(W-pad,yy); ctx.stroke();
+  }
+  const limY=H-pad-(solution.deflection.limit/1000)*scY;
+  ctx.strokeStyle='rgba(255,170,0,0.6)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(pad,limY); ctx.lineTo(W-pad,limY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.strokeStyle='#00ff88'; ctx.lineWidth=2;
+  pts.forEach((pt,i)=>{ const x=pad+pt.x*scX, yy=H-pad-pt.y*scY; i===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy); });
+  ctx.stroke();
+  ctx.fillStyle='#8aa0b8'; ctx.font='8px Share Tech Mono';
+  ctx.fillText('Deflection (m)',pad,pad-5);
+  ctx.fillText('Limit',W-pad-35,limY-3);
+}
+
+// ── Viewport Controls ─────────────────────────────────────────────
+function setResultType(type) {
+  AXIOM.currentResult = type;
+  const map={geometry:'Geometry',stress:'Stress',displacement:'Disp',safety:'Safety',mesh:'Mesh'};
+  document.querySelectorAll('.vp-btn').forEach(b=>b.classList.remove('active'));
+  const idMap={geometry:'btnGeometry',stress:'btnStress',displacement:'btnDisp',safety:'btnSafety',mesh:'btnMesh'};
+  const btn=document.getElementById(idMap[type]);
+  if(btn) btn.classList.add('active');
+  document.getElementById('viewportTitle').textContent={
+    geometry:'🔧 GEOMETRY VIEWPORT', stress:'🌡️ STRESS DISTRIBUTION',
+    displacement:'↔️ DISPLACEMENT MAP', safety:'🛡️ SAFETY FACTOR VIEW', mesh:'🌐 MESH VIEW'
+  }[type]||'VIEWPORT';
+  if(AXIOM.meshes.model){
+    const dc=AXIOM.meshes.model.getObjectByName('deflectionCurve');
+    if(dc) dc.visible=(type==='displacement');
+  }
+  updateConsole('View: '+type);
+}
+
+function setViewMode(mode, btn) {
+  document.querySelectorAll('#viewModeGroup .tool-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(mode==='section') return; // handled by toggleSectionCut
+  if(AXIOM.meshes.model){
+    AXIOM.meshes.model.traverse(child=>{
+      if(child.isMesh&&child.material) child.material.wireframe=(mode==='wireframe');
+    });
+  }
+  updateConsole('Display: '+mode);
+}
+
+function toggleSectionCut(btn) {
+  AXIOM.sectionCutActive = !AXIOM.sectionCutActive;
+  if(btn) btn.classList.toggle('active', AXIOM.sectionCutActive);
+  if(AXIOM.scene){
+    AXIOM.scene.traverse(obj=>{
+      if(obj.isMesh&&obj.name!=='loadArrow'){
+        obj.material.clippingPlanes=AXIOM.sectionCutActive
+          ?[new THREE.Plane(new THREE.Vector3(0,-1,0),0)]:[];
+      }
+    });
+    if(AXIOM.renderer) AXIOM.renderer.localClippingEnabled=AXIOM.sectionCutActive;
+  }
+  updateConsole('Section cut: '+(AXIOM.sectionCutActive?'ON':'OFF'));
+  showToast('Section cut '+(AXIOM.sectionCutActive?'enabled':'disabled'), 'info');
+}
+
+function setToolMode(mode, btn) {
+  document.querySelectorAll('#toolModeGroup .tool-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  updateConsole('Tool: '+mode);
+  showToast('Tool: '+mode.charAt(0).toUpperCase()+mode.slice(1), 'info');
+}
+
+function setViewPreset(preset) {
+  if(!AXIOM.camera) return;
+  const presets={front:[0,0,5],top:[0,5,0.01],right:[5,0,0],iso:[3,2,3]};
+  const pos=presets[preset]||presets.iso;
+  AXIOM.camera.position.set(...pos);
+  AXIOM.camera.lookAt(0,0,0);
+  if(AXIOM.controls){ AXIOM.controls.target.set(0,0,0); AXIOM.controls.update(); }
+  updateConsole('Camera: '+preset+' view');
+  drawViewCube(preset);
+}
+
+// ── ViewCube ──────────────────────────────────────────────────────
+function drawViewCube(activeView) {
+  const canvas=document.getElementById('viewCube');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,80,80);
+  const faces=[
+    {label:'TOP',  x:20,y:2, w:40,h:20,view:'top'},
+    {label:'FRT',  x:2, y:22,w:40,h:30,view:'front'},
+    {label:'RGT',  x:43,y:22,w:35,h:30,view:'right'},
+    {label:'ISO',  x:20,y:55,w:40,h:22,view:'iso'},
+  ];
+  faces.forEach(f=>{
+    const isActive=(f.view===activeView);
+    ctx.fillStyle=isActive?'rgba(0,212,255,0.35)':'rgba(0,212,255,0.12)';
+    ctx.strokeStyle=isActive?'rgba(0,212,255,0.9)':'rgba(0,212,255,0.4)';
+    ctx.lineWidth=isActive?1.5:1;
+    ctx.beginPath();
+    ctx.roundRect(f.x,f.y,f.w,f.h,2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle=isActive?'rgba(0,212,255,1)':'rgba(0,212,255,0.6)';
+    ctx.font=`${isActive?'bold ':''}7px Orbitron`;
+    ctx.textAlign='center';
+    ctx.fillText(f.label, f.x+f.w/2, f.y+f.h/2+3);
+  });
+}
+
+function handleViewCubeClick(e) {
+  const canvas=document.getElementById('viewCube');
+  const rect=canvas.getBoundingClientRect();
+  const cx=e.clientX-rect.left, cy=e.clientY-rect.top;
+  const faces=[
+    {label:'top',  x:20,y:2, w:40,h:20},
+    {label:'front',x:2, y:22,w:40,h:30},
+    {label:'right',x:43,y:22,w:35,h:30},
+    {label:'iso',  x:20,y:55,w:40,h:22},
+  ];
+  for(const f of faces){
+    if(cx>=f.x&&cx<=f.x+f.w&&cy>=f.y&&cy<=f.y+f.h){
+      document.getElementById('viewPreset').value=f.label;
+      setViewPreset(f.label);
+      return;
+    }
+  }
+}
+
+// ── Animation ─────────────────────────────────────────────────────
+function playAnimation() {
+  AXIOM.animation.playing=true;
+  document.getElementById('btnPlay').classList.add('playing');
+  document.getElementById('btnPause').classList.remove('playing');
+  updateConsole('Animation: PLAY');
+  // Auto-advance slider
+  if(AXIOM._animInterval) clearInterval(AXIOM._animInterval);
+  AXIOM._animInterval=setInterval(()=>{
+    if(!AXIOM.animation.playing){ clearInterval(AXIOM._animInterval); return; }
+    AXIOM.animation.frame=(AXIOM.animation.frame+1)%101;
+    const sl=document.getElementById('animSlider');
+    if(sl){ sl.value=AXIOM.animation.frame; updateAnimation(AXIOM.animation.frame); }
+  },50);
+}
+function pauseAnimation() {
+  AXIOM.animation.playing=false;
+  document.getElementById('btnPlay').classList.remove('playing');
+  clearInterval(AXIOM._animInterval);
+  updateConsole('Animation: PAUSE');
+}
+function resetAnimation() {
+  AXIOM.animation.playing=false;
+  AXIOM.animation.frame=0;
+  clearInterval(AXIOM._animInterval);
+  document.getElementById('btnPlay').classList.remove('playing');
+  const sl=document.getElementById('animSlider');
+  if(sl) sl.value=0;
+  document.getElementById('loadFactor').textContent='0.00';
+  updateConsole('Animation: RESET');
+}
+function updateAnimation(val) {
+  AXIOM.animation.frame=parseInt(val);
+  document.getElementById('loadFactor').textContent=(val/100).toFixed(2);
+}
+
+// ── Tree View ─────────────────────────────────────────────────────
+function buildTreeView() {
+  const tree=document.getElementById('treeView');
+  if(!tree) return;
+  const matKeys=Object.keys(AXIOM.model.materials);
+  const geomItems=AXIOM.model.geometry;
+  const items=[
+    {icon:'📐',name:'Model Assembly',active:true,  count:null},
+    {icon:'🔩',name:'Materials',     active:false, count:matKeys.length||Object.keys(MaterialDB).length},
+    {icon:'📏',name:'Geometry',      active:false, count:geomItems.length},
+    {icon:'⚡',name:'Loads',         active:false, count:AXIOM.model.loads.length},
+    {icon:'⛔',name:'Constraints',   active:false, count:AXIOM.model.constraints.length},
+    {icon:'🌐',name:'Mesh',          active:false, count:null},
+    {icon:'📊',name:'Results',       active:false, count:null},
+  ];
+  tree.innerHTML=items.map(item=>`
+    <div class="tree-item ${item.active?'active':''}" onclick="selectTreeItem(this,'${item.name}')">
+      <span class="tree-icon">${item.icon}</span>
+      <span class="tree-label">${item.name}</span>
+      ${item.count!==null?`<span class="tree-count">${item.count}</span>`:''}
+    </div>`).join('');
+
+  // Children for Materials
+  if (matKeys.length || Object.keys(MaterialDB).length) {
+    const allMats=matKeys.length?matKeys:Object.keys(MaterialDB);
+    tree.innerHTML += '<div class="tree-children">' +
+      allMats.map(k=>`<div class="tree-item" onclick="selectTreeItem(this,'${k}')"><span class="tree-icon">🧱</span><span class="tree-label">${k}</span></div>`).join('') +
+      '</div>';
+  }
+
+  document.getElementById('nodeCount').textContent = geomItems.length*8||0;
+  document.getElementById('elemCount').textContent  = geomItems.length*4||0;
+}
+
+function selectTreeItem(el, name) {
+  document.querySelectorAll('.tree-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  buildPropertiesPanel(name);
+}
+
+function buildPropertiesPanel(itemName) {
+  const panel=document.getElementById('propertiesContent');
+  if(!panel) return;
+  const allMats={...MaterialDB,...AXIOM.model.materials};
+  const mat=allMats[itemName]||allMats[Object.keys(allMats)[0]]||{};
+  panel.innerHTML=`
+    <div class="prop-group">
+      <div class="prop-label">GENERAL</div>
+      <div class="prop-row"><span class="prop-name">Name</span><span class="prop-value">${itemName}</span></div>
+      <div class="prop-row"><span class="prop-name">Status</span><span class="prop-value" style="color:var(--green)">Active</span></div>
+    </div>
+    <div class="prop-group">
+      <div class="prop-label">MATERIAL</div>
+      <div class="prop-row"><span class="prop-name">E (GPa)</span><input class="prop-input" type="number" value="${mat.E||200}" onchange="updateMatProp('${itemName}','E',this.value)"></div>
+      <div class="prop-row"><span class="prop-name">ν</span><input class="prop-input" type="number" value="${mat.nu||0.3}" step="0.01" onchange="updateMatProp('${itemName}','nu',this.value)"></div>
+      <div class="prop-row"><span class="prop-name">Fy (MPa)</span><input class="prop-input" type="number" value="${mat.yield||250}" onchange="updateMatProp('${itemName}','yield',this.value)"></div>
+    </div>`;
+}
+
+function updateMatProp(matName, prop, val) {
+  const allMats={...MaterialDB,...AXIOM.model.materials};
+  if(allMats[matName]) allMats[matName][prop]=parseFloat(val);
+  updateConsole(`Updated ${matName}.${prop} = ${val}`);
+}
+
+function applyProperties() {
+  showToast('Properties applied', 'success');
+  updateConsole('Properties updated', 'success');
+}
+
+function editProperties() {
+  updateConsole('Edit mode activated');
+  showToast('Edit mode: modify values above', 'info');
+}
+
+function collapseAll() {
+  document.querySelectorAll('.tree-children').forEach(c=>c.style.display='none');
+  updateConsole('Tree collapsed');
+}
+
+function addNewItem() {
+  openModal('geometryModal');
+  const sel=document.getElementById('newGeomMaterial');
+  if(sel) sel.innerHTML=Object.keys(MaterialDB).map(k=>`<option value="${k}">${k}</option>`).join('');
+}
+
+function deleteSelected() {
+  const active=document.querySelector('.tree-item.active');
+  if(active){
+    const name=active.querySelector('.tree-label')?.textContent||'item';
+    if(confirm(`Delete "${name}"?`)){ active.remove(); updateConsole('Deleted: '+name,'success'); }
+  } else { showToast('No item selected','warn'); }
+}
+
+function addMaterial() {
+  const name =(document.getElementById('newMatName')?.value||'').trim()||'Custom Material';
+  const E    =parseFloat(document.getElementById('newMatE')?.value)||200;
+  const nu   =parseFloat(document.getElementById('newMatNu')?.value)||0.3;
+  const yield_=parseFloat(document.getElementById('newMatYield')?.value)||250;
+  const rho  =parseFloat(document.getElementById('newMatRho')?.value)||7850;
+  MaterialDB[name]={name,E,nu,rho,yield:yield_,ultimate:yield_*1.5,color:0x888899,type:'custom'};
+  AXIOM.model.materials[name]=MaterialDB[name];
+  closeModal('materialModal');
+  updateConsole('Material added: '+name,'success');
+  showToast('Material added: '+name,'success');
+  buildTreeView();
+}
+
+function addGeometry() {
+  const name=(document.getElementById('newGeomName')?.value||'').trim()||'Component';
+  const type=document.getElementById('newGeomType')?.value||'beam';
+  const dim =document.getElementById('newGeomDim')?.value||'L:1000,W:100,H:50';
+  const mat =document.getElementById('newGeomMaterial')?.value||'ASTM A36';
+  AXIOM.model.geometry.push({name,type,dim,material:mat});
+  closeModal('geometryModal');
+  updateConsole('Added geometry: '+name,'success');
+  showToast('Geometry added: '+name,'success');
+  buildTreeView();
+}
+
+function openModal(id)  { const m=document.getElementById(id); if(m) m.classList.add('active'); }
+function closeModal(id) { const m=document.getElementById(id); if(m) m.classList.remove('active'); }
+
+// ── Export & Utilities ────────────────────────────────────────────
+function exportReport() {
+  if(!currentAnalyzer?.solution){
+    showToast('Run analysis first','warn'); return;
+  }
+  const s=currentAnalyzer.solution;
+  const p=s.problem;
+  const matInfo=MaterialDB[p.material]||{};
+  const txt=`AXIOM PRO v5.0 — ENGINEERING ANALYSIS REPORT
+ENG_ALAA MOHAMMED
+${'='.repeat(50)}
+
+Problem Type: ${p.type==='cantilever'?'Cantilever Beam':p.supports?.type==='simply'?'Simply Supported Beam':'Fixed-Fixed Beam'}
+Length: ${p.length} m
+Load: ${p.load.magnitude} kN at ${p.load.position} m
+Material: ${matInfo.name||p.material}
+E = ${matInfo.E||'--'} GPa | Fy = ${matInfo.yield||'--'} MPa
+
+SECTION PROPERTIES:
+Moment of Inertia I = ${(s.section.I*1e12).toFixed(2)} mm⁴
+Section Modulus S   = ${(s.section.S*1e6).toFixed(2)} mm³
+
+RESULTS:
+Max Moment     : ${(s.internalForces.moment/1000).toFixed(2)} kN·m
+Max Shear      : ${(s.internalForces.shear/1000).toFixed(2)} kN
+Max Stress     : ${s.stress.max.toFixed(2)} MPa
+Max Deflection : ${s.deflection.max.toFixed(3)} mm
+Safety Factor  : ${s.safety.factor.toFixed(2)}
+
+STATUS: ${s.safety.status}
+${'='.repeat(50)}
+Generated: ${new Date().toLocaleString()}`;
+
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='AXIOM_Report.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Report exported','success');
+  updateConsole('Report exported','success');
+}
+
+function takeScreenshot() {
+  if(!AXIOM.renderer){ showToast('3D view not ready','warn'); return; }
+  AXIOM.renderer.render(AXIOM.scene,AXIOM.camera);
+  const a=document.createElement('a');
+  a.href=AXIOM.renderer.domElement.toDataURL('image/png');
+  a.download='AXIOM_Screenshot.png';
+  a.click();
+  showToast('Screenshot saved','success');
+}
+
+// ── Toast Notifications ───────────────────────────────────────────
+function showToast(msg, type='info') {
+  const container=document.getElementById('toast-container');
+  if(!container) return;
+  const el=document.createElement('div');
+  el.className='toast '+(type==='success'?'success':type==='warn'?'warn':type==='error'?'error':'');
+  const icons={success:'✓',warn:'⚠',error:'✗',info:'▶'};
+  el.innerHTML=`<span style="margin-left:6px">${icons[type]||'▶'}</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
+
+// ── Right-click Context Menu ──────────────────────────────────────
+const viewport=document.getElementById('mainViewport');
+if(viewport){
+  viewport.addEventListener('contextmenu',e=>{
+    e.preventDefault();
+    const menu=document.getElementById('ctx-menu');
+    if(!menu) return;
+    const mx=Math.min(e.clientX, window.innerWidth-200);
+    const my=Math.min(e.clientY, window.innerHeight-200);
+    menu.style.left=mx+'px'; menu.style.top=my+'px';
+    menu.style.display='block';
+  });
+}
+document.addEventListener('click',()=>{ const m=document.getElementById('ctx-menu'); if(m) m.style.display='none'; });
+
+function ctxAction(action) {
+  document.getElementById('ctx-menu').style.display='none';
+  switch(action){
+    case 'isolate':
+      showToast('Isolate mode activated','info');
+      updateConsole('Object isolated');
+      break;
+    case 'showAll':
+      if(AXIOM.scene) AXIOM.scene.traverse(o=>{if(o.isMesh)o.visible=true;});
+      showToast('All objects visible','info');
+      break;
+    case 'resetView':
+      setViewPreset('iso');
+      document.getElementById('viewPreset').value='iso';
+      showToast('View reset to Isometric','info');
+      break;
+    case 'frameAll':
+      if(AXIOM.camera) AXIOM.camera.position.set(3,2,3);
+      if(AXIOM.controls){AXIOM.controls.target.set(0,0,0);AXIOM.controls.update();}
+      showToast('Framed all objects','info');
+      break;
+    case 'screenshot':
+      takeScreenshot();
+      break;
+    case 'exportReport':
+      exportReport();
+      break;
+    case 'copyCoords':
+      if(AXIOM.camera){
+        const c=AXIOM.camera.position;
+        const pos=`${c.x.toFixed(2)}, ${c.y.toFixed(2)}, ${c.z.toFixed(2)}`;
+        navigator.clipboard?.writeText(pos).catch(()=>{});
+        showToast('Camera position copied: '+pos,'success');
+      }
+      break;
+  }
+}
+
+// ── Keyboard Shortcuts ────────────────────────────────────────────
+function toggleKeyboardHelp() {
+  const ol=document.getElementById('kbd-overlay');
+  if(ol) ol.classList.toggle('active');
+}
+
+document.addEventListener('keydown', e => {
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select') return;
+  switch(e.key.toLowerCase()){
+    case 's': setToolMode('select',document.getElementById('toolSelect')); break;
+    case 'g': setToolMode('move',  document.getElementById('toolMove'));   break;
+    case 'r': setToolMode('rotate',document.getElementById('toolRotate')); break;
+    case 'e': setToolMode('scale', document.getElementById('toolScale'));  break;
+    case 'w': setViewMode('wireframe', document.getElementById('btnWire'));   break;
+    case 'f': setViewMode('shaded',    document.getElementById('btnShaded')); break;
+    case '1': setViewPreset('front'); document.getElementById('viewPreset').value='front'; break;
+    case '2': setViewPreset('top');   document.getElementById('viewPreset').value='top';   break;
+    case '3': setViewPreset('right'); document.getElementById('viewPreset').value='right'; break;
+    case '4': setViewPreset('iso');   document.getElementById('viewPreset').value='iso';   break;
+    case ' ': e.preventDefault(); AXIOM.animation.playing?pauseAnimation():playAnimation(); break;
+    case 'enter':
+      e.preventDefault();
+      switchResultTab('analysis', document.getElementById('rtAnalysis'));
+      document.getElementById('solveBtn')?.click();
+      break;
+    case 'm': openModal('materialModal'); break;
+    case 'a': addNewItem(); break;
+    case 'p': exportReport(); break;
+    case 'q': openEngSolver(); break;
+    case '?': case '/': toggleKeyboardHelp(); break;
+    case 'delete': deleteSelected(); break;
+    case 'escape':
+      closeEngSolver();
+      ['materialModal','geometryModal','consoleModal'].forEach(closeModal);
+      document.getElementById('kbd-overlay')?.classList.remove('active');
+      break;
+  }
+});
+
+// ── Simulated Metrics ─────────────────────────────────────────────
+function simulateMetrics() {
+  setInterval(()=>{
+    const cpu=Math.floor(Math.random()*15+5);
+    const gpu=Math.floor(Math.random()*25+10);
+    const mem=Math.floor(Math.random()*100+200);
+    const t  =(Date.now()*0.001).toFixed(2);
+    document.getElementById('cpuUsage').textContent=cpu;
+    document.getElementById('gpuUsage').textContent=gpu;
+    document.getElementById('memUsage').textContent=mem;
+    document.getElementById('timeDisplay').textContent=t+'s';
+    // Color CPU based on load
+    const cpuEl=document.getElementById('cpuUsage');
+    if(cpuEl) cpuEl.style.color=cpu>80?'var(--red)':cpu>50?'var(--amber)':'var(--green)';
+  }, 1200);
+}
+
+// ── Animated Loading Progress ─────────────────────────────────────
+function startLoadingAnimation() {
+  const bar=document.getElementById('loadProgress');
+  const text=document.getElementById('loadText');
+  const msgs=[
+    'LOADING MATERIAL DATABASE...',
+    'INITIALIZING 3D ENGINE...',
+    'COMPILING SOLVER KERNELS...',
+    'CALIBRATING SENSORS...',
+    'ALL SYSTEMS ONLINE ✓',
+  ];
+  let pct=0, msgIdx=0;
+  return new Promise(resolve=>{
+    const iv=setInterval(()=>{
+      pct=Math.min(pct+Math.random()*18+8,100);
+      if(bar) bar.style.width=pct+'%';
+      msgIdx=Math.min(Math.floor(pct/20),msgs.length-1);
+      if(text) text.textContent=msgs[msgIdx];
+      if(pct>=100){ clearInterval(iv); setTimeout(resolve,300); }
+    }, 200);
+  });
+}
+
+// ── Main Init ─────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  await startLoadingAnimation();
+
+  const loading=document.getElementById('loading');
+  if(loading){
+    loading.style.transition='opacity 0.6s ease';
+    loading.style.opacity='0';
+    setTimeout(()=>loading.style.display='none',650);
+  }
+
+  // Initialize systems
+  initGraphics();
+  buildTreeView();
+  buildPropertiesPanel('Model Assembly');
+  drawViewCube('iso');
+  simulateMetrics();
+
+  // Pre-populate material select
+  const matSel=document.getElementById('newGeomMaterial');
+  if(matSel) matSel.innerHTML=Object.keys(MaterialDB).map(k=>`<option value="${k}">${k}</option>`).join('');
+
+  // Initialize eng solver UI silently
+  populateFormulaSelect();
+  onFormulaChange();
+
+  updateConsole('AXIOM PRO v5.0 — All systems initialized. ENG_ALAA MOHAMMED','success');
+  showToast('AXIOM PRO v5.0 ready','success');
+});
+</script>
+
+</body>
+</html>

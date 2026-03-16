@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 محاكاة بحرية · مدارية · انفجارات</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #00d4ff;
+  --primary-dim: rgba(0,212,255,0.15);
+  --primary-glow: rgba(0,212,255,0.4);
+  --accent: #ff4422;
+  --accent-dim: rgba(255,68,34,0.15);
+  --ocean-blue: #0066aa;
+  --ocean-dark: #001133;
+  --bg-space: #000511;
+  --panel-bg: rgba(0,15,30,0.85);
+  --panel-border: rgba(0,212,255,0.25);
+  --font-main: 'Share Tech Mono', 'Courier New', monospace;
+  --font-display: 'Orbitron', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:100vw; height:100vh; overflow:hidden; font-family:var(--font-main); background:var(--bg-space); }
+#mount { width:100%; height:100%; cursor:grab; position:absolute; top:0; left:0; }
+
+/* ══════════════════════════════════
+   MODE SELECTOR
+══════════════════════════════════ */
+#mode-bar {
+  position:absolute; top:0; left:0; right:0; z-index:100;
+  display:flex; justify-content:center; gap:8px; padding:12px;
+  background:linear-gradient(to bottom, rgba(0,10,25,0.95), transparent);
+}
+.mode-btn {
+  padding:10px 24px;
+  background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25);
+  color:rgba(0,212,255,0.6); font-family:var(--font-display); font-size:10px; letter-spacing:3px;
+  cursor:pointer; transition:all 0.3s; border-radius:2px;
+  text-transform:uppercase;
+}
+.mode-btn:hover { background:rgba(0,212,255,0.15); border-color:rgba(0,212,255,0.5); color:var(--primary); }
+.mode-btn.active { background:rgba(0,212,255,0.2); border-color:var(--primary); color:#fff; box-shadow:0 0 20px var(--primary-glow), inset 0 0 20px rgba(0,212,255,0.1); }
+
+/* ══════════════════════════════════
+   INFO PANEL
+══════════════════════════════════ */
+#info-panel {
+  position:absolute; top:70px; left:14px; z-index:50;
+  background:var(--panel-bg); border:1px solid var(--panel-border);
+  border-radius:3px; padding:12px 16px; min-width:180px;
+  box-shadow:0 0 25px rgba(0,212,255,0.08), inset 0 0 30px rgba(0,212,255,0.02);
+  backdrop-filter:blur(10px);
+}
+.info-header {
+  font-size:7px; letter-spacing:4px; color:var(--primary); opacity:0.6;
+  border-bottom:1px solid rgba(0,212,255,0.15); padding-bottom:8px; margin-bottom:10px;
+  font-family:var(--font-display);
+}
+.info-row { display:flex; justify-content:space-between; margin-bottom:8px; }
+.info-label { color:rgba(0,212,255,0.45); font-size:7px; letter-spacing:2px; }
+.info-value { color:var(--primary); font-size:10px; text-shadow:0 0 8px var(--primary-glow); }
+
+/* ══════════════════════════════════
+   SCENE TITLE
+══════════════════════════════════ */
+#scene-title {
+  position:absolute; top:70px; right:14px; z-index:50;
+  text-align:right;
+}
+#scene-title-main {
+  font-family:var(--font-display); font-size:22px; font-weight:900;
+  letter-spacing:5px; color:#fff; text-shadow:0 0 25px var(--primary-glow);
+}
+#scene-title-sub {
+  font-size:8px; letter-spacing:4px; color:rgba(0,212,255,0.5); margin-top:4px;
+}
+
+/* ══════════════════════════════════
+   EXPLOSION CONTROLS
+══════════════════════════════════ */
+#explosion-controls {
+  position:absolute; bottom:80px; left:14px; z-index:50;
+  background:var(--panel-bg); border:1px solid var(--panel-border);
+  border-radius:3px; padding:12px; display:none;
+}
+#explosion-controls.visible { display:block; }
+.exp-btn {
+  padding:8px 16px; margin:4px;
+  background:rgba(255,68,34,0.1); border:1px solid rgba(255,68,34,0.4);
+  color:var(--accent); font-family:var(--font-display); font-size:8px; letter-spacing:2px;
+  cursor:pointer; transition:all 0.2s;
+}
+.exp-btn:hover { background:rgba(255,68,34,0.25); box-shadow:0 0 15px rgba(255,68,34,0.3); }
+
+/* ══════════════════════════════════
+   CONTROLS BAR
+══════════════════════════════════ */
+#controls {
+  position:absolute; bottom:0; left:0; right:0; padding:12px 20px;
+  background:linear-gradient(to top, rgba(0,10,25,0.98), transparent);
+  display:flex; justify-content:center; align-items:center; gap:12px;
+  z-index:50; border-top:1px solid rgba(0,212,255,0.1);
+}
+.ctrl-info { color:rgba(0,212,255,0.4); font-size:7px; letter-spacing:2px; }
+
+/* ══════════════════════════════════
+   KEYFRAMES
+══════════════════════════════════ */
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+@keyframes glow { 0%,100%{box-shadow:0 0 15px var(--primary-glow)} 50%{box-shadow:0 0 30px var(--primary)} }
+.pulsing { animation:pulse 2s infinite; }
+</style>
+</head>
+<body>
+<div id="mount"></div>
+
+<!-- MODE SELECTOR -->
+<div id="mode-bar">
+  <button class="mode-btn active" id="btn-ocean" onclick="setMode('ocean')">🌊 محيط</button>
+  <button class="mode-btn" id="btn-space" onclick="setMode('space')">🌍 فضاء</button>
+  <button class="mode-btn" id="btn-explosion" onclick="setMode('explosion')">💥 انفجار</button>
+</div>
+
+<!-- INFO PANEL -->
+<div id="info-panel">
+  <div class="info-header">▸ TELEMETRY</div>
+  <div class="info-row"><span class="info-label">MODE</span><span class="info-value" id="info-mode">OCEAN</span></div>
+  <div class="info-row"><span class="info-label">TIME</span><span class="info-value" id="info-time">00:00</span></div>
+  <div class="info-row"><span class="info-label">FPS</span><span class="info-value" id="info-fps">60</span></div>
+</div>
+
+<!-- SCENE TITLE -->
+<div id="scene-title">
+  <div id="scene-title-main">المحيط العالمي</div>
+  <div id="scene-title-sub">ثلاثي الأبعاد · محاكاة فيزيائية</div>
+</div>
+
+<!-- EXPLOSION CONTROLS -->
+<div id="explosion-controls">
+  <button class="exp-btn" onclick="triggerExplosion()">💥 DETONATE</button>
+  <button class="exp-btn" onclick="resetScene()">↺ RESET</button>
+</div>
+
+<!-- CONTROLS -->
+<div id="controls">
+  <span class="ctrl-info">اسحب للتدوير · عجلة الماوس للتكبير</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let currentMode = 'ocean';
+let time = 0;
+let explosions = [];
+let debris = [];
+let particles = [];
+let mouse = { down: false, lastX: 0, lastY: 0, rotX: 0.3, rotY: 0, zoom: 25 };
+let clock = new THREE.Clock();
+
+// ═══════════════════════════════════════════════════════════
+//  THREE.JS SETUP
+// ═══════════════════════════════════════════════════════════
+const mount = document.getElementById('mount');
+const W = window.innerWidth, H = window.innerHeight;
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(55, W/H, 0.1, 2000);
+camera.position.set(0, 8, 25);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+mount.appendChild(renderer.domElement);
+
+// Lights
+const ambientLight = new THREE.AmbientLight(0x4488aa, 0.4);
+scene.add(ambientLight);
+
+const sunLight = new THREE.DirectionalLight(0xffffee, 1.5);
+sunLight.position.set(50, 100, 50);
+scene.add(sunLight);
+
+const moonLight = new THREE.DirectionalLight(0xaabbff, 0.3);
+moonLight.position.set(-30, 20, -40);
+scene.add(moonLight);
+
+const pointLight = new THREE.PointLight(0x00aaff, 1, 100);
+pointLight.position.set(0, 15, 0);
+scene.add(pointLight);
+
+// ═══════════════════════════════════════════════════════════
+//  OCEAN SCENE
+// ═══════════════════════════════════════════════════════════
+function createOcean() {
+  const oceanGroup = new THREE.Group();
+  oceanGroup.name = 'ocean';
+  
+  // Ocean plane with custom shader
+  const oceanGeo = new THREE.PlaneGeometry(400, 400, 256, 256);
+  const oceanMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uBigWaveElevation: { value: 0.15 },
+      uBigWaveFrequency: { value: new THREE.Vector2(0.3, 0.2) },
+      uBigWaveSpeed: { value: 0.75 },
+      uSmallWaveElevation: { value: 0.15 },
+      uSmallWaveFrequency: { value: new THREE.Vector2(3.5, 3.5) },
+      uSmallWaveSpeed: { value: 0.2 },
+      uDepthColor: { value: new THREE.Color('#186691') },
+      uSurfaceColor: { value: new THREE.Color('#9bd8ff') },
+      uColorOffset: { value: 0.08 },
+      uColorMultiplier: { value: 3.0 },
+    },
+    vertexShader: `
+      uniform float uTime;
+      uniform float uBigWaveElevation;
+      uniform vec2 uBigWaveFrequency;
+      uniform float uBigWaveSpeed;
+      uniform float uSmallWaveElevation;
+      uniform vec2 uSmallWaveFrequency;
+      uniform float uSmallWaveSpeed;
+      
+      varying float vElevation;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      
+      // Simplex noise function
+      vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod289(i);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+        m = m*m; m = m*m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+        vec3 g;
+        g.x = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+      
+      void main() {
+        vec4 modelPosition = modelMatrix * vec4(position, 1.0);
+        
+        // Big waves
+        float elevation = sin(modelPosition.x * uBigWaveFrequency.x + uTime * uBigWaveSpeed) * 
+                         sin(modelPosition.z * uBigWaveFrequency.y + uTime * uBigWaveSpeed) * 
+                         uBigWaveElevation;
+        
+        // Small waves (multiple octaves)
+        for(float i = 1.0; i <= 3.0; i++) {
+          elevation += snoise(vec2(modelPosition.xz * uSmallWaveFrequency.x * i, uTime * uSmallWaveSpeed)) * 
+                       uSmallWaveElevation / i;
+        }
+        
+        modelPosition.y += elevation;
+        
+        vec4 viewPosition = viewMatrix * modelPosition;
+        vec4 projectedPosition = projectionMatrix * viewPosition;
+        
+        gl_Position = projectedPosition;
+        
+        vElevation = elevation;
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vPosition = modelPosition.xyz;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uDepthColor;
+      uniform vec3 uSurfaceColor;
+      uniform float uColorOffset;
+      uniform float uColorMultiplier;
+      
+      varying float vElevation;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      
+      void main() {
+        float mixStrength = (vElevation + uColorOffset) * uColorMultiplier;
+        vec3 color = mix(uDepthColor, uSurfaceColor, mixStrength);
+        
+        // Add specular highlights
+        vec3 viewDir = normalize(cameraPosition - vPosition);
+        vec3 lightDir = normalize(vec3(1.0, 1.0, 0.5));
+        vec3 reflectDir = reflect(-lightDir, vNormal);
+        float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32.0);
+        color += vec3(1.0) * spec * 0.5;
+        
+        // Fresnel effect for edge highlights
+        float fresnel = pow(1.0 - max(dot(viewDir, vNormal), 0.0), 3.0);
+        color += vec3(0.3, 0.5, 0.7) * fresnel * 0.3;
+        
+        gl_FragColor = vec4(color, 0.95);
+      }
+    `,
+    transparent: true,
+    side: THREE.DoubleSide,
+  });
+  
+  const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+  ocean.rotation.x = -Math.PI / 2;
+  ocean.position.y = -2;
+  oceanGroup.add(ocean);
+  
+  // Sky dome for ocean scene
+  const skyGeo = new THREE.SphereGeometry(300, 32, 32);
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTopColor: { value: new THREE.Color('#001a33') },
+      uBottomColor: { value: new THREE.Color('#4a8099') },
+      uOffset: { value: 0.4 },
+      uExponent: { value: 0.6 },
+    },
+    vertexShader: `
+      varying vec3 vWorldPosition;
+      void main() {
+        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = worldPosition.xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTopColor;
+      uniform vec3 uBottomColor;
+      uniform float uOffset;
+      uniform float uExponent;
+      varying vec3 vWorldPosition;
+      void main() {
+        float h = normalize(vWorldPosition + uOffset).y;
+        gl_FragColor = vec4(mix(uBottomColor, uTopColor, max(pow(max(h, 0.0), uExponent), 0.0)), 1.0);
+      }
+    `,
+    side: THREE.BackSide,
+  });
+  const sky = new THREE.Mesh(skyGeo, skyMat);
+  oceanGroup.add(sky);
+  
+  // Stars
+  const starGeo = new THREE.BufferGeometry();
+  const starPositions = [];
+  for(let i = 0; i < 3000; i++) {
+    starPositions.push((Math.random() - 0.5) * 500);
+    starPositions.push(Math.random() * 200 + 50);
+    starPositions.push((Math.random() - 0.5) * 500);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, transparent: true, opacity: 0.8 });
+  const stars = new THREE.Points(starGeo, starMat);
+  stars.name = 'stars';
+  oceanGroup.add(stars);
+  
+  // Moon
+  const moonGeo = new THREE.SphereGeometry(8, 32, 32);
+  const moonMat = new THREE.MeshStandardMaterial({ 
+    color: 0xddccaa, 
+    emissive: 0x554433,
+    emissiveIntensity: 0.3,
+  });
+  const moon = new THREE.Mesh(moonGeo, moonMat);
+  moon.position.set(-80, 60, -100);
+  moon.name = 'moon';
+  oceanGroup.add(moon);
+  
+  // Moon light
+  const moonLight = new THREE.PointLight(0xaabbcc, 0.8, 200);
+  moonLight.position.copy(moon.position);
+  moonLight.name = 'moonLight';
+  oceanGroup.add(moonLight);
+  
+  return oceanGroup;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SPACE SCENE (EARTH FROM ORBIT)
+// ═══════════════════════════════════════════════════════════
+function createSpace() {
+  const spaceGroup = new THREE.Group();
+  spaceGroup.name = 'space';
+  spaceGroup.visible = false;
+  
+  // Stars background
+  const starGeo = new THREE.BufferGeometry();
+  const starPositions = [];
+  const starColors = [];
+  for(let i = 0; i < 8000; i++) {
+    const x = (Math.random() - 0.5) * 1500;
+    const y = (Math.random() - 0.5) * 1500;
+    const z = (Math.random() - 0.5) * 1500;
+    starPositions.push(x, y, z);
+    const brightness = 0.5 + Math.random() * 0.5;
+    starColors.push(brightness, brightness, brightness);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  starGeo.setAttribute('color', new THREE.Float32BufferAttribute(starColors, 3));
+  const starMat = new THREE.PointsMaterial({ 
+    size: 0.8, 
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const stars = new THREE.Points(starGeo, starMat);
+  spaceGroup.add(stars);
+  
+  // Earth
+  const earthGroup = new THREE.Group();
+  earthGroup.name = 'earth';
+  
+  // Earth surface
+  const earthGeo = new THREE.SphereGeometry(50, 128, 128);
+  const earthMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vPosition = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      
+      // Noise function for continents
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+      
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        vec2 shift = vec2(100.0);
+        mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+        for (int i = 0; i < 6; ++i) {
+          v += a * noise(p);
+          p = rot * p * 2.0 + shift;
+          a *= 0.5;
+        }
+        return v;
+      }
+      
+      void main() {
+        vec3 pos = normalize(vPosition);
+        vec2 uv = vec2(atan(pos.z, pos.x) / 6.28318 + 0.5, asin(pos.y) / 3.14159 + 0.5);
+        
+        // Generate continents using FBM
+        float continent = fbm(uv * 8.0);
+        continent = smoothstep(0.4, 0.6, continent);
+        
+        // Ocean color
+        vec3 oceanDeep = vec3(0.0, 0.15, 0.35);
+        vec3 oceanShallow = vec3(0.0, 0.35, 0.55);
+        vec3 ocean = mix(oceanDeep, oceanShallow, fbm(uv * 12.0 + 0.5));
+        
+        // Land colors
+        vec3 landLow = vec3(0.15, 0.35, 0.15);
+        vec3 landHigh = vec3(0.45, 0.35, 0.25);
+        vec3 land = mix(landLow, landHigh, fbm(uv * 15.0));
+        
+        // Ice caps
+        float ice = smoothstep(0.72, 0.78, abs(uv.y - 0.5));
+        
+        vec3 color = mix(ocean, land, continent);
+        color = mix(color, vec3(0.9, 0.95, 1.0), ice);
+        
+        // Lighting
+        vec3 lightDir = normalize(vec3(1.0, 0.5, 0.5));
+        float diffuse = max(dot(vNormal, lightDir), 0.0);
+        float ambient = 0.15;
+        color *= (ambient + diffuse * 0.85);
+        
+        // Atmosphere glow (Fresnel)
+        float fresnel = pow(1.0 - max(dot(normalize(cameraPosition - vPosition), vNormal), 0.0), 3.0);
+        vec3 atmosColor = vec3(0.3, 0.6, 1.0);
+        color += atmosColor * fresnel * 0.5;
+        
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `,
+  });
+  const earth = new THREE.Mesh(earthGeo, earthMat);
+  earthGroup.add(earth);
+  
+  // Atmosphere
+  const atmosGeo = new THREE.SphereGeometry(52, 128, 128);
+  const atmosMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uGlowColor: { value: new THREE.Color(0x4488ff) },
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uGlowColor;
+      varying vec3 vNormal;
+      void main() {
+        float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.5);
+        gl_FragColor = vec4(uGlowColor, intensity * 0.6);
+      }
+    `,
+    side: THREE.BackSide,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+  });
+  const atmosphere = new THREE.Mesh(atmosGeo, atmosMat);
+  earthGroup.add(atmosphere);
+  
+  // Clouds layer
+  const cloudGeo = new THREE.SphereGeometry(51, 64, 64);
+  const cloudMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for(int i = 0; i < 5; i++) {
+          v += a * noise(p);
+          p *= 2.0;
+          a *= 0.5;
+        }
+        return v;
+      }
+      
+      void main() {
+        vec3 pos = normalize(vPosition);
+        vec2 uv = vec2(atan(pos.z, pos.x) / 6.28318 + 0.5, asin(pos.y) / 3.14159 + 0.5);
+        
+        float clouds = fbm(uv * 6.0 + uTime * 0.02);
+        clouds = smoothstep(0.35, 0.65, clouds);
+        
+        float light = max(dot(vNormal, normalize(vec3(1.0, 0.5, 0.5))), 0.0);
+        
+        gl_FragColor = vec4(1.0, 1.0, 1.0, clouds * 0.4 * (0.5 + light * 0.5));
+      }
+    `,
+    transparent: true,
+  });
+  const clouds = new THREE.Mesh(cloudGeo, cloudMat);
+  clouds.name = 'clouds';
+  earthGroup.add(clouds);
+  
+  spaceGroup.add(earthGroup);
+  
+  // Sun
+  const sunGeo = new THREE.SphereGeometry(15, 32, 32);
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xffffaa });
+  const sun = new THREE.Mesh(sunGeo, sunMat);
+  sun.position.set(200, 80, -150);
+  sun.name = 'sun';
+  spaceGroup.add(sun);
+  
+  // Sun glow
+  const sunGlowGeo = new THREE.SphereGeometry(25, 32, 32);
+  const sunGlowMat = new THREE.MeshBasicMaterial({ 
+    color: 0xffaa44, 
+    transparent: true, 
+    opacity: 0.3,
+    blending: THREE.AdditiveBlending,
+  });
+  const sunGlow = new THREE.Mesh(sunGlowGeo, sunGlowMat);
+  sunGlow.position.copy(sun.position);
+  spaceGroup.add(sunGlow);
+  
+  return spaceGroup;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EXPLOSION SCENE
+// ═══════════════════════════════════════════════════════════
+function createExplosionScene() {
+  const expGroup = new THREE.Group();
+  expGroup.name = 'explosion';
+  expGroup.visible = false;
+  
+  // Ground
+  const groundGeo = new THREE.PlaneGeometry(200, 200, 50, 50);
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: 0x1a2030,
+    roughness: 0.9,
+    metalness: 0.1,
+  });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -5;
+  expGroup.add(ground);
+  
+  // Grid
+  const grid = new THREE.GridHelper(200, 50, 0x224466, 0x112233);
+  grid.position.y = -4.99;
+  expGroup.add(grid);
+  
+  // Sky
+  const skyGeo = new THREE.SphereGeometry(300, 32, 32);
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0x000511, side: THREE.BackSide });
+  const sky = new THREE.Mesh(skyGeo, skyMat);
+  expGroup.add(sky);
+  
+  // Stars
+  const starGeo = new THREE.BufferGeometry();
+  const starPositions = [];
+  for(let i = 0; i < 2000; i++) {
+    starPositions.push((Math.random() - 0.5) * 400);
+    starPositions.push(Math.random() * 150 + 50);
+    starPositions.push((Math.random() - 0.5) * 400);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.4, transparent: true, opacity: 0.7 });
+  const stars = new THREE.Points(starGeo, starMat);
+  expGroup.add(stars);
+  
+  return expGroup;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EXPLOSION SYSTEM
+// ═══════════════════════════════════════════════════════════
+function createExplosion(position, scale = 1) {
+  const explosionGroup = new THREE.Group();
+  explosionGroup.position.copy(position);
+  
+  // Fire particles
+  const particleCount = 150;
+  for(let i = 0; i < particleCount; i++) {
+    const colors = [0xff4400, 0xff8800, 0xffcc00, 0xffffff, 0xff2200];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size = (Math.random() * 0.3 + 0.1) * scale;
+    const geo = new THREE.SphereGeometry(size, 8, 8);
+    const mat = new THREE.MeshBasicMaterial({ 
+      color: color, 
+      transparent: true, 
+      opacity: 1 
+    });
+    const particle = new THREE.Mesh(geo, mat);
+    
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI;
+    const speed = (Math.random() * 0.5 + 0.1) * scale;
+    
+    particle.userData = {
+      velocity: new THREE.Vector3(
+        Math.sin(phi) * Math.cos(theta) * speed,
+        Math.sin(phi) * Math.sin(theta) * speed,
+        Math.cos(phi) * speed
+      ),
+      life: 1.0,
+      decay: Math.random() * 0.02 + 0.01,
+    };
+    
+    explosionGroup.add(particle);
+    particles.push(particle);
+  }
+  
+  // Debris (falling with physics)
+  const debrisCount = 30;
+  for(let i = 0; i < debrisCount; i++) {
+    const size = (Math.random() * 0.2 + 0.05) * scale;
+    const geo = new THREE.TetrahedronGeometry(size);
+    const mat = new THREE.MeshStandardMaterial({ 
+      color: 0x888888,
+      emissive: 0xff4400,
+      emissiveIntensity: 0.3,
+    });
+    const piece = new THREE.Mesh(geo, mat);
+    
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI;
+    const speed = (Math.random() * 0.4 + 0.1) * scale;
+    
+    piece.userData = {
+      velocity: new THREE.Vector3(
+        Math.sin(phi) * Math.cos(theta) * speed,
+        Math.sin(phi) * Math.sin(theta) * speed + 0.3, // Initial upward velocity
+        Math.cos(phi) * speed
+      ),
+      angularVelocity: new THREE.Vector3(
+        (Math.random() - 0.5) * 0.3,
+        (Math.random() - 0.5) * 0.3,
+        (Math.random() - 0.5) * 0.3
+      ),
+      gravity: -0.015,
+      life: 1.0,
+      decay: Math.random() * 0.005 + 0.002,
+      isDebris: true,
+    };
+    
+    piece.position.copy(position);
+    explosionGroup.add(piece);
+    debris.push(piece);
+  }
+  
+  // Flash
+  const flashGeo = new THREE.SphereGeometry(2 * scale, 16, 16);
+  const flashMat = new THREE.MeshBasicMaterial({ 
+    color: 0xffffff, 
+    transparent: true, 
+    opacity: 1 
+  });
+  const flash = new THREE.Mesh(flashGeo, flashMat);
+  explosionGroup.add(flash);
+  
+  // Shockwave ring
+  const shockGeo = new THREE.RingGeometry(0.1, 0.5, 32);
+  const shockMat = new THREE.MeshBasicMaterial({ 
+    color: 0xffaa44, 
+    transparent: true, 
+    opacity: 0.8,
+    side: THREE.DoubleSide,
+  });
+  const shockwave = new THREE.Mesh(shockGeo, shockMat);
+  shockwave.rotation.x = -Math.PI / 2;
+  explosionGroup.add(shockwave);
+  
+  // Point light
+  const light = new THREE.PointLight(0xff6600, 5 * scale, 30 * scale);
+  explosionGroup.add(light);
+  
+  scene.add(explosionGroup);
+  
+  explosions.push({
+    group: explosionGroup,
+    flash: flash,
+    flashMat: flashMat,
+    shockwave: shockwave,
+    shockMat: shockMat,
+    light: light,
+    time: 0,
+    scale: scale,
+  });
+  
+  // Camera shake
+  mouse.shake = 0.5;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CREATE SCENES
+// ═══════════════════════════════════════════════════════════
+const oceanScene = createOcean();
+scene.add(oceanScene);
+
+const spaceScene = createSpace();
+scene.add(spaceScene);
+
+const explosionScene = createExplosionScene();
+scene.add(explosionScene);
+
+// ═══════════════════════════════════════════════════════════
+//  MODE SWITCHING
+// ═══════════════════════════════════════════════════════════
+function setMode(mode) {
+  currentMode = mode;
+  
+  // Update buttons
+  document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById('btn-' + mode).classList.add('active');
+  
+  // Update scene visibility
+  oceanScene.visible = mode === 'ocean';
+  spaceScene.visible = mode === 'space';
+  explosionScene.visible = mode === 'explosion';
+  
+  // Update info panel
+  document.getElementById('info-mode').textContent = mode.toUpperCase();
+  
+  // Update title
+  const titles = {
+    ocean: ['المحيط العالمي', 'ثلاثي الأبعاد · محاكاة فيزيائية'],
+    space: ['كوكب الأرض', 'من المدار · محاكاة فضائية'],
+    explosion: ['محاكاة الانفجارات', 'فيزياء الجسيمات · chutes'],
+  };
+  document.getElementById('scene-title-main').textContent = titles[mode][0];
+  document.getElementById('scene-title-sub').textContent = titles[mode][1];
+  
+  // Show/hide explosion controls
+  document.getElementById('explosion-controls').classList.toggle('visible', mode === 'explosion');
+  
+  // Reset camera
+  if(mode === 'ocean') {
+    camera.position.set(0, 8, 25);
+    mouse.zoom = 25;
+  } else if(mode === 'space') {
+    camera.position.set(80, 30, 80);
+    mouse.zoom = 120;
+  } else if(mode === 'explosion') {
+    camera.position.set(0, 10, 30);
+    mouse.zoom = 40;
+  }
+  mouse.rotX = 0.3;
+  mouse.rotY = 0;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONTROLS
+// ═══════════════════════════════════════════════════════════
+mount.addEventListener('mousedown', e => {
+  mouse.down = true;
+  mouse.lastX = e.clientX;
+  mouse.lastY = e.clientY;
+});
+
+window.addEventListener('mousemove', e => {
+  if(!mouse.down) return;
+  mouse.rotY += (e.clientX - mouse.lastX) * 0.005;
+  mouse.rotX += (e.clientY - mouse.lastY) * 0.005;
+  mouse.rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, mouse.rotX));
+  mouse.lastX = e.clientX;
+  mouse.lastY = e.clientY;
+});
+
+window.addEventListener('mouseup', () => mouse.down = false);
+
+mount.addEventListener('wheel', e => {
+  mouse.zoom += e.deltaY * 0.02;
+  mouse.zoom = Math.max(5, Math.min(200, mouse.zoom));
+});
+
+function triggerExplosion() {
+  // Clear previous
+  explosions.forEach(exp => scene.remove(exp.group));
+  explosions = [];
+  debris.forEach(d => scene.remove(d));
+  debris = [];
+  particles.forEach(p => scene.remove(p));
+  particles = [];
+  
+  // Create new explosion at center
+  createExplosion(new THREE.Vector3(0, 0, 0), 1.5);
+}
+
+function resetScene() {
+  explosions.forEach(exp => scene.remove(exp.group));
+  explosions = [];
+  debris.forEach(d => scene.remove(d));
+  debris = [];
+  particles.forEach(p => scene.remove(p));
+  particles = [];
+  mouse.shake = 0;
+}
+
+
+mount.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  mouse.down = true; mouse.lastX = t.clientX; mouse.lastY = t.clientY;
+}, {passive:false});
+mount.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(!mouse.down) return;
+  const t = e.touches[0];
+  mouse.rotY += (t.clientX - mouse.lastX) * 0.005;
+  mouse.rotX += (t.clientY - mouse.lastY) * 0.005;
+  mouse.rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, mouse.rotX));
+  mouse.lastX = t.clientX; mouse.lastY = t.clientY;
+}, {passive:false});
+mount.addEventListener('touchend', () => mouse.down = false);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ═══════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ═══════════════════════════════════════════════════════════
+let frameCount = 0;
+let lastFpsTime = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const delta = clock.getDelta();
+  time += delta;
+  frameCount++;
+
+  // FPS counter
+  if (time - lastFpsTime >= 1) {
+    document.getElementById('info-fps').textContent = frameCount;
+    frameCount = 0;
+    lastFpsTime = time;
+  }
+
+  // Camera orbit
+  const targetX = mouse.zoom * Math.sin(mouse.rotY) * Math.cos(mouse.rotX);
+  const targetY = mouse.zoom * Math.sin(mouse.rotX);
+  const targetZ = mouse.zoom * Math.cos(mouse.rotY) * Math.cos(mouse.rotX);
+  camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.08);
+  camera.lookAt(0, 0, 0);
+
+  // Camera shake from explosions
+  if (mouse.shake > 0) {
+    camera.position.x += (Math.random() - 0.5) * mouse.shake;
+    camera.position.y += (Math.random() - 0.5) * mouse.shake;
+    mouse.shake *= 0.9;
+    if (mouse.shake < 0.01) mouse.shake = 0;
+  }
+
+  // ── Ocean mode updates ──
+  if (currentMode === 'ocean' && oceanScene.visible) {
+    const ocean = oceanScene.children.find(c => c.geometry && c.geometry.type === 'PlaneGeometry');
+    if (ocean && ocean.material.uniforms) {
+      ocean.material.uniforms.uTime.value = time;
+    }
+    // Rotate stars slowly
+    const stars = oceanScene.getObjectByName('stars');
+    if (stars) stars.rotation.y = time * 0.005;
+  }
+
+  // ── Space mode updates ──
+  if (currentMode === 'space' && spaceScene.visible) {
+    const earth = spaceScene.getObjectByName('earth');
+    if (earth) earth.rotation.y = time * 0.05;
+    const clouds = spaceScene.getObjectByName('clouds');
+    if (clouds) clouds.rotation.y = time * 0.07;
+    if (clouds && clouds.material.uniforms) {
+      clouds.material.uniforms.uTime.value = time;
+    }
+  }
+
+  // ── Explosion mode updates ──
+  if (currentMode === 'explosion') {
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.userData.life -= p.userData.decay;
+      if (p.userData.life <= 0) {
+        p.parent && p.parent.remove(p);
+        particles.splice(i, 1);
+        continue;
+      }
+      p.position.add(p.userData.velocity);
+      p.userData.velocity.y += 0.01; // slight gravity
+      if (p.material) p.material.opacity = p.userData.life;
+    }
+
+    // Update debris
+    for (let i = debris.length - 1; i >= 0; i--) {
+      const d = debris[i];
+      d.userData.life -= d.userData.decay;
+      if (d.userData.life <= 0) {
+        d.parent && d.parent.remove(d);
+        debris.splice(i, 1);
+        continue;
+      }
+      d.userData.velocity.y += d.userData.gravity;
+      d.position.add(d.userData.velocity);
+      d.rotation.x += d.userData.angularVelocity.x;
+      d.rotation.y += d.userData.angularVelocity.y;
+      d.rotation.z += d.userData.angularVelocity.z;
+      if (d.material) d.material.opacity = d.userData.life;
+    }
+
+    // Update explosion meta (flash, shockwave, light)
+    for (let i = explosions.length - 1; i >= 0; i--) {
+      const exp = explosions[i];
+      exp.time += delta;
+      const t = exp.time;
+
+      // Flash fades quickly
+      if (exp.flashMat) exp.flashMat.opacity = Math.max(0, 1 - t * 8);
+
+      // Shockwave expands
+      if (exp.shockwave) {
+        exp.shockwave.scale.setScalar(1 + t * 15 * exp.scale);
+        if (exp.shockMat) exp.shockMat.opacity = Math.max(0, 0.8 - t * 2);
+      }
+
+      // Light dims
+      if (exp.light) {
+        exp.light.intensity = Math.max(0, 5 * exp.scale - t * 8);
+      }
+
+      // Remove when done
+      if (t > 3) {
+        scene.remove(exp.group);
+        explosions.splice(i, 1);
+      }
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+setMode('ocean');
+animate();
+</script>
+</body>
+</html>

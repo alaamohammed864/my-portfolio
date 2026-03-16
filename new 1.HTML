@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صاروخ MIRV Advanced · محاكاة ثلاثية الأبعاد</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #00d4ff;
+  --primary-dim: rgba(0,212,255,0.15);
+  --primary-glow: rgba(0,212,255,0.4);
+  --accent: #ff4422;
+  --accent-dim: rgba(255,68,34,0.15);
+  --warn: #ffcc00;
+  --warn-dim: rgba(255,204,0,0.15);
+  --success: #00ff88;
+  --success-dim: rgba(0,255,136,0.12);
+  --bg: #010a14;
+  --panel-bg: rgba(0,15,30,0.82);
+  --panel-border: rgba(0,212,255,0.22);
+  --panel-glow: 0 0 20px rgba(0,212,255,0.08), inset 0 0 30px rgba(0,212,255,0.03);
+  --font-main: 'Share Tech Mono', 'Courier New', monospace;
+  --font-display: 'Orbitron', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:100vw; height:100vh; background:var(--bg); overflow:hidden; font-family:var(--font-main); }
+#mount { width:100%; height:100%; cursor:grab; position:absolute; top:0; left:0; }
+#bloom-canvas { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:2; opacity:0.55; mix-blend-mode:screen; }
+
+/* ══════════════════════════════════
+   FRAME OVERLAY
+══════════════════════════════════ */
+#frame-overlay {
+  position:absolute; inset:0; pointer-events:none; z-index:8;
+}
+/* Corner brackets */
+.frame-corner {
+  position:absolute; width:32px; height:32px;
+}
+#fc-tl { top:10px; left:10px; border-top:2px solid var(--primary); border-left:2px solid var(--primary); box-shadow: -2px -2px 12px var(--primary-glow); }
+#fc-tr { top:10px; right:10px; border-top:2px solid var(--primary); border-right:2px solid var(--primary); box-shadow: 2px -2px 12px var(--primary-glow); }
+#fc-bl { bottom:68px; left:10px; border-bottom:2px solid var(--primary); border-left:2px solid var(--primary); box-shadow: -2px 2px 12px var(--primary-glow); }
+#fc-br { bottom:68px; right:10px; border-bottom:2px solid var(--primary); border-right:2px solid var(--primary); box-shadow: 2px 2px 12px var(--primary-glow); }
+/* Edge lines */
+.frame-edge {
+  position:absolute; background:var(--primary-glow);
+}
+.frame-edge.top    { top:10px; left:52px; right:52px; height:1px; }
+.frame-edge.bottom { bottom:68px; left:52px; right:52px; height:1px; }
+.frame-edge.left   { top:52px; bottom:78px; left:10px; width:1px; }
+.frame-edge.right  { top:52px; bottom:78px; right:10px; width:1px; }
+/* Corner detail dots */
+.frame-dot {
+  position:absolute; width:5px; height:5px; border-radius:50%;
+  background:var(--primary); box-shadow:0 0 8px var(--primary);
+}
+#fd1{top:8px; left:8px;} #fd2{top:8px; right:8px;}
+#fd3{bottom:66px; left:8px;} #fd4{bottom:66px; right:8px;}
+/* System status indicators */
+.sys-indicator {
+  position:absolute; display:flex; align-items:center; gap:5px;
+  font-size:7px; letter-spacing:2px; color:rgba(0,212,255,0.35);
+}
+#sys-tl { top:14px; left:46px; }
+#sys-tr { top:14px; right:46px; flex-direction:row-reverse; }
+#sys-bl { bottom:72px; left:46px; }
+#sys-br { bottom:72px; right:46px; flex-direction:row-reverse; }
+.sys-led { width:4px; height:4px; border-radius:50%; background:var(--success); box-shadow:0 0 5px var(--success); }
+.sys-led.warn { background:var(--warn); box-shadow:0 0 5px var(--warn); }
+.sys-led.err { background:var(--accent); box-shadow:0 0 5px var(--accent); }
+
+/* ══════════════════════════════════
+   HUD TOP (TITLE)
+══════════════════════════════════ */
+#hud-top {
+  position:absolute; top:0; left:0; right:0; z-index:10; pointer-events:none;
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:16px 20px 0;
+  background:linear-gradient(to bottom, rgba(1,10,20,0.97) 70%, transparent);
+}
+#hud-title-block { }
+#hud-title-sub { color:var(--primary); font-size:7px; letter-spacing:6px; margin-bottom:4px; opacity:0.7; font-family:var(--font-display); }
+#hud-title-main { color:#fff; font-size:18px; font-weight:900; letter-spacing:4px; font-family:var(--font-display); text-shadow:0 0 20px rgba(0,212,255,0.5); }
+#hud-title-desc { color:rgba(0,212,255,0.45); font-size:7px; letter-spacing:3px; margin-top:3px; }
+
+/* ══════════════════════════════════
+   STATUS PANEL (right top)
+══════════════════════════════════ */
+#status-panel {
+  position:absolute; top:14px; right:20px; z-index:10; pointer-events:none;
+  background:var(--panel-bg);
+  border:1px solid var(--panel-border);
+  border-radius:2px;
+  padding:10px 14px;
+  min-width:200px;
+  box-shadow:var(--panel-glow);
+  backdrop-filter:blur(8px);
+}
+.status-panel-header {
+  font-size:7px; letter-spacing:4px; color:var(--primary); opacity:0.6;
+  border-bottom:1px solid rgba(0,212,255,0.12); padding-bottom:5px; margin-bottom:8px;
+  font-family:var(--font-display);
+}
+.status-row {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:5px; gap:10px;
+}
+.status-label { color:rgba(0,212,255,0.45); font-size:7px; letter-spacing:2px; }
+.status-value {
+  color:var(--primary); font-size:9px; letter-spacing:1px;
+  text-shadow:0 0 8px var(--primary-glow);
+  transition:color 0.3s;
+}
+.status-value.warn { color:var(--warn); text-shadow:0 0 8px rgba(255,204,0,0.5); }
+.status-value.alert { color:var(--accent); text-shadow:0 0 8px rgba(255,68,34,0.5); animation:glow-pulse 0.8s infinite; }
+#hud-phase-row {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:8px; padding-bottom:5px;
+  border-bottom:1px solid rgba(0,212,255,0.08);
+}
+#hud-phase {
+  font-size:10px; letter-spacing:3px; font-family:var(--font-display);
+  color:var(--primary); text-shadow:0 0 12px var(--primary-glow);
+}
+#hud-slowmo-badge {
+  background:rgba(255,204,0,0.15); border:1px solid rgba(255,204,0,0.4);
+  color:var(--warn); font-size:7px; letter-spacing:2px;
+  padding:2px 6px; border-radius:2px; display:none;
+}
+
+/* ══════════════════════════════════
+   MISSION TIMELINE (progress)
+══════════════════════════════════ */
+#mission-timeline {
+  position:absolute; top:88px; left:50%; transform:translateX(-50%);
+  z-index:10; pointer-events:none;
+  display:flex; align-items:center; gap:0;
+  background:var(--panel-bg);
+  border:1px solid var(--panel-border);
+  padding:7px 16px;
+  border-radius:2px;
+  box-shadow:var(--panel-glow);
+  backdrop-filter:blur(6px);
+}
+.timeline-step {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  min-width:56px;
+}
+.timeline-dot {
+  width:9px; height:9px; border-radius:50%;
+  background:rgba(0,212,255,0.15); border:1px solid rgba(0,212,255,0.3);
+  transition:all 0.4s; position:relative;
+}
+.timeline-dot.active {
+  background:var(--primary); border-color:var(--primary);
+  box-shadow:0 0 10px var(--primary), 0 0 20px var(--primary-glow);
+  animation:dot-pulse 1s infinite;
+}
+.timeline-dot.done {
+  background:rgba(0,212,255,0.5); border-color:var(--primary);
+  box-shadow:0 0 6px var(--primary-glow);
+}
+.timeline-label {
+  font-size:6px; letter-spacing:1.5px; color:rgba(0,212,255,0.3);
+  white-space:nowrap; font-family:var(--font-display);
+}
+.timeline-label.active { color:var(--primary); }
+.timeline-connector {
+  width:24px; height:1px; background:rgba(0,212,255,0.15);
+  margin-bottom:11px; transition:background 0.4s;
+}
+.timeline-connector.done { background:rgba(0,212,255,0.5); box-shadow:0 0 4px var(--primary-glow); }
+
+/* ══════════════════════════════════
+   TELEMETRY PANEL (left)
+══════════════════════════════════ */
+#telemetry-panel {
+  position:absolute; top:50%; left:14px; transform:translateY(-50%);
+  z-index:10; pointer-events:none;
+  background:var(--panel-bg);
+  border:1px solid var(--panel-border);
+  border-radius:2px;
+  padding:10px 12px;
+  width:140px;
+  box-shadow:var(--panel-glow);
+  backdrop-filter:blur(8px);
+  display:none;
+}
+.telem-header {
+  font-size:7px; letter-spacing:4px; color:var(--primary); opacity:0.5;
+  border-bottom:1px solid rgba(0,212,255,0.12); padding-bottom:5px; margin-bottom:8px;
+  font-family:var(--font-display);
+}
+.telem-row { margin-bottom:9px; }
+.telem-label { color:rgba(0,212,255,0.4); font-size:6px; letter-spacing:2px; margin-bottom:2px; }
+.telem-value {
+  color:var(--primary); font-size:13px; letter-spacing:1px;
+  font-family:var(--font-display); font-weight:700;
+  text-shadow:0 0 10px var(--primary-glow);
+}
+.telem-unit { font-size:7px; opacity:0.6; margin-left:2px; }
+.telem-bar {
+  height:2px; background:rgba(0,212,255,0.1); border-radius:1px;
+  margin-top:3px; overflow:hidden;
+}
+.telem-bar-fill {
+  height:100%; background:linear-gradient(to right,var(--primary),#00ffcc);
+  border-radius:1px; width:0%;
+  box-shadow:0 0 6px var(--primary-glow);
+  transition:width 0.15s;
+}
+.telem-alt-fill { background:linear-gradient(to right,#00aaff,#00ffaa); }
+.telem-vel-fill { background:linear-gradient(to right,#ffcc00,#ff4422); }
+.telem-g-fill   { background:linear-gradient(to right,#44ff88,#ffcc00,#ff4422); }
+/* Altitude graph small inside telemetry */
+#telem-mini-graph { width:100%; height:28px; margin-top:6px; border-top:1px solid rgba(0,212,255,0.1); padding-top:4px; }
+#telem-graph-canvas { width:100%; height:24px; display:block; }
+
+/* ══════════════════════════════════
+   TACTICAL MAP (bottom left)
+══════════════════════════════════ */
+#tactical-map {
+  position:absolute; bottom:76px; left:14px;
+  z-index:10; pointer-events:none;
+  background:var(--panel-bg);
+  border:1px solid var(--panel-border);
+  border-radius:2px;
+  padding:8px;
+  box-shadow:var(--panel-glow);
+  backdrop-filter:blur(6px);
+}
+#minimap-canvas { width:110px; height:110px; display:block; }
+.map-label {
+  color:rgba(0,212,255,0.35); font-size:6px; letter-spacing:3px;
+  text-align:center; margin-top:4px; font-family:var(--font-display);
+}
+
+/* ══════════════════════════════════
+   ALT GRAPH (bottom right)
+══════════════════════════════════ */
+#alt-graph-panel {
+  position:absolute; bottom:76px; right:14px;
+  z-index:10; pointer-events:none;
+  background:var(--panel-bg);
+  border:1px solid var(--panel-border);
+  border-radius:2px;
+  padding:8px;
+  box-shadow:var(--panel-glow);
+  backdrop-filter:blur(6px);
+}
+#alt-graph-canvas { width:170px; height:70px; display:block; }
+.graph-label {
+  color:rgba(0,212,255,0.35); font-size:6px; letter-spacing:3px;
+  text-align:center; margin-top:4px; font-family:var(--font-display);
+}
+
+/* ══════════════════════════════════
+   COMMAND LINE
+══════════════════════════════════ */
+#cmdline {
+  position:absolute; bottom:76px; left:50%; transform:translateX(-50%);
+  width:320px; max-height:90px; overflow:hidden; z-index:10; pointer-events:none;
+}
+#cmdline-inner { display:flex; flex-direction:column-reverse; gap:2px; }
+.cmd-entry {
+  font-size:8px; letter-spacing:1.5px; padding:2px 4px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; border-left:2px solid transparent;
+}
+.cmd-ok   { color:rgba(0,255,136,0.85); border-left-color:rgba(0,255,136,0.4); }
+.cmd-warn { color:rgba(255,204,0,0.85); border-left-color:rgba(255,204,0,0.4); }
+.cmd-err  { color:rgba(255,80,80,0.9); border-left-color:rgba(255,80,80,0.4); }
+.cmd-info { color:rgba(0,212,255,0.7); border-left-color:rgba(0,212,255,0.25); }
+
+/* ══════════════════════════════════
+   WARNING FLASH
+══════════════════════════════════ */
+#warn-flash {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:20; pointer-events:none; text-align:center; display:none;
+}
+#warn-flash-text {
+  font-family:var(--font-display); font-size:14px; font-weight:900;
+  letter-spacing:6px; padding:12px 28px;
+  background:rgba(255,68,34,0.12); border:1px solid rgba(255,68,34,0.6);
+  color:var(--accent); text-shadow:0 0 20px var(--accent);
+  box-shadow:0 0 40px rgba(255,68,34,0.3);
+  animation:warn-blink 0.5s infinite;
+}
+
+/* ══════════════════════════════════
+   COUNTDOWN OVERLAY
+══════════════════════════════════ */
+#countdown-overlay {
+  position:absolute; inset:0; z-index:25; pointer-events:none;
+  display:none; justify-content:center; align-items:center; flex-direction:column;
+  background:rgba(1,10,20,0.75);
+}
+#countdown-number {
+  font-family:var(--font-display); font-size:96px; font-weight:900;
+  color:var(--accent); text-shadow:0 0 60px var(--accent), 0 0 120px rgba(255,68,34,0.3);
+  line-height:1;
+  animation:countdown-scale 1s ease-in-out;
+}
+#countdown-label {
+  font-size:9px; letter-spacing:8px; color:rgba(0,212,255,0.6);
+  margin-top:12px; font-family:var(--font-display);
+}
+#countdown-bar {
+  width:200px; height:2px; background:rgba(255,68,34,0.2);
+  margin-top:18px; border-radius:1px; overflow:hidden;
+}
+#countdown-bar-fill {
+  height:100%; background:var(--accent);
+  box-shadow:0 0 8px var(--accent); width:100%;
+  transition:width 1s linear;
+}
+
+/* ══════════════════════════════════
+   CAMERA NAME BADGE
+══════════════════════════════════ */
+#cam-badge {
+  position:absolute; top:130px; left:50%; transform:translateX(-50%);
+  z-index:20; pointer-events:none; display:none;
+  font-family:var(--font-display); font-size:9px; letter-spacing:5px;
+  color:var(--warn); background:rgba(255,204,0,0.1);
+  border:1px solid rgba(255,204,0,0.35); padding:4px 14px;
+  box-shadow:0 0 12px rgba(255,204,0,0.2);
+}
+
+/* ══════════════════════════════════
+   MISSION COMPLETE SCREEN
+══════════════════════════════════ */
+#mission-end {
+  position:absolute; inset:0; z-index:30; pointer-events:none;
+  display:none; justify-content:center; align-items:center;
+  background:rgba(1,10,20,0.85); flex-direction:column;
+  backdrop-filter:blur(4px);
+}
+#mission-end-title {
+  font-family:var(--font-display); font-size:32px; font-weight:900;
+  letter-spacing:8px; color:var(--success);
+  text-shadow:0 0 40px var(--success), 0 0 80px rgba(0,255,136,0.2);
+  margin-bottom:20px;
+  animation:mission-end-appear 0.8s ease-out;
+}
+#mission-end-stats {
+  background:var(--panel-bg); border:1px solid rgba(0,255,136,0.25);
+  padding:20px 32px; text-align:center;
+  box-shadow:0 0 30px rgba(0,255,136,0.08);
+}
+.end-stat { margin:6px 0; }
+.end-stat-label { color:rgba(0,212,255,0.5); font-size:7px; letter-spacing:3px; }
+.end-stat-value { color:var(--success); font-size:12px; letter-spacing:2px; font-family:var(--font-display); }
+#mission-end-sub { color:rgba(0,212,255,0.4); font-size:7px; letter-spacing:4px; margin-top:14px; animation:blink 1.5s infinite; }
+
+/* ══════════════════════════════════
+   CONTROLS BAR
+══════════════════════════════════ */
+#controls {
+  position:absolute; bottom:0; left:0; right:0; padding:8px 16px;
+  background:linear-gradient(to top, rgba(1,10,20,0.98), transparent);
+  display:flex; justify-content:center; align-items:center; gap:8px;
+  z-index:10; flex-wrap:wrap;
+  border-top:1px solid rgba(0,212,255,0.08);
+}
+.btn-launch {
+  padding:9px 28px;
+  background:linear-gradient(135deg, rgba(180,20,0,0.8), rgba(220,40,0,0.9));
+  border:1px solid rgba(255,80,40,0.7);
+  color:#fff; font-family:var(--font-display); font-size:9px; letter-spacing:5px;
+  cursor:pointer; position:relative; overflow:hidden;
+  box-shadow:0 0 20px rgba(255,50,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  clip-path:polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  transition:all 0.2s;
+}
+.btn-launch:hover {
+  background:linear-gradient(135deg,rgba(220,30,0,0.9),rgba(255,60,0,1));
+  box-shadow:0 0 35px rgba(255,50,0,0.65), inset 0 1px 0 rgba(255,255,255,0.15);
+  transform:translateY(-1px);
+}
+.btn-launch:active { transform:translateY(1px); box-shadow:0 0 10px rgba(255,50,0,0.3); }
+.btn-reset {
+  padding:9px 24px;
+  background:linear-gradient(135deg,rgba(0,80,40,0.8),rgba(0,120,60,0.9));
+  border:1px solid rgba(0,200,100,0.5);
+  color:#88ffbb; font-family:var(--font-display); font-size:9px; letter-spacing:4px;
+  cursor:pointer;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+  box-shadow:0 0 15px rgba(0,200,100,0.2);
+  transition:all 0.2s;
+}
+.btn-reset:hover { box-shadow:0 0 25px rgba(0,200,100,0.35); transform:translateY(-1px); }
+.btn-small {
+  padding:6px 12px;
+  background:rgba(0,212,255,0.06); border:1px solid rgba(0,212,255,0.22);
+  color:rgba(0,212,255,0.6); font-family:var(--font-main); font-size:7px; letter-spacing:2px;
+  cursor:pointer; transition:all 0.2s; border-radius:1px;
+}
+.btn-small:hover { background:rgba(0,212,255,0.12); border-color:rgba(0,212,255,0.45); color:var(--primary); }
+.btn-small.slowmo-active { background:rgba(255,204,0,0.12); border-color:rgba(255,204,0,0.45); color:var(--warn); }
+.btn-cam {
+  padding:5px 10px;
+  background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.15);
+  color:rgba(0,212,255,0.4); font-family:var(--font-main); font-size:7px; letter-spacing:1px;
+  cursor:pointer; transition:all 0.2s; border-radius:1px;
+}
+.btn-cam:hover { background:rgba(0,212,255,0.1); color:rgba(0,212,255,0.7); }
+.btn-cam.active { background:rgba(0,212,255,0.15); border-color:rgba(0,212,255,0.5); color:var(--primary); box-shadow:0 0 8px var(--primary-glow); }
+#executing-label { color:rgba(255,150,50,0.85); font-size:8px; letter-spacing:4px; display:none; font-family:var(--font-display); }
+#info-text { color:rgba(0,212,255,0.5); font-size:7px; letter-spacing:2px; }
+
+/* ══════════════════════════════════
+   SCANLINES
+══════════════════════════════════ */
+#scanlines {
+  position:absolute; inset:0; pointer-events:none; z-index:5;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,30,60,0.04) 3px,rgba(0,30,60,0.04) 4px);
+}
+
+/* ══════════════════════════════════
+   SIDE INFO
+══════════════════════════════════ */
+#side-info {
+  position:absolute; top:50%; right:14px; transform:translateY(-50%);
+  z-index:10; pointer-events:none; text-align:right;
+  display:flex; flex-direction:column; gap:5px;
+}
+.side-info-item {
+  color:rgba(0,212,255,0.28); font-size:6px; letter-spacing:2px;
+  border-right:1px solid rgba(0,212,255,0.12); padding-right:6px;
+  transition:all 0.3s;
+}
+.side-info-item.active { color:rgba(0,212,255,0.55); border-right-color:rgba(0,212,255,0.35); }
+
+/* ══════════════════════════════════
+   KEYFRAMES
+══════════════════════════════════ */
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.35} }
+@keyframes blink { 0%,49%{opacity:1}50%,100%{opacity:0} }
+@keyframes glow-pulse { 0%,100%{text-shadow:0 0 8px rgba(255,68,34,0.5)} 50%{text-shadow:0 0 20px var(--accent),0 0 40px rgba(255,68,34,0.3)} }
+@keyframes dot-pulse { 0%,100%{box-shadow:0 0 10px var(--primary),0 0 20px var(--primary-glow)} 50%{box-shadow:0 0 6px var(--primary)} }
+@keyframes warn-blink { 0%,49%{opacity:1}50%,100%{opacity:0.4} }
+@keyframes countdown-scale { 0%{transform:scale(1.5);opacity:0}30%{opacity:1}100%{transform:scale(1)} }
+@keyframes mission-end-appear { 0%{transform:translateY(-20px);opacity:0}100%{transform:translateY(0);opacity:1} }
+@keyframes data-flicker { 0%,100%{opacity:1}95%{opacity:0.85}97%{opacity:0.6}98%{opacity:0.95} }
+.data-live { animation:data-flicker 3s infinite; }
+.pulsing { animation:pulse 1s infinite; }
+</style>
+</head>
+<body>
+<div id="mount"></div>
+<canvas id="bloom-canvas"></canvas>
+
+<!-- FRAME OVERLAY -->
+<div id="frame-overlay">
+  <div class="frame-corner" id="fc-tl"></div>
+  <div class="frame-corner" id="fc-tr"></div>
+  <div class="frame-corner" id="fc-bl"></div>
+  <div class="frame-corner" id="fc-br"></div>
+  <div class="frame-edge top"></div>
+  <div class="frame-edge bottom"></div>
+  <div class="frame-edge left"></div>
+  <div class="frame-edge right"></div>
+  <div class="frame-dot" id="fd1"></div>
+  <div class="frame-dot" id="fd2"></div>
+  <div class="frame-dot" id="fd3"></div>
+  <div class="frame-dot" id="fd4"></div>
+  <div class="sys-indicator" id="sys-tl"><div class="sys-led"></div>SYS: NOMINAL</div>
+  <div class="sys-indicator" id="sys-tr"><div class="sys-led" id="nav-led"></div>NAV: ACTIVE</div>
+  <div class="sys-indicator" id="sys-bl"><div class="sys-led warn" id="armed-led"></div>ARMED</div>
+  <div class="sys-indicator" id="sys-br"><div class="sys-led" id="telem-led"></div>TELEM: LIVE</div>
+</div>
+
+<!-- HUD TOP -->
+<div id="hud-top">
+  <div id="hud-title-block">
+    <div id="hud-title-sub">محاكاة تعليمية · ADVANCED 3D PHYSICS</div>
+    <div id="hud-title-main">KHORRAMSHAHR · MIRV</div>
+    <div id="hud-title-desc">فيزياء واقعية · مقاومة جوية · جاذبية متغيرة</div>
+  </div>
+</div>
+
+<!-- STATUS PANEL (right) -->
+<div id="status-panel">
+  <div class="status-panel-header">▸ SYS STATUS</div>
+  <div id="hud-phase-row">
+    <div id="hud-phase">● جاهز</div>
+    <div id="hud-slowmo-badge">⏱ SLOW</div>
+  </div>
+  <div class="status-row">
+    <span class="status-label">WARHEADS</span>
+    <span class="status-value" id="hud-warheads">8 / 8 MIRV</span>
+  </div>
+  <div class="status-row">
+    <span class="status-label">ALTITUDE</span>
+    <span class="status-value data-live" id="hud-altitude">0.0 KM</span>
+  </div>
+  <div class="status-row">
+    <span class="status-label">VELOCITY</span>
+    <span class="status-value data-live" id="hud-velocity">0 M/S</span>
+  </div>
+  <div class="status-row">
+    <span class="status-label">G-FORCE</span>
+    <span class="status-value data-live" id="hud-gforce">0.0 G</span>
+  </div>
+  <div class="status-row">
+    <span class="status-label">MISSION T+</span>
+    <span class="status-value data-live" id="hud-time">00:00</span>
+  </div>
+</div>
+
+<!-- MISSION TIMELINE -->
+<div id="mission-timeline"></div>
+
+<!-- SCANLINES -->
+<div id="scanlines"></div>
+
+<!-- SIDE INFO -->
+<div id="side-info">
+  <div class="side-info-item">STAGE-1 · MAIN BOOST</div>
+  <div class="side-info-item">STAGE-2 · TRAJECTORY</div>
+  <div class="side-info-item">PBV · WARHEAD BUS</div>
+  <div class="side-info-item">RV COUNT: 8</div>
+  <div class="side-info-item">TYPE: MIRV · BALLISTIC</div>
+  <div class="side-info-item">GRAVITY TURN: ACTIVE</div>
+</div>
+
+<!-- TELEMETRY PANEL -->
+<div id="telemetry-panel">
+  <div class="telem-header">▸ TELEMETRY</div>
+  <div class="telem-row">
+    <div class="telem-label">ALTITUDE</div>
+    <div class="telem-value" id="telem-alt">0<span class="telem-unit">KM</span></div>
+    <div class="telem-bar"><div class="telem-bar-fill telem-alt-fill" id="telem-alt-bar" style="width:0%"></div></div>
+  </div>
+  <div class="telem-row">
+    <div class="telem-label">VELOCITY</div>
+    <div class="telem-value" id="telem-vel">0<span class="telem-unit">M/S</span></div>
+    <div class="telem-bar"><div class="telem-bar-fill telem-vel-fill" id="telem-vel-bar" style="width:0%"></div></div>
+  </div>
+  <div class="telem-row">
+    <div class="telem-label">G-FORCE</div>
+    <div class="telem-value" id="telem-g">0.0<span class="telem-unit">G</span></div>
+    <div class="telem-bar"><div class="telem-bar-fill telem-g-fill" id="telem-g-bar" style="width:0%"></div></div>
+  </div>
+  <div class="telem-row">
+    <div class="telem-label">T+ ELAPSED</div>
+    <div class="telem-value" id="telem-time" style="font-size:10px">00:00</div>
+  </div>
+  <div id="telem-mini-graph">
+    <canvas id="telem-graph-canvas" width="116" height="24"></canvas>
+  </div>
+</div>
+
+<!-- TACTICAL MAP -->
+<div id="tactical-map">
+  <canvas id="minimap-canvas" width="110" height="110"></canvas>
+  <div class="map-label">TACTICAL RADAR · TOP VIEW</div>
+</div>
+
+<!-- ALTITUDE GRAPH -->
+<div id="alt-graph-panel">
+  <canvas id="alt-graph-canvas" width="340" height="140"></canvas>
+  <div class="graph-label">ALTITUDE / TIME PROFILE</div>
+</div>
+
+<!-- COMMAND LINE -->
+<div id="cmdline"><div id="cmdline-inner"></div></div>
+
+<!-- WARNING FLASH -->
+<div id="warn-flash"><div id="warn-flash-text">⚠ WARNING</div></div>
+
+<!-- COUNTDOWN OVERLAY -->
+<div id="countdown-overlay">
+  <div id="countdown-number">5</div>
+  <div id="countdown-label">LAUNCH SEQUENCE INITIATED</div>
+  <div id="countdown-bar"><div id="countdown-bar-fill"></div></div>
+</div>
+
+<!-- CAMERA NAME BADGE -->
+<div id="cam-badge">◉ FRONT CAM</div>
+
+<!-- MISSION END SCREEN -->
+<div id="mission-end">
+  <div id="mission-end-title">✦ MISSION COMPLETE ✦</div>
+  <div id="mission-end-stats">
+    <div class="end-stat"><div class="end-stat-label">WARHEADS DEPLOYED</div><div class="end-stat-value" id="end-warheads">8 / 8</div></div>
+    <div class="end-stat"><div class="end-stat-label">MAX ALTITUDE</div><div class="end-stat-value" id="end-altitude">— KM</div></div>
+    <div class="end-stat"><div class="end-stat-label">MAX VELOCITY</div><div class="end-stat-value" id="end-velocity">— M/S</div></div>
+    <div class="end-stat"><div class="end-stat-label">MISSION TIME</div><div class="end-stat-value" id="end-time">—</div></div>
+  </div>
+  <div id="mission-end-sub">PRESS RESET TO RUN AGAIN</div>
+</div>
+
+<!-- CONTROLS -->
+<div id="controls">
+  <div id="info-text">اسحب للتدوير · اضغط إطلاق</div>
+  <button class="btn-launch" id="btn-launch" onclick="handleLaunch()">🚀 LAUNCH</button>
+  <button class="btn-reset" id="btn-reset" onclick="handleReset()" style="display:none">↺ RESET</button>
+  <div id="executing-label" class="pulsing">⚡ EXECUTING...</div>
+  <div style="display:flex;gap:5px;">
+    <button class="btn-small" id="btn-slowmo" onclick="handleSlowMo()">⏱ SLOW-MO</button>
+    <button class="btn-cam active" id="cam0" onclick="handleCam(0)">FRONT</button>
+    <button class="btn-cam" id="cam1" onclick="handleCam(1)">SIDE</button>
+    <button class="btn-cam" id="cam2" onclick="handleCam(2)">TOP</button>
+    <button class="btn-cam" id="cam3" onclick="handleCam(3)">CLOSE</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+//  PHYSICS CONSTANTS
+// ═══════════════════════════════════════════════════════════
+const PHYSICS = {
+  g0:9.81, R:6371000, rho0:1.225, H:8500, Cd:0.3, A:3.14,
+  mass:45000, thrustN:1200000, SCALE:1/30000,
+};
+function gravity(altM){ return PHYSICS.g0*Math.pow(PHYSICS.R/(PHYSICS.R+altM),2); }
+function airDensity(altM){ return PHYSICS.rho0*Math.exp(-altM/PHYSICS.H); }
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+const s = {
+  phase:"idle", t:0, missionTime:0,
+  altM:0, velMs:0, velX:0, velY:0,
+  gravityTurnAngle:0,
+  rocketY:0, rocketX:0, rocketVY:0, rocketVX:0,
+  rotation:{x:0.25,y:0.4},
+  mouse:{down:false,lastX:0,lastY:0},
+  explosions:[], boosterParticles:[],
+  separationY:0, altitudeKm:0,
+  slowMotion:false, cameraMode:0,
+  launchShake:0, gForce:0, velocityMs:0, camShake:0,
+  altHistory:[], timeHistory:[], graphTimer:0,
+  maxAlt:0, maxVel:0, missionStartTime:0,
+};
+
+const phaseColors={idle:"#00d4ff",launching:"#ffaa44",separating:"#ffff88",warheads_flying:"#ff8844",exploding:"#ff4444",done:"#00ff88"};
+const phaseLabels={idle:"READY",launching:"LAUNCH",separating:"SEPARATION",warheads_flying:"RV FLIGHT",exploding:"DETONATION",done:"COMPLETE"};
+const timelineSteps=["idle","launching","separating","warheads_flying","exploding","done"];
+const timelineLabels=["READY","BOOST","SEP","FLIGHT","IMPACT","DONE"];
+let slowMo=false, camMode=0, warheadsLeft=8;
+let audioCtx=null;
+
+// ═══════════════════════════════════════════════════════════
+//  AUDIO
+// ═══════════════════════════════════════════════════════════
+function playSound(type){
+  try{
+    if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const ctx=audioCtx;
+    if(type==="launch"){
+      const buf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++){const t=i/ctx.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*0.8)*0.6+Math.sin(2*Math.PI*80*t)*Math.exp(-t*2)*0.4;}
+      const src=ctx.createBufferSource();src.buffer=buf;const gain=ctx.createGain();
+      gain.gain.setValueAtTime(1.2,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.5);
+      src.connect(gain);gain.connect(ctx.destination);src.start();
+    } else if(type==="explosion"){
+      const buf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++){const t=i/ctx.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*3)*0.8;}
+      const src=ctx.createBufferSource();src.buffer=buf;const gain=ctx.createGain();
+      gain.gain.setValueAtTime(0.9,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1);
+      src.connect(gain);gain.connect(ctx.destination);src.start();
+    } else if(type==="separation"){
+      const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type="sawtooth";
+      osc.frequency.setValueAtTime(200,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(50,ctx.currentTime+0.5);
+      gain.gain.setValueAtTime(0.5,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.5);
+    } else if(type==="beep"){
+      const osc=ctx.createOscillator();const gain=ctx.createGain();
+      osc.frequency.value=880;gain.gain.setValueAtTime(0.3,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.15);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.15);
+    }
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COMMAND LINE
+// ═══════════════════════════════════════════════════════════
+const cmdLog=[];
+function cmdPrint(msg,cls="cmd-info"){
+  cmdLog.unshift({msg,cls});
+  if(cmdLog.length>8) cmdLog.pop();
+  document.getElementById("cmdline-inner").innerHTML=cmdLog.map(e=>`<div class="cmd-entry ${e.cls}"> ▶ ${e.msg}</div>`).join("");
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MINI-MAP
+// ═══════════════════════════════════════════════════════════
+const mmCanvas=document.getElementById("minimap-canvas");
+const mmCtx=mmCanvas.getContext("2d");
+const mmSize=110,mmR=50,mmCx=55,mmCy=55;
+
+function drawMinimap(warheadData){
+  mmCtx.clearRect(0,0,mmSize,mmSize);
+  // BG + clip
+  mmCtx.save();
+  mmCtx.beginPath(); mmCtx.arc(mmCx,mmCy,mmR,0,Math.PI*2);
+  mmCtx.fillStyle="rgba(0,8,20,0.92)"; mmCtx.fill(); mmCtx.clip();
+  // Grid
+  const gridLines=4;
+  for(let i=1;i<=gridLines;i++){
+    mmCtx.strokeStyle="rgba(0,212,255,0.08)"; mmCtx.lineWidth=0.5;
+    mmCtx.beginPath(); mmCtx.arc(mmCx,mmCy,mmR*(i/gridLines),0,Math.PI*2); mmCtx.stroke();
+  }
+  mmCtx.strokeStyle="rgba(0,212,255,0.06)"; mmCtx.lineWidth=0.5;
+  mmCtx.beginPath(); mmCtx.moveTo(mmCx-mmR,mmCy); mmCtx.lineTo(mmCx+mmR,mmCy); mmCtx.stroke();
+  mmCtx.beginPath(); mmCtx.moveTo(mmCx,mmCy-mmR); mmCtx.lineTo(mmCx,mmCy+mmR); mmCtx.stroke();
+  // Diagonal lines
+  for(let a=45;a<360;a+=90){
+    const rad=a*Math.PI/180;
+    mmCtx.strokeStyle="rgba(0,212,255,0.04)"; mmCtx.lineWidth=0.5;
+    mmCtx.beginPath(); mmCtx.moveTo(mmCx,mmCy); mmCtx.lineTo(mmCx+Math.cos(rad)*mmR,mmCy+Math.sin(rad)*mmR); mmCtx.stroke();
+  }
+  // Scan sweep
+  const scanA=(s.t*1.2)%(Math.PI*2);
+  const sweepGrad=mmCtx.createLinearGradient(
+    mmCx,mmCy, mmCx+Math.cos(scanA)*mmR, mmCy+Math.sin(scanA)*mmR
+  );
+  sweepGrad.addColorStop(0,"rgba(0,255,150,0)");
+  sweepGrad.addColorStop(0.8,"rgba(0,255,150,0.15)");
+  sweepGrad.addColorStop(1,"rgba(0,255,150,0.35)");
+  mmCtx.strokeStyle=sweepGrad; mmCtx.lineWidth=14;
+  mmCtx.beginPath(); mmCtx.moveTo(mmCx,mmCy);
+  mmCtx.arc(mmCx,mmCy,mmR,scanA-0.3,scanA,false); mmCtx.stroke();
+  // Origin blip (missile)
+  mmCtx.fillStyle="#00d4ff";
+  mmCtx.beginPath(); mmCtx.arc(mmCx,mmCy,3.5,0,Math.PI*2); mmCtx.fill();
+  mmCtx.strokeStyle="rgba(0,212,255,0.5)"; mmCtx.lineWidth=0.8;
+  const pulseR=((s.t*2)%1)*10;
+  mmCtx.beginPath(); mmCtx.arc(mmCx,mmCy,3.5+pulseR,0,Math.PI*2);
+  mmCtx.globalAlpha=Math.max(0,1-(pulseR/10)); mmCtx.stroke(); mmCtx.globalAlpha=1;
+  // Warhead blips
+  const scale=mmR/8;
+  warheadData.forEach((wd,i)=>{
+    if(!wd.deployed||wd.exploded) return;
+    const wx=mmCx+wd.mesh.position.x*scale;
+    const wy=mmCy-wd.mesh.position.z*scale;
+    const hue=(i/8)*360;
+    if(Math.floor(s.t*4+i)%2===0){
+      mmCtx.fillStyle=`hsl(${hue},100%,70%)`;
+      mmCtx.beginPath(); mmCtx.arc(wx,wy,2.5,0,Math.PI*2); mmCtx.fill();
+      const pulse=((s.t*3+i)%1);
+      mmCtx.strokeStyle=`hsla(${hue},100%,70%,${1-pulse})`;
+      mmCtx.lineWidth=0.8;
+      mmCtx.beginPath(); mmCtx.arc(wx,wy,2.5+pulse*8,0,Math.PI*2); mmCtx.stroke();
+    }
+  });
+  mmCtx.restore();
+  // Border
+  mmCtx.strokeStyle="rgba(0,212,255,0.35)"; mmCtx.lineWidth=1;
+  mmCtx.beginPath(); mmCtx.arc(mmCx,mmCy,mmR,0,Math.PI*2); mmCtx.stroke();
+  // Label in corner
+  mmCtx.fillStyle="rgba(0,212,255,0.25)"; mmCtx.font="5px 'Orbitron',monospace";
+  mmCtx.fillText("N",mmCx-3,mmCy-mmR+8);
+  mmCtx.fillText("S",mmCx-3,mmCy+mmR-3);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ALTITUDE GRAPH
+// ═══════════════════════════════════════════════════════════
+const agCanvas=document.getElementById("alt-graph-canvas");
+const agCtx=agCanvas.getContext("2d");
+function drawAltGraph(){
+  const W=340,H=140;
+  agCtx.clearRect(0,0,W,H);
+  // BG
+  agCtx.fillStyle="rgba(0,8,20,0.6)"; agCtx.fillRect(0,0,W,H);
+  // Grid
+  agCtx.strokeStyle="rgba(0,212,255,0.07)"; agCtx.lineWidth=0.5;
+  for(let y=0;y<=H;y+=H/4){ agCtx.beginPath(); agCtx.moveTo(0,y); agCtx.lineTo(W,y); agCtx.stroke(); }
+  for(let x=0;x<=W;x+=W/5){ agCtx.beginPath(); agCtx.moveTo(x,0); agCtx.lineTo(x,H); agCtx.stroke(); }
+  if(s.altHistory.length<2) return;
+  const maxAlt=Math.max(...s.altHistory,1);
+  // Line gradient
+  const lg=agCtx.createLinearGradient(0,0,W,0);
+  lg.addColorStop(0,"#00d4ff"); lg.addColorStop(0.5,"#00ffcc"); lg.addColorStop(1,"#ff4422");
+  agCtx.strokeStyle=lg; agCtx.lineWidth=2; agCtx.lineJoin="round";
+  agCtx.beginPath();
+  s.altHistory.forEach((alt,i)=>{
+    const x=(i/(s.altHistory.length-1))*W;
+    const y=H-(alt/maxAlt)*(H-8)-4;
+    i===0?agCtx.moveTo(x,y):agCtx.lineTo(x,y);
+  });
+  agCtx.stroke();
+  // Fill
+  agCtx.beginPath();
+  s.altHistory.forEach((alt,i)=>{const x=(i/(s.altHistory.length-1))*W;const y=H-(alt/maxAlt)*(H-8)-4;i===0?agCtx.moveTo(x,y):agCtx.lineTo(x,y);});
+  agCtx.lineTo(W,H); agCtx.lineTo(0,H); agCtx.closePath();
+  const fg=agCtx.createLinearGradient(0,0,0,H);
+  fg.addColorStop(0,"rgba(0,212,255,0.12)"); fg.addColorStop(1,"rgba(0,212,255,0)");
+  agCtx.fillStyle=fg; agCtx.fill();
+  // Current value label
+  const lastAlt=s.altHistory[s.altHistory.length-1];
+  agCtx.fillStyle="#00ffcc"; agCtx.font="bold 9px 'Orbitron',monospace";
+  agCtx.fillText(lastAlt.toFixed(1)+" KM",W-66,12);
+}
+
+// Telemetry graph (small)
+const tgCanvas=document.getElementById("telem-graph-canvas");
+const tgCtx=tgCanvas.getContext("2d");
+function drawTelemGraph(){
+  const W=116,H=24;
+  tgCtx.clearRect(0,0,W,H);
+  tgCtx.fillStyle="rgba(0,212,255,0.04)"; tgCtx.fillRect(0,0,W,H);
+  if(s.altHistory.length<2) return;
+  const maxAlt=Math.max(...s.altHistory,1);
+  tgCtx.strokeStyle="rgba(0,212,255,0.7)"; tgCtx.lineWidth=1;
+  tgCtx.beginPath();
+  s.altHistory.forEach((alt,i)=>{
+    const x=(i/(s.altHistory.length-1))*W;
+    const y=H-(alt/maxAlt)*(H-3)-1;
+    i===0?tgCtx.moveTo(x,y):tgCtx.lineTo(x,y);
+  });
+  tgCtx.stroke();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BLOOM
+// ═══════════════════════════════════════════════════════════
+const bloomCanvas=document.getElementById("bloom-canvas");
+const bloomCtx=bloomCanvas.getContext("2d");
+let bloomSources=[];
+function addBloom(x,y,r,color,alpha){ bloomSources.push({x,y,r,color,alpha,life:1.0}); }
+function renderBloom(){
+  bloomCanvas.width=window.innerWidth; bloomCanvas.height=window.innerHeight;
+  bloomCtx.clearRect(0,0,bloomCanvas.width,bloomCanvas.height);
+  bloomSources=bloomSources.filter(b=>b.life>0);
+  bloomSources.forEach(b=>{
+    const grad=bloomCtx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*b.life);
+    // Convert "rgb(r,g,b)" → "rgba(r,g,b,a)"
+    const rgba = b.color.replace("rgb(","rgba(").replace(")",`,${(b.alpha*b.life).toFixed(3)})`);
+    grad.addColorStop(0, rgba);
+    grad.addColorStop(1,"rgba(0,0,0,0)");
+    bloomCtx.fillStyle=grad; bloomCtx.fillRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2);
+    b.life-=0.03;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TIMELINE
+// ═══════════════════════════════════════════════════════════
+function buildTimeline(activeIdx){
+  const c=document.getElementById("mission-timeline"); c.innerHTML="";
+  timelineSteps.forEach((step,i)=>{
+    const stepDiv=document.createElement("div"); stepDiv.className="timeline-step";
+    const dot=document.createElement("div"); dot.className="timeline-dot";
+    if(i===activeIdx) dot.classList.add("active");
+    else if(i<activeIdx) dot.classList.add("done");
+    const label=document.createElement("div"); label.className="timeline-label";
+    if(i===activeIdx) label.classList.add("active");
+    label.textContent=timelineLabels[i];
+    stepDiv.appendChild(dot); stepDiv.appendChild(label);
+    c.appendChild(stepDiv);
+    if(i<timelineSteps.length-1){
+      const conn=document.createElement("div"); conn.className="timeline-connector";
+      if(i<activeIdx) conn.classList.add("done");
+      c.appendChild(conn);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COUNTDOWN
+// ═══════════════════════════════════════════════════════════
+let countdownActive=false, countdownN=0;
+function startCountdown(cb){
+  countdownActive=true; countdownN=5;
+  const overlay=document.getElementById("countdown-overlay");
+  const numEl=document.getElementById("countdown-number");
+  const barFill=document.getElementById("countdown-bar-fill");
+  overlay.style.display="flex";
+  barFill.style.width="100%";
+  playSound("beep");
+  function tick(){
+    numEl.textContent=countdownN;
+    numEl.style.animation="none"; void numEl.offsetWidth; numEl.style.animation="countdown-scale 1s ease-in-out";
+    const totalW=(countdownN/5)*100;
+    barFill.style.width=totalW+"%";
+    if(countdownN>0){
+      playSound("beep");
+      countdownN--;
+      setTimeout(tick,1000);
+    } else {
+      numEl.textContent="🚀";
+      setTimeout(()=>{
+        overlay.style.display="none";
+        countdownActive=false;
+        cb();
+      },600);
+    }
+  }
+  setTimeout(tick,0);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  WARNING FLASH
+// ═══════════════════════════════════════════════════════════
+let warnTimer=0;
+function showWarning(msg,duration=1800){
+  const el=document.getElementById("warn-flash");
+  const txt=document.getElementById("warn-flash-text");
+  txt.textContent="⚠ "+msg;
+  el.style.display="block";
+  clearTimeout(warnTimer);
+  warnTimer=setTimeout(()=>{ el.style.display="none"; },duration);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CAMERA NAME
+// ═══════════════════════════════════════════════════════════
+const camNames=["◉ FRONT CAM","◉ SIDE CAM","◉ ORBIT CAM","◉ CLOSE CAM"];
+let camBadgeTimer=0;
+function showCamBadge(idx){
+  const el=document.getElementById("cam-badge");
+  el.textContent=camNames[idx]; el.style.display="block";
+  clearTimeout(camBadgeTimer);
+  camBadgeTimer=setTimeout(()=>{ el.style.display="none"; },1200);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UI UPDATES
+// ═══════════════════════════════════════════════════════════
+function setPhase(p){
+  s.phase=p;
+  const col=phaseColors[p]||"#00d4ff";
+  const phEl=document.getElementById("hud-phase");
+  phEl.textContent="● "+(phaseLabels[p]||p);
+  phEl.style.color=col; phEl.style.textShadow=`0 0 12px ${col}`;
+  buildTimeline(timelineSteps.indexOf(p));
+  document.getElementById("btn-launch").style.display=(p==="idle")?"":"none";
+  document.getElementById("btn-reset").style.display=(p==="done")?"":"none";
+  document.getElementById("executing-label").style.display=(p!=="idle"&&p!=="done")?"":"none";
+  document.getElementById("telemetry-panel").style.display=(p!=="idle")?"":"none";
+  // Show mission end screen
+  if(p==="done"){
+    const endScreen=document.getElementById("mission-end");
+    endScreen.style.display="flex";
+    document.getElementById("end-altitude").textContent=s.maxAlt.toFixed(1)+" KM";
+    document.getElementById("end-velocity").textContent=Math.round(s.maxVel)+" M/S";
+    const elapsed=Math.floor(s.missionTime);
+    document.getElementById("end-time").textContent=formatTime(elapsed);
+    endScreen.style.pointerEvents="none";
+  }
+}
+function formatTime(sec){
+  const m=Math.floor(sec/60); const s2=Math.floor(sec%60);
+  return (m<10?"0":"")+m+":"+(s2<10?"0":"")+s2;
+}
+function setAltitude(v){
+  document.getElementById("hud-altitude").textContent=v.toFixed(1)+" KM";
+  document.getElementById("telem-alt").innerHTML=v.toFixed(1)+'<span class="telem-unit">KM</span>';
+  document.getElementById("telem-alt-bar").style.width=Math.min(100,v/0.6)+"%";
+  s.maxAlt=Math.max(s.maxAlt,v);
+}
+function setVelocity(vMs){
+  document.getElementById("hud-velocity").textContent=Math.round(vMs)+" M/S";
+  document.getElementById("telem-vel").innerHTML=Math.round(vMs)+'<span class="telem-unit">M/S</span>';
+  document.getElementById("telem-vel-bar").style.width=Math.min(100,vMs/70)+"%";
+  s.maxVel=Math.max(s.maxVel,vMs);
+}
+function setGForce(g){
+  document.getElementById("hud-gforce").textContent=g.toFixed(1)+" G";
+  document.getElementById("telem-g").innerHTML=g.toFixed(1)+'<span class="telem-unit">G</span>';
+  document.getElementById("telem-g-bar").style.width=Math.min(100,g/15*100)+"%";
+  const gEl=document.getElementById("hud-gforce");
+  if(g>8) gEl.className="status-value alert"; else if(g>4) gEl.className="status-value warn"; else gEl.className="status-value";
+}
+function setWarheadsLeft(n){
+  warheadsLeft=n;
+  document.getElementById("hud-warheads").textContent=n+" / 8 MIRV";
+}
+function updateMissionTime(){
+  if(s.phase==="idle"||s.phase==="done") return;
+  s.missionTime+=0.016;
+  const t=formatTime(Math.floor(s.missionTime));
+  document.getElementById("hud-time").textContent=t;
+  document.getElementById("telem-time").textContent=t;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONTROLS
+// ═══════════════════════════════════════════════════════════
+function handleLaunch(){
+  if(s.phase!=="idle"||countdownActive) return;
+  // Start countdown then launch
+  startCountdown(()=>{
+    s.phase="launching"; s.rocketY=0; s.rocketX=0;
+    s.altM=0; s.velMs=0; s.velX=0; s.velY=0; s.gravityTurnAngle=0;
+    s.launchShake=0.3; s.altHistory=[]; s.timeHistory=[]; s.graphTimer=0;
+    s.missionTime=0; s.maxAlt=0; s.maxVel=0;
+    setPhase("launching");
+    playSound("launch");
+    cmdPrint("IGNITION: Stage-1 Engine NOMINAL","cmd-ok");
+    cmdPrint("Thrust: 1.2 MN  ·  Mass: 45,000 kg","cmd-info");
+  });
+}
+function handleReset(){
+  s.phase="idle"; s.rocketY=0; s.rocketX=0;
+  s.altM=0; s.velMs=0; s.altitudeKm=0; s.gForce=0; s.velocityMs=0;
+  s.altHistory=[]; s.timeHistory=[]; s.graphTimer=0;
+  s.missionTime=0; s.maxAlt=0; s.maxVel=0;
+  missile.position.set(0,0,0); missile.rotation.set(s.rotation.x,s.rotation.y,0);
+  warheadData.forEach((wd,i)=>{
+    wd.mesh.visible=false; wd.deployed=false; wd.exploded=false;
+    wd.deployTimer=0; wd.vy=0; wd.velMs=0; wd.explodeTriggered=false; wd.reentryAlpha=0;
+    if(wd.glowMesh){wd.glowMesh.visible=false;}
+    warheadTrails[i].line.visible=false;
+    warheadTrails[i].points.forEach(p=>p.set(0,0,0));
+  });
+  s.explosions.forEach(e=>{scene.remove(e.group);if(e.sw)scene.remove(e.sw);if(e.sc)scene.remove(e.sc);});
+  s.explosions=[];
+  s.boosterParticles.forEach(bp=>scene.remove(bp)); s.boosterParticles=[];
+  exParticles.forEach(p=>{p.material.opacity=0;p.userData.active=false;});
+  launchSmokeParticles.forEach(sm=>{sm.material.opacity=0;sm.userData.active=false;sm.position.set(0,0,0);});
+  camera.position.set(0,2,12); flameL.intensity=0; sepL.intensity=0;
+  setPhase("idle");
+  setAltitude(0); setVelocity(0); setGForce(0); setWarheadsLeft(8);
+  cmdLog.length=0; document.getElementById("cmdline-inner").innerHTML="";
+  bloomSources=[];
+  document.getElementById("mission-end").style.display="none";
+  document.getElementById("hud-time").textContent="00:00";
+  document.getElementById("telem-time").textContent="00:00";
+}
+function handleSlowMo(){
+  slowMo=!slowMo; s.slowMotion=slowMo;
+  const btn=document.getElementById("btn-slowmo");
+  btn.textContent=slowMo?"▶ NORMAL":"⏱ SLOW-MO";
+  slowMo?btn.classList.add("slowmo-active"):btn.classList.remove("slowmo-active");
+  document.getElementById("hud-slowmo-badge").style.display=slowMo?"":"none";
+}
+function handleCam(m){
+  camMode=m; s.cameraMode=m;
+  [0,1,2,3].forEach(i=>{const b=document.getElementById("cam"+i);if(b)b.classList.toggle("active",i===m);});
+  showCamBadge(m);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  THREE.JS SETUP
+// ═══════════════════════════════════════════════════════════
+const mount=document.getElementById("mount");
+const W=mount.clientWidth, H=mount.clientHeight;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x010a14);
+scene.fog=new THREE.FogExp2(0x010a14,0.008);
+
+// Sky shader
+const SKY_V=`varying vec3 vWorldPos;void main(){vWorldPos=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+const SKY_F=`uniform float altitudeRatio;varying vec3 vWorldPos;void main(){float t=clamp(altitudeRatio,0.0,1.0);vec3 spaceCol=vec3(0.004,0.025,0.055);vec3 lowAtm=vec3(0.03,0.18,0.5);vec3 midAtm=vec3(0.008,0.10,0.24);float h=clamp((vWorldPos.y+50.0)/160.0,0.0,1.0);vec3 atmCol=mix(lowAtm,midAtm,h);vec3 finalCol=mix(atmCol,spaceCol,t);gl_FragColor=vec4(finalCol,1.0);}`;
+const skyGeo=new THREE.SphereGeometry(200,32,16);
+const skyMat=new THREE.ShaderMaterial({vertexShader:SKY_V,fragmentShader:SKY_F,uniforms:{altitudeRatio:{value:0.0}},side:THREE.BackSide,depthWrite:false});
+scene.add(new THREE.Mesh(skyGeo,skyMat));
+
+// Stars
+const sv=[];
+for(let i=0;i<5000;i++) sv.push((Math.random()-0.5)*500,(Math.random()-0.5)*500,(Math.random()-0.5)*500);
+const sg=new THREE.BufferGeometry();
+sg.setAttribute("position",new THREE.Float32BufferAttribute(sv,3));
+const starField=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.18,transparent:true,opacity:0.4}));
+scene.add(starField);
+
+// Ground
+const groundMesh=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({color:0x071018,metalness:0.2,roughness:0.9}));
+groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-4.5; scene.add(groundMesh);
+const gridHelper=new THREE.GridHelper(80,40,0x083060,0x040d18); gridHelper.position.y=-4.49; scene.add(gridHelper);
+
+const camera=new THREE.PerspectiveCamera(55,W/H,0.1,1000);
+camera.position.set(0,2,12);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(W,H); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+mount.appendChild(renderer.domElement);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x0d2040,1.5));
+const sun=new THREE.DirectionalLight(0xffffff,2.5); sun.position.set(8,15,5); sun.castShadow=true; scene.add(sun);
+const blueLight=new THREE.PointLight(0x2255ff,2,25); blueLight.position.set(-6,3,4); scene.add(blueLight);
+const flameL=new THREE.PointLight(0xff5500,0,22); scene.add(flameL);
+const sepL=new THREE.PointLight(0xffaa00,0,30); scene.add(sepL);
+
+// Materials
+const mBody=new THREE.MeshStandardMaterial({color:0x889aaa,metalness:0.92,roughness:0.12});
+const mDark=new THREE.MeshStandardMaterial({color:0x1a2233,metalness:0.95,roughness:0.08});
+const mRed=new THREE.MeshStandardMaterial({color:0xcc1111,metalness:0.7,roughness:0.25});
+const mGold=new THREE.MeshStandardMaterial({color:0xddaa22,metalness:0.85,roughness:0.15});
+const mFin=new THREE.MeshStandardMaterial({color:0x2a3a55,metalness:0.85,roughness:0.2});
+const mNoz=new THREE.MeshStandardMaterial({color:0x080e1a,metalness:1,roughness:0.04});
+const mBand=new THREE.MeshStandardMaterial({color:0xff2200,metalness:0.6,roughness:0.3});
+const mWin=new THREE.MeshStandardMaterial({color:0x44bbff,emissive:0x115588,emissiveIntensity:1.2,roughness:0.05,metalness:0.95});
+const mBus=new THREE.MeshStandardMaterial({color:0x334466,metalness:0.8,roughness:0.3});
+
+// Build missile
+const missile=new THREE.Group(); scene.add(missile);
+missile.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.7,4.2,32),mBody));
+[-0.8,0.8,1.8].forEach(y=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.65,0.09,32),mBand);b.position.y=y;missile.add(b);});
+const iRing=new THREE.Mesh(new THREE.CylinderGeometry(0.63,0.63,0.22,32),mDark); iRing.position.y=2.2; missile.add(iRing);
+const s2mesh=new THREE.Mesh(new THREE.CylinderGeometry(0.56,0.62,2.8,32),mBody); s2mesh.position.y=3.6; missile.add(s2mesh);
+const s2band=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.09,32),mBand); s2band.position.y=3.8; missile.add(s2band);
+const bus=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.56,1.4,32),mBus); bus.position.y=5.7; missile.add(bus);
+[5.3,6.1,6.4].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(0.51,0.04,12,32),mGold);r.position.y=y;missile.add(r);});
+const shroudBody=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.8,32),mRed); shroudBody.position.y=6.8; missile.add(shroudBody);
+const shroudCone=new THREE.Mesh(new THREE.ConeGeometry(0.5,2.5,32),mRed); shroudCone.position.y=7.85; missile.add(shroudCone);
+const tipSphere=new THREE.Mesh(new THREE.SphereGeometry(0.06,12,12),mDark); tipSphere.position.y=9.1; missile.add(tipSphere);
+for(let i=0;i<4;i++){const fg=new THREE.Group();const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0,2.2);sh.lineTo(1.3,-0.2);sh.lineTo(1.1,-0.7);sh.closePath();const fin=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.07,bevelEnabled:true,bevelSize:0.025,bevelThickness:0.025}),mFin);fin.position.set(0.62,-2.1,0);fg.add(fin);fg.rotation.y=(i/4)*Math.PI*2;missile.add(fg);}
+for(let i=0;i<4;i++){const fg2=new THREE.Group();const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.lineTo(0,0.7);sh2.lineTo(0.5,0);sh2.closePath();const cf=new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:0.05,bevelEnabled:false}),mFin);cf.position.set(0.56,3.2,0);fg2.add(cf);fg2.rotation.y=(i/4)*Math.PI*2+Math.PI/4;missile.add(fg2);}
+[[0.28,0.28],[-.28,.28],[.28,-.28],[-.28,-.28]].forEach(([nx,nz])=>{const n=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.16,0.5,16),mNoz);n.position.set(nx,-2.35,nz);missile.add(n);});
+const sn2=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.18,0.4,16),mNoz); sn2.position.y=5.0; missile.add(sn2);
+for(let i=0;i<4;i++){const a=(i/4)*Math.PI*2;const w=new THREE.Mesh(new THREE.CircleGeometry(0.08,12),mWin);w.position.set(Math.cos(a)*0.51,5.7,Math.sin(a)*0.51);w.lookAt(new THREE.Vector3(Math.cos(a)*10,5.7,Math.sin(a)*10));missile.add(w);}
+const missileGlowMat=new THREE.MeshBasicMaterial({color:0xff4400,transparent:true,opacity:0});
+const missileGlow=new THREE.Mesh(new THREE.SphereGeometry(1.2,16,16),missileGlowMat);
+missileGlow.position.y=-2.4; missile.add(missileGlow);
+missile.rotation.set(s.rotation.x,s.rotation.y,0);
+
+// Exhaust
+const exhaustGroup=new THREE.Group(); scene.add(exhaustGroup);
+const exParticles=[];
+for(let i=0;i<280;i++){
+  const col=[0xff4400,0xff8800,0xffcc00,0xffffff,0xff2200][Math.floor(Math.random()*5)];
+  const pm=new THREE.Mesh(new THREE.SphereGeometry(Math.random()*0.14+0.04,6,6),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0}));
+  pm.userData={life:Math.random(),speed:Math.random()*0.1+0.04,active:false,ox:(Math.random()-0.5)*0.6,oz:(Math.random()-0.5)*0.6};
+  exhaustGroup.add(pm); exParticles.push(pm);
+}
+const heatRings=[];
+for(let i=0;i<5;i++){
+  const hr=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.05,8,32),new THREE.MeshBasicMaterial({color:0xffaa44,transparent:true,opacity:0}));
+  hr.userData={life:0,active:false,speed:Math.random()*0.04+0.02};
+  exhaustGroup.add(hr); heatRings.push(hr);
+}
+
+// Launch smoke
+const lsmGroup=new THREE.Group(); lsmGroup.position.y=-4.5; scene.add(lsmGroup);
+const launchSmokeParticles=[];
+for(let i=0;i<140;i++){
+  const sm=new THREE.Mesh(new THREE.SphereGeometry(Math.random()*0.5+0.2,6,6),new THREE.MeshBasicMaterial({color:0x445566,transparent:true,opacity:0}));
+  sm.userData={active:false,life:0,maxLife:Math.random()*3+2,vx:(Math.random()-0.5)*0.04,vy:Math.random()*0.06+0.02,vz:(Math.random()-0.5)*0.04,ox:(Math.random()-0.5)*3,oz:(Math.random()-0.5)*3};
+  lsmGroup.add(sm); launchSmokeParticles.push(sm);
+}
+
+// Smoke trail
+const SMOKE_COUNT=400;
+const smokePositions=new Float32Array(SMOKE_COUNT*3);
+const smokeGeo=new THREE.BufferGeometry();
+smokeGeo.setAttribute("position",new THREE.BufferAttribute(smokePositions,3));
+const smokePoints=new THREE.Points(smokeGeo,new THREE.PointsMaterial({color:0x8899aa,size:0.35,transparent:true,opacity:0.4,sizeAttenuation:true}));
+scene.add(smokePoints);
+let smokeHead=0;
+const smokeLifetimes=new Float32Array(SMOKE_COUNT);
+function addSmokePoint(x,y,z){
+  smokePositions[smokeHead*3]=x; smokePositions[smokeHead*3+1]=y; smokePositions[smokeHead*3+2]=z;
+  smokeLifetimes[smokeHead]=1.0; smokeHead=(smokeHead+1)%SMOKE_COUNT;
+  smokeGeo.attributes.position.needsUpdate=true;
+}
+function updateSmoke(){
+  for(let i=0;i<SMOKE_COUNT;i++){
+    if(smokeLifetimes[i]>0) smokeLifetimes[i]-=0.004;
+    smokePositions[i*3+1]+=0.003;
+  }
+  smokeGeo.attributes.position.needsUpdate=true;
+}
+
+// Warheads
+const warheadColors=[0x889aaa,0x8aaa88,0xaa8888,0x88aaaa,0xaaaa88,0x9988aa,0xaa9988,0x88aacc];
+const warheadTrails=[];
+const warheadData=warheadColors.map((col,idx)=>{
+  const wg=new THREE.Group();
+  wg.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.14,0.7,16),new THREE.MeshStandardMaterial({color:col,metalness:0.85,roughness:0.2}))));
+  const wNose=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.35,16),new THREE.MeshStandardMaterial({color:0xaa1111,metalness:0.7,roughness:0.3}));
+  wNose.position.y=0.52; wg.add(wNose);
+  const wRing=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.02,8,16),new THREE.MeshStandardMaterial({color:0xddaa00,metalness:0.9}));
+  wRing.position.y=-0.1; wg.add(wRing);
+  for(let i=0;i<3;i++){const fg3=new THREE.Group();const sh3=new THREE.Shape();sh3.moveTo(0,0);sh3.lineTo(0,0.25);sh3.lineTo(0.18,-0.1);sh3.closePath();const ff=new THREE.Mesh(new THREE.ExtrudeGeometry(sh3,{depth:0.03,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0x334466}));ff.position.set(0.14,-0.3,0);fg3.add(ff);fg3.rotation.y=(i/3)*Math.PI*2;wg.add(fg3);}
+  const glowMat=new THREE.MeshBasicMaterial({color:0xff6600,transparent:true,opacity:0,side:THREE.BackSide});
+  const glowMesh=new THREE.Mesh(new THREE.SphereGeometry(0.55,16,16),glowMat);
+  glowMesh.visible=false; wg.add(glowMesh);
+  wg.visible=false; scene.add(wg);
+  const trailPoints=[]; for(let k=0;k<40;k++) trailPoints.push(new THREE.Vector3());
+  const trailGeo=new THREE.BufferGeometry().setFromPoints(trailPoints);
+  const trailMat=new THREE.LineBasicMaterial({color:new THREE.Color().setHSL(idx/8,1,0.7),transparent:true,opacity:0.75,linewidth:1});
+  const trailLine=new THREE.Line(trailGeo,trailMat);
+  trailLine.visible=false; scene.add(trailLine);
+  warheadTrails.push({line:trailLine,points:trailPoints.map(p=>p.clone()),geo:trailGeo});
+  return {mesh:wg,glowMesh,vx:0,vy:0,vz:0,velMs:0,deployed:false,exploded:false,spin:(Math.random()-0.5)*0.06,spinX:(Math.random()-0.5)*0.04,deployTimer:0,explodeDelay:idx*22+Math.random()*10,explodeTriggered:false,reentryAlpha:0,altM:0};
+});
+
+// Explosions
+function createExplosion(pos,scale){
+  scale=scale||1;
+  const eg=new THREE.Group(); eg.position.copy(pos);
+  const particles=[];
+  for(let i=0;i<80;i++){
+    const col=[0xff4400,0xff8800,0xffcc00,0xffffff,0xff2200][Math.floor(Math.random()*5)];
+    const pm=new THREE.Mesh(new THREE.SphereGeometry((Math.random()*0.15+0.05)*scale,6,6),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:1}));
+    const theta=Math.random()*Math.PI*2,phi=Math.random()*Math.PI,spd=(Math.random()*0.18+0.05)*scale;
+    pm.userData={vx:Math.sin(phi)*Math.cos(theta)*spd,vy:Math.sin(phi)*Math.sin(theta)*spd,vz:Math.cos(phi)*spd,maxLife:Math.random()*0.7+0.4};
+    eg.add(pm); particles.push(pm);
+  }
+  const debris=[];
+  for(let i=0;i<22;i++){
+    const dg=new THREE.Mesh(new THREE.TetrahedronGeometry((Math.random()*0.12+0.04)*scale),new THREE.MeshBasicMaterial({color:0x888888,transparent:true,opacity:1}));
+    const theta=Math.random()*Math.PI*2,phi=Math.random()*Math.PI,spd=(Math.random()*0.22+0.08)*scale;
+    dg.userData={vx:Math.sin(phi)*Math.cos(theta)*spd,vy:Math.sin(phi)*Math.sin(theta)*spd,vz:Math.cos(phi)*spd,rx:(Math.random()-0.5)*0.2,ry:(Math.random()-0.5)*0.2,rz:(Math.random()-0.5)*0.2};
+    eg.add(dg); debris.push(dg);
+  }
+  const flash=new THREE.Mesh(new THREE.SphereGeometry(0.5*scale,12,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1}));
+  eg.add(flash); scene.add(eg);
+  const sw=new THREE.Mesh(new THREE.RingGeometry(0.1,0.4,32),new THREE.MeshBasicMaterial({color:0xffaa44,side:THREE.DoubleSide,transparent:true,opacity:0.9}));
+  sw.rotation.x=-Math.PI/2; scene.add(sw); sw.position.copy(pos);
+  const sc=new THREE.Group(); sc.position.copy(pos); scene.add(sc);
+  const colSmokes=[];
+  for(let i=0;i<20;i++){const sp=new THREE.Mesh(new THREE.SphereGeometry(0.2*scale+i*0.05,6,6),new THREE.MeshBasicMaterial({color:0x333333,transparent:true,opacity:0}));sp.userData={delay:i*3,life:0};sc.add(sp);colSmokes.push(sp);}
+  const pl=new THREE.PointLight(0xff6600,6*scale,18*scale); eg.add(pl);
+  s.explosions.push({group:eg,particles,debris,flash,sw,swMat:sw.material,sc,colSmokes,light:pl,t:0,done:false,pos:pos.clone(),scale});
+}
+
+// Mouse
+mount.addEventListener("mousedown",e=>{s.mouse.down=true;s.mouse.lastX=e.clientX;s.mouse.lastY=e.clientY;});
+window.addEventListener("mousemove",e=>{if(!s.mouse.down||s.phase!=="idle")return;s.rotation.y+=(e.clientX-s.mouse.lastX)*0.008;s.rotation.x+=(e.clientY-s.mouse.lastY)*0.008;s.mouse.lastX=e.clientX;s.mouse.lastY=e.clientY;});
+window.addEventListener("mouseup",()=>{s.mouse.down=false;});
+const camPositions=[{pos:[0,2,12]},{pos:[14,2,0]},{pos:[0,20,0.01]},{pos:[3,5,5]}];
+
+function updateTrail(i,wd){
+  const trail=warheadTrails[i];
+  trail.points.shift(); trail.points.push(wd.mesh.position.clone());
+  const pos=[]; trail.points.forEach(p=>pos.push(p.x,p.y,p.z));
+  trail.geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  trail.geo.attributes.position.needsUpdate=true;
+}
+function worldToScreen(pos){
+  const v=pos.clone().project(camera);
+  return {x:(v.x+1)/2*window.innerWidth,y:(-v.y+1)/2*window.innerHeight,z:v.z};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ═══════════════════════════════════════════════════════════
+let cmdTimer=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dtBase=0.016;
+  const dt=s.slowMotion?dtBase*0.2:dtBase;
+  s.t+=dtBase;
+  s.camShake=Math.max(0,s.camShake-0.008);
+  updateMissionTime();
+
+  // Sky update
+  const altRatio=Math.min(1,s.altM/400000);
+  skyMat.uniforms.altitudeRatio.value=altRatio;
+  starField.material.opacity=0.3+altRatio*0.7;
+  scene.fog.density=Math.max(0,0.008-altRatio*0.007);
+
+  // IDLE
+  if(s.phase==="idle"){
+    missile.rotation.x=s.rotation.x+Math.sin(s.t*0.4)*0.02;
+    missile.rotation.y=s.rotation.y+Math.sin(s.t*0.25)*0.04;
+    missile.position.set(0,0,0); flameL.intensity=0;
+  }
+
+  // LAUNCHING
+  if(s.phase==="launching"){
+    const g=gravity(s.altM);
+    const rho=airDensity(s.altM);
+    const vTotal=Math.sqrt(s.velX*s.velX+s.velY*s.velY)||0.001;
+    const Fd=0.5*rho*vTotal*vTotal*PHYSICS.Cd*PHYSICS.A;
+    if(s.altM>2000&&s.altM<80000) s.gravityTurnAngle=Math.min(Math.PI/5,s.altM/80000*Math.PI/4);
+    const thrustY=PHYSICS.thrustN*Math.cos(s.gravityTurnAngle)/PHYSICS.mass;
+    const thrustX=PHYSICS.thrustN*Math.sin(s.gravityTurnAngle)/PHYSICS.mass;
+    const dragY=-(Fd*s.velY/vTotal)/PHYSICS.mass;
+    const dragX=-(Fd*s.velX/vTotal)/PHYSICS.mass;
+    s.velY+=(thrustY-g+dragY)*dt*60;
+    s.velX+=(thrustX+dragX)*dt*60;
+    s.altM+=s.velY*dt*60;
+    const xM=s.velX*dt*60;
+    s.gForce=Math.abs((thrustY-g+dragY)/PHYSICS.g0);
+    s.velocityMs=vTotal;
+    s.rocketY=s.altM*PHYSICS.SCALE*5;
+    s.rocketX+=xM*PHYSICS.SCALE*5;
+    missile.position.y=s.rocketY; missile.position.x=s.rocketX;
+    missile.rotation.y+=0.005;
+    missile.rotation.x=THREE.MathUtils.lerp(missile.rotation.x,-0.05-s.gravityTurnAngle*0.3,0.02);
+    s.altitudeKm=s.altM/1000;
+    setAltitude(Math.round(s.altitudeKm*10)/10);
+    setVelocity(Math.round(s.velocityMs));
+    setGForce(s.gForce);
+    s.camShake=Math.min(0.12,s.gForce*0.008);
+    if(Math.random()<0.6) addSmokePoint(missile.position.x,missile.position.y-2.6,missile.position.z+(Math.random()-0.5)*0.3);
+    if(s.altM<3000){
+      launchSmokeParticles.forEach(sm=>{
+        if(!sm.userData.active&&Math.random()<0.12){sm.userData.active=true;sm.userData.life=0;sm.position.set(sm.userData.ox,0,sm.userData.oz);}
+        if(sm.userData.active){sm.userData.life+=dtBase;sm.position.x+=sm.userData.vx;sm.position.y+=sm.userData.vy;sm.position.z+=sm.userData.vz;const pr=sm.userData.life/sm.userData.maxLife;sm.material.opacity=Math.max(0,0.5*Math.sin(pr*Math.PI));sm.scale.setScalar(1+pr*3);if(sm.userData.life>=sm.userData.maxLife){sm.userData.active=false;sm.material.opacity=0;}}
+      });
+    }
+    exhaustGroup.position.set(missile.position.x,missile.position.y,missile.position.z);
+    exParticles.forEach(p=>{
+      if(!p.userData.active&&Math.random()<0.35){p.userData.active=true;p.userData.life=0;}
+      if(p.userData.active){p.userData.life+=p.userData.speed;const pr=p.userData.life;p.position.set(p.userData.ox,-2.6-pr*4,p.userData.oz);p.material.opacity=(1-pr)*0.85;p.scale.setScalar(1+pr*2);if(pr>=1){p.userData.active=false;p.material.opacity=0;}}
+    });
+    heatRings.forEach(hr=>{
+      if(!hr.userData.active&&Math.random()<0.2){hr.userData.active=true;hr.userData.life=0;hr.scale.setScalar(0.5);}
+      if(hr.userData.active){hr.userData.life+=hr.userData.speed;hr.scale.setScalar(0.5+hr.userData.life*4);hr.material.opacity=Math.max(0,0.4*(1-hr.userData.life));hr.position.set(0,-2.5,0);if(hr.userData.life>=1){hr.userData.active=false;hr.material.opacity=0;}}
+    });
+    flameL.position.set(missile.position.x,missile.position.y-3.5,missile.position.z);
+    flameL.intensity=4+Math.sin(s.t*25)*2;
+    missileGlow.material.opacity=0.15+Math.random()*0.12;
+    const sp=worldToScreen(new THREE.Vector3(missile.position.x,missile.position.y-2.4,0));
+    if(sp.z<1) addBloom(sp.x,sp.y,120,"rgb(255,100,30)",0.7);
+    cmdTimer+=dt;
+    if(s.altM>15000&&s.altM<15500&&cmdTimer>0.5){cmdTimer=0;cmdPrint("MECO: Stage-1 Cutoff · Max-Q passed","cmd-ok");cmdPrint("Stage-2 Ignition: CONFIRMED","cmd-ok");showWarning("STAGE SEPARATION",1500);}
+    if(s.altM>50000&&s.altM<51000&&cmdTimer>0.5){cmdTimer=0;cmdPrint("Altitude: 50km · Karman Line approach","cmd-warn");showWarning("EXOATMOSPHERIC",1200);}
+    s.graphTimer+=dt;
+    if(s.graphTimer>0.12){s.graphTimer=0;s.altHistory.push(s.altitudeKm);if(s.altHistory.length>80)s.altHistory.shift();}
+    if(s.altM>90000){
+      setPhase("separating");
+      s.separationY=s.rocketY; playSound("separation");
+      const busWorldY=s.rocketY+5.7;
+      warheadData.forEach((wd,i)=>{
+        wd.mesh.visible=true; wd.mesh.position.set(s.rocketX,busWorldY,0);
+        wd.mesh.rotation.set(0,(i/8)*Math.PI*2,0);
+        const a=(i/8)*Math.PI*2; const spread=0.08+(i%3)*0.03;
+        wd.vx=Math.cos(a)*spread; wd.vz=Math.sin(a)*spread;
+        wd.vy=0.22+Math.random()*0.05+(i%2)*0.04;
+        wd.velMs=s.velocityMs*0.3;
+        wd.altM=s.altM; wd.deployed=true; wd.deployTimer=0;
+        wd.explodeDelay=i*22+Math.random()*10; wd.explodeTriggered=false;
+        warheadTrails[i].line.visible=true;
+      });
+      createExplosion(new THREE.Vector3(s.rocketX,busWorldY,0),1.5);
+      playSound("explosion");
+      sepL.position.set(s.rocketX,busWorldY,0); sepL.intensity=12;
+      setWarheadsLeft(8);
+      showWarning("WARHEAD SEPARATION · 8x RV RELEASED",2000);
+      cmdPrint("WARHEAD BUS: Stage-2 Sep · 8x RV RELEASED","cmd-ok");
+      cmdPrint("PBV Thrusters: NOMINAL","cmd-ok");
+    }
+  }
+
+  // SEPARATING
+  if(s.phase==="separating"){
+    missile.position.y+=s.slowMotion?0.04:0.16;
+    missile.position.x+=0.01;
+    flameL.intensity=Math.max(0,flameL.intensity-0.18);
+    exParticles.forEach(p=>{p.material.opacity=Math.max(0,p.material.opacity-0.05);});
+    sepL.intensity=Math.max(0,sepL.intensity-0.1);
+    warheadData.forEach((wd,i)=>{
+      if(!wd.deployed) return;
+      wd.deployTimer++;
+      wd.mesh.position.x+=wd.vx*(s.slowMotion?0.25:1);
+      wd.mesh.position.z+=wd.vz*(s.slowMotion?0.25:1);
+      wd.vy-=0.003; wd.mesh.position.y+=wd.vy*(s.slowMotion?0.25:1);
+      wd.mesh.rotation.z+=wd.spin; wd.mesh.rotation.x+=wd.spinX; wd.mesh.rotation.y+=0.04;
+      updateTrail(i,wd);
+    });
+    if(warheadData[0].deployTimer>55){
+      setPhase("warheads_flying");
+      cmdPrint("RV DISPERSAL: Ballistic trajectories locked","cmd-ok");
+      cmdPrint("Target Acquisition: ACTIVE","cmd-warn");
+    }
+  }
+
+  // WARHEADS FLYING
+  if(s.phase==="warheads_flying"){
+    missile.position.y+=s.slowMotion?0.02:0.08;
+    sepL.intensity=Math.max(0,sepL.intensity-0.03);
+    let remaining=0;
+    warheadData.forEach((wd,i)=>{
+      if(!wd.deployed||wd.exploded) return;
+      remaining++;
+      const g=gravity(Math.max(0,wd.altM));
+      wd.altM=Math.max(0,wd.altM+wd.vy*400);
+      wd.mesh.position.x+=wd.vx*(s.slowMotion?0.25:1);
+      wd.mesh.position.z+=wd.vz*(s.slowMotion?0.25:1);
+      wd.vy-=(0.004+g*0.00002)*(s.slowMotion?0.25:1);
+      wd.mesh.position.y+=wd.vy*(s.slowMotion?0.25:1);
+      wd.mesh.rotation.z+=wd.spin; wd.mesh.rotation.x+=wd.spinX; wd.mesh.rotation.y+=0.04;
+      updateTrail(i,wd);
+      if(wd.vy<-0.03&&wd.altM<60000){
+        wd.reentryAlpha=Math.min(1,wd.reentryAlpha+0.04);
+        wd.glowMesh.visible=true;
+        wd.glowMesh.material.opacity=wd.reentryAlpha*0.6;
+        const heatT=Math.min(1,wd.reentryAlpha);
+        wd.glowMesh.material.color.setRGB(1,0.3+heatT*0.3,heatT*0.1);
+        const rsp=worldToScreen(wd.mesh.position);
+        if(rsp.z<1) addBloom(rsp.x,rsp.y,60+wd.reentryAlpha*60,"rgb(255,120,30)",wd.reentryAlpha*0.5);
+        if(Math.random()<0.4){
+          const rp=new THREE.Mesh(new THREE.SphereGeometry(0.06,4,4),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.4+Math.random()*0.3,0),transparent:true,opacity:0.8}));
+          rp.position.copy(wd.mesh.position); rp.userData.life=0; scene.add(rp); s.boosterParticles.push(rp);
+        }
+      }
+      if(Math.random()<0.2){
+        const tp=new THREE.Mesh(new THREE.SphereGeometry(0.04,4,4),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(i/8,1,0.65),transparent:true,opacity:0.7}));
+        tp.position.copy(wd.mesh.position); tp.userData.life=0; scene.add(tp); s.boosterParticles.push(tp);
+      }
+      wd.deployTimer++;
+      if(wd.vy<-0.065&&wd.deployTimer>wd.explodeDelay&&!wd.explodeTriggered){
+        wd.exploded=true; wd.explodeTriggered=true;
+        createExplosion(wd.mesh.position.clone(),1.7);
+        playSound("explosion");
+        wd.mesh.visible=false; warheadTrails[i].line.visible=false;
+        cmdPrint(`RV-${i+1}: DETONATION · Target DESTROYED`,"cmd-err");
+        const esp=worldToScreen(wd.mesh.position);
+        if(esp.z<1) addBloom(esp.x,esp.y,200,"rgb(255,150,50)",1.0);
+        s.camShake=0.18;
+      }
+    });
+    setWarheadsLeft(remaining);
+    s.graphTimer+=dt;
+    if(s.graphTimer>0.12){s.graphTimer=0;s.altHistory.push(s.altitudeKm);if(s.altHistory.length>80)s.altHistory.shift();}
+    if(warheadData.every(wd=>!wd.deployed||wd.exploded)){
+      setPhase("exploding");
+      showWarning("ALL WARHEADS DETONATED",2500);
+      cmdPrint("MISSION COMPLETE","cmd-ok");
+    }
+  }
+
+  // Booster particles
+  s.boosterParticles.forEach(bp=>{bp.userData.life+=0.05;bp.material.opacity=Math.max(0,0.7-bp.userData.life*0.7);bp.scale.setScalar(Math.max(0.01,1-bp.userData.life));});
+  s.boosterParticles=s.boosterParticles.filter(bp=>{if(bp.userData.life>=1){scene.remove(bp);return false;}return true;});
+  updateSmoke();
+
+  // Explosions
+  s.explosions.forEach(exp=>{
+    if(exp.done) return;
+    exp.t+=s.slowMotion?0.005:0.018;
+    exp.flash.material.opacity=Math.max(0,1-exp.t*4); exp.flash.scale.setScalar(1+exp.t*12);
+    exp.light.intensity=Math.max(0,(1-exp.t)*7);
+    if(exp.sw){exp.sw.scale.setScalar(1+exp.t*22);exp.swMat.opacity=Math.max(0,0.9-exp.t*3);}
+    exp.particles.forEach(p=>{const lt=exp.t/p.userData.maxLife;p.position.x+=p.userData.vx;p.position.y+=p.userData.vy;p.position.z+=p.userData.vz;p.userData.vy-=0.003;p.material.opacity=Math.max(0,1-lt);p.scale.setScalar(Math.max(0.01,1+lt*3));});
+    if(exp.debris){exp.debris.forEach(d=>{d.position.x+=d.userData.vx;d.position.y+=d.userData.vy;d.position.z+=d.userData.vz;d.userData.vy-=0.007;d.rotation.x+=d.userData.rx;d.rotation.y+=d.userData.ry;d.rotation.z+=d.userData.rz;d.material.opacity=Math.max(0,1-exp.t*0.8);});}
+    if(exp.colSmokes){exp.colSmokes.forEach(sp=>{const localT=exp.t*60-sp.userData.delay;if(localT>0){sp.position.y=localT*0.04;sp.material.opacity=Math.max(0,Math.min(0.32,localT*0.02));sp.scale.setScalar(1+localT*0.08);}});}
+    if(exp.t>2.8){exp.done=true;scene.remove(exp.group);if(exp.sw)scene.remove(exp.sw);if(exp.sc)scene.remove(exp.sc);}
+  });
+  s.explosions=s.explosions.filter(e=>!e.done);
+  if(s.phase==="exploding"&&s.explosions.length===0){setPhase("done");}
+
+  // Camera shake + follow
+  const shakeX=(Math.random()-0.5)*s.camShake;
+  const shakeY=(Math.random()-0.5)*s.camShake*0.5;
+  if(s.phase!=="idle"){
+    const cm=s.cameraMode;
+    const cp=camPositions[cm];
+    const baseY=s.rocketY;
+    const targetY=cp.pos[1]+(cm===0?baseY*0.6+4:baseY*(cm===1?0.5:cm===2?1:0.7));
+    camera.position.x=THREE.MathUtils.lerp(camera.position.x,cp.pos[0]+shakeX,0.04);
+    camera.position.y=THREE.MathUtils.lerp(camera.position.y,targetY+shakeY,0.04);
+    camera.position.z=THREE.MathUtils.lerp(camera.position.z,cp.pos[2],0.04);
+    camera.lookAt(s.rocketX*0.5,s.rocketY*0.5+2,0);
+  }
+
+  renderer.render(scene,camera);
+  renderBloom();
+  drawMinimap(warheadData);
+  drawAltGraph();
+  drawTelemGraph();
+}
+animate();
+
+window.addEventListener("resize",()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  bloomCanvas.width=window.innerWidth; bloomCanvas.height=window.innerHeight;
+});
+bloomCanvas.width=window.innerWidth; bloomCanvas.height=window.innerHeight;
+
+// Init
+buildTimeline(0);
+cmdPrint("SYSTEM READY · All subsystems nominal","cmd-info");
+cmdPrint("Physics: Gravity Turn · Drag Model ACTIVE","cmd-info");
+</script>
+</body>
+</html>
