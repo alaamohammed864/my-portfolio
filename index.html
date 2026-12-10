@@ -1,1 +1,714 @@
+<!DOCTYPE html><html lang="en" dir="ltr" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALAA MOHAMMED — Materials Engineer &amp; 3D Simulation Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="data:,">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e569775a6b7d5883===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'void': '#050A18',
+        'surface': '#081024',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#0B152C',
+        'surface-container': '#0F1C38',
+        'surface-container-high': '#16264A',
+        'on-surface-variant': '#94A3B8',
+        'primary': '#00B4FF',
+        'on-primary': '#03152E',
+        'primary-container': '#0A4C8A',
+        'on-primary-container': '#E0F4FF',
+        'secondary': '#38BDF8',
+        'on-secondary': '#041C32',
+        'outline': '#254B85',
+        'outline-variant': '#162C52',
+        'spark': '#F59E0B',
+        'on-spark': '#1C1002',
+        'success': '#34D399',
+        'on-success': '#042F22',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'md': '4px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"Inter Tight"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .hero-scrim {
+      background: linear-gradient(90deg, rgba(5, 10, 24, 0.96) 0%, rgba(5, 10, 24, 0.85) 45%, rgba(5, 10, 24, 0.25) 100%);
+    }
+    [dir="rtl"] .hero-scrim {
+      background: linear-gradient(270deg, rgba(5, 10, 24, 0.96) 0%, rgba(5, 10, 24, 0.85) 45%, rgba(5, 10, 24, 0.25) 100%);
+    }
+  </style>
+</head>
+<body class="bg-void text-on-surface min-h-[1024px] antialiased selection:bg-primary selection:text-on-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-outline-variant bg-void/95 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+
+        <!-- Brand Mark (AM Monogram + Title) -->
+        <a href="#top" class="flex items-center gap-gutter-sm shrink-0 group">
+          <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="12" fill="#0B152C"></rect>
+            <path d="M10 48L22 16L34 48" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M14.5 38H29.5" stroke="#00B4FF" stroke-width="4" stroke-linecap="round"></path>
+            <path d="M34 48V18L44 35L54 18V48" stroke="#00B4FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="w-0.5 h-7 bg-primary/60 hidden sm:inline-block" aria-hidden="true"></span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface font-semibold tracking-wider uppercase">
+              ALAA MOHAMMED
+            </span>
+            <span data-i18n data-en="Materials Engineer | Digital Engineering Developer" data-ar="مهندس مواد | مطور هندسي رقمي" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant hidden sm:inline">
+              Materials Engineer | Digital Engineering Developer
+            </span>
+          </div>
+        </a>
+
+        <!-- Center Navigation Pills -->
+        <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-gutter-sm">
+          <a href="#top" data-nav="home" class="nav-pill inline-flex items-center gap-gutter-xs rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">home</span>
+            <span data-i18n data-en="Home" data-ar="الرئيسية" data-design-text-token="label-lg" class="font-label text-label-lg">Home</span>
+          </a>
+          <a href="#projects" data-nav="projects" class="nav-pill inline-flex items-center gap-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-gutter-md py-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">grid_view</span>
+            <span data-i18n data-en="Projects" data-ar="المشاريع" data-design-text-token="label-lg" class="font-label text-label-lg">Projects</span>
+          </a>
+          <a href="#expertise" data-nav="expertise" class="nav-pill inline-flex items-center gap-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-gutter-md py-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">settings</span>
+            <span data-i18n data-en="Expertise" data-ar="الخبرات" data-design-text-token="label-lg" class="font-label text-label-lg">Expertise</span>
+          </a>
+          <a href="#expertise" data-nav="about" class="nav-pill inline-flex items-center gap-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-gutter-md py-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">person</span>
+            <span data-i18n data-en="About" data-ar="نبذة" data-design-text-token="label-lg" class="font-label text-label-lg">About</span>
+          </a>
+          <a href="#contact" data-nav="contact" class="nav-pill inline-flex items-center gap-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-gutter-md py-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">mail</span>
+            <span data-i18n data-en="Contact" data-ar="تواصل" data-design-text-token="label-lg" class="font-label text-label-lg">Contact</span>
+          </a>
+        </nav>
+
+        <!-- Bilingual Toggle Pill (عربي | EN) -->
+        <div class="flex items-center rounded-full border border-outline bg-surface-container-low p-gutter-xs gap-gutter-xs">
+          <button id="btn-lang-ar" type="button" aria-pressed="false" class="rounded-full px-gutter-md py-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">عربي</span>
+          </button>
+          <button id="btn-lang-en" type="button" aria-pressed="true" class="rounded-full px-gutter-md py-gutter-xs bg-primary text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg font-semibold">EN</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Futuristic Hero Banner -->
+      <section class="relative overflow-hidden border-b border-outline-variant bg-void">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD9NSY84IzsS4AuTWFutBOSQuf0j6wUEyVmCrbPicUze5czeV8oA4IxumdbZlzVa3EzxdxLaPmt6eg3MrJ_PP1qX_9KOddzrESYyImFyth9HNkoaMgpuo85jf3igpD3he7KHB6xVh2QM1sjQyG2BSQ7yp0Oh6o2C44pjNHoTk-O9i7D9ar9c2Ow-YhnzrPNOTxaVx5ijKMul5T1FEM9fbhzeVE83yRUvCDdtbcWermUOQsHxSG44bUG_FhzivB6B_XZfQ" alt="Futuristic blue wireframe turbine, aerospace rocket, structural grid, and digital globe" class="absolute inset-0 w-full h-full object-cover object-center opacity-90" data-stitch-original-src="df6674ddea094dcf===../../images/hero_futuristic_blueprint.jpg">
+        <div class="absolute inset-0 hero-scrim" aria-hidden="true"></div>
+
+        <div class="relative max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-lg">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <h1 class="font-label text-headline-lg-mobile md:text-headline-lg font-bold text-on-surface leading-tight">
+              <span class="block text-on-surface">Engineering intelligence.</span>
+              <span class="block text-primary">Interactive experiences.</span>
+            </h1>
+
+            <p class="font-headline text-headline-md md:text-headline-lg-mobile font-semibold text-on-surface pt-gutter-xs" dir="rtl">
+              هندسة أذكى .. وتجارب <span class="text-spark">تفاعلية</span> مميزة
+            </p>
+
+            <p data-i18n data-en="Materials Engineer | Engineering Developer | 3D &amp; Simulation Specialist" data-ar="مهندس مواد | مطور برمجيات هندسية | متخصص في المحاكاة ثلاثية الأبعاد" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant pt-gutter-xs">
+              Materials Engineer | Engineering Developer | 3D &amp; Simulation Specialist
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <!-- COMPONENT: button-primary -->
+            <a href="#projects" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm font-semibold transition-colors duration-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">rocket_launch</span>
+              <span data-i18n data-en="Explore Projects" data-ar="استكشاف المشاريع" data-design-text-token="label-lg" class="font-label text-label-lg">Explore Projects</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+
+            <!-- COMPONENT: button-secondary -->
+            <button id="btn-open-contact" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-sm rounded-full border border-outline bg-surface-container-low/80 text-on-surface px-gutter-lg py-gutter-sm transition-colors duration-state-change hover:border-primary hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">mail</span>
+              <span data-i18n data-en="Contact Me" data-ar="تواصل معي" data-design-text-token="label-lg" class="font-label text-label-lg">Contact Me</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects Section (11 Interactive Thumbnail Cards Linked to Repo Files) -->
+      <section id="projects" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl">
+
+        <!-- Section Header + Filter Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md pb-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-1.5 h-6 bg-primary inline-block" aria-hidden="true"></span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface flex items-center gap-gutter-sm">
+              <span>My Projects</span>
+              <span class="text-outline">|</span>
+              <span>مشاريعي</span>
+            </h2>
+            <span id="project-counter" data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums px-gutter-sm">11 / 11</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button data-filter="all" aria-pressed="true" type="button" class="filter-btn rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs text-label-lg font-label transition-colors duration-state-change">
+              <span data-i18n data-en="All" data-ar="الكل">All</span>
+            </button>
+            <button data-filter="fea" aria-pressed="false" type="button" class="filter-btn rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface px-gutter-md py-gutter-xs text-label-lg font-label transition-colors duration-state-change">
+              <span data-i18n data-en="FEA &amp; Structural" data-ar="تحليل إنشائي">FEA &amp; Structural</span>
+            </button>
+            <button data-filter="gis" aria-pressed="false" type="button" class="filter-btn rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface px-gutter-md py-gutter-xs text-label-lg font-label transition-colors duration-state-change">
+              <span data-i18n data-en="GIS" data-ar="خرائط GIS">GIS</span>
+            </button>
+            <button data-filter="ar" aria-pressed="false" type="button" class="filter-btn rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface px-gutter-md py-gutter-xs text-label-lg font-label transition-colors duration-state-change">
+              <span data-i18n data-en="AR &amp; Vision" data-ar="واقع معزز">AR &amp; Vision</span>
+            </button>
+            <button data-filter="physics" aria-pressed="false" type="button" class="filter-btn rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface px-gutter-md py-gutter-xs text-label-lg font-label transition-colors duration-state-change">
+              <span data-i18n data-en="3D Physics" data-ar="محاكاة فيزيائية">3D Physics</span>
+            </button>
+            <a href="https://github.com/alaamohammed864/my-portfolio" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary px-gutter-sm py-gutter-xs">
+              <span data-i18n data-en="View All Projects" data-ar="عرض الكل" data-design-text-token="label-lg" class="font-label text-label-lg">View All Projects</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project Cards Grid (11 Real Repo Projects with Generated Thumbnails) -->
+        <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-gutter-md items-stretch">
+
+          <!-- 1. AXIOM_PRO_v4 -->
+          <article data-category="fea" data-file="AXIOM_PRO_v4_Interactive.html" data-title="AXIOM_PRO_v4" data-subtitle="Engineering Analysis Suite" data-desc-en="Interactive 3D FEA structural analysis and thermal stress mesh simulation." data-desc-ar="منصة تحليل إنشائي ثلاثية الأبعاد ومحاكاة الإجهادات الحرارية." data-img="../../images/thumb_axiom_fea.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBMX4gQEtPTJRDiMsRPNpcDe2QVOsRjaPgp_A0xHVSs5vYTIATcc21lLSk7J2mUI7aJvYF3IT943S8eTIqaYSD0yoJKYlenjQryaKlqnocTB5ACH__FHaqCVt3UUsLVc9AVZuIw6GHiFwpwHIwv9l0Ir1FM8GbniQefeoR7wJWNQJKsNJoR61x5X-B7Vk0j8VLX0IGYrm6iWgspMIuUkttAenat5bnZLxOn-_SbJZfKXQ55U4o8V5vSA" alt="AXIOM PRO v4 3D FEA stress mesh" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="a21b978ae17d7351===../../images/thumb_axiom_fea.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">deployed_code</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">AXIOM_PRO_v4</h3>
+                </div>
+                <p data-i18n data-en="Engineering Analysis Suite" data-ar="منصة التحليل الهندسي" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">Engineering Analysis Suite</p>
+              </div>
+              <a href="./AXIOM_PRO_v4_Interactive.html" target="_blank" rel="noopener noreferrer" aria-label="Open AXIOM_PRO_v4_Interactive.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 2. KMZ_Viewer_ENG_ALAA -->
+          <article data-category="gis" data-file="KMZ_Viewer_ENG_ALAA.html" data-title="KMZ_Viewer_ENG_ALAA" data-subtitle="GIS &amp; Mapping" data-desc-en="Spatial KMZ and GeoJSON viewer calibrated for Basra WGS84 layers." data-desc-ar="عارض خرائط KMZ وبيانات مكانية لمدينة البصرة بنظام WGS84." data-img="../../images/thumb_kmz_viewer.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBqf8uWSmX5Xllg1FBt9S1wUGwpI2Fl2fMk1bmMCM7xDJ8TZ9F1mmgnsJulHhli2qqoP8X7aGPLqKlPAySzLHm_kYxVuGC2kgcBur5qkNtRHdSu3izhSKLibTaOpANfuQisLMgfFmd9L-JX-qjlaT-6t53AIjK_8q2ODrHZXIOWtwf7Ze9T8bMiM5BtnDOAvw-dcKyTKiMtOBD6wCOyVXRAjJeOTpZjl6XP2N05qssbl5OOMYHhsrtxUfs" alt="KMZ Map Viewer Basra satellite overlay" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="92524f297a85dc94===../../images/thumb_kmz_viewer.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">location_on</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">KMZ_Viewer</h3>
+                </div>
+                <p data-i18n data-en="GIS &amp; Mapping" data-ar="نظم المعلومات الجغرافية" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">GIS &amp; Mapping</p>
+              </div>
+              <a href="./KMZ_Viewer_ENG_ALAA.html" target="_blank" rel="noopener noreferrer" aria-label="Open KMZ_Viewer_ENG_ALAA.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 3. air-draw.html -->
+          <article data-category="ar" data-file="air-draw.html" data-title="air-draw.html" data-subtitle="Air Draw" data-desc-en="Real-time finger tracking canvas that draws glowing neon paths in air." data-desc-ar="تطبيق رسم هوائي يترجم حركة الأصابع إلى خطوط مضيئة فورية." data-img="../../images/thumb_air_draw.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzfVrAWdFS8aRwwnH-ykirTAe1bJVQmXaaTcBLIbS4Ug6KlvbKskU-ayCOiEsD5JFdDes-8SjaROGU72E-ADB49hFffbJpZsdHF5b3oPqEi12jofJmtvnPmAzWxtl1TmlO2IRZUtIaJLfQPE4ryAjn2YKuxmPEKG1nCttBKo5jMZPl4Xh_o7wgCL7Pmac9OO-ldR6isC8C1EwFemo47Wxbserb9ChU3OqNz76GXc_sVQtGMfzncEXY" alt="Air Draw hand tracking neon wave" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="9dd1f80499523396===../../images/thumb_air_draw.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">back_hand</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">air-draw.html</h3>
+                </div>
+                <p data-i18n data-en="Air Draw" data-ar="الرسم بالهواء" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">Air Draw</p>
+              </div>
+              <a href="./air-draw.html" target="_blank" rel="noopener noreferrer" aria-label="Open air-draw.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 4. cosmos_alaa_v3 (1) -->
+          <article data-category="ar" data-file="cosmos_alaa_v3 (1).html" data-title="cosmos_alaa_v3 (1)" data-subtitle="COSMOS AR" data-desc-en="Augmented reality celestial explorer and interactive 3D space scene." data-desc-ar="استكشاف فضائي تفاعلي بتقنية الواقع المعزز والرسوم ثلاثية الأبعاد." data-img="../../images/thumb_cosmos_ar.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDP77eRJdr8pzDmhb62vz6NJ53MNYS8RlkECJZtNzLKy_1Y1R838Brl4lxN7HHkBoxvS2f1W0Uh58frU5QyrfBPRgwXaxcIWzL7exSrEWctzAZHB8LHu9LRz3SU9pJEgZyHSB2zdw0sU5WPT19oiXKMKPgLhbM837chvE2tKF8rtCvkaWcz8u_2estQqaKLfWjexCbY8QRwhfS2j1GcKpSlLcAXPHgYzpbZFhqm6A88mk8Xmy4KfNbjQQ" alt="COSMOS AR planetary horizon" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="dd310d3df41389be===../../images/thumb_cosmos_ar.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">view_in_ar</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">cosmos_alaa_v3</h3>
+                </div>
+                <p data-i18n data-en="COSMOS AR" data-ar="الفضاء المعزز" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">COSMOS AR</p>
+              </div>
+              <a href="./cosmos_alaa_v3%20(1).html" target="_blank" rel="noopener noreferrer" aria-label="Open cosmos_alaa_v3 (1).html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 5. hand-controlled-3d-world -->
+          <article data-category="ar" data-file="hand-controlled-3d-world.html" data-title="hand-controlled-3d-world" data-subtitle="3D World" data-desc-en="Manipulate 3D objects in virtual space using live webcam hand gestures." data-desc-ar="التحكم المباشر بالمجسمات ثلاثية الأبعاد عبر إيماءات اليد." data-img="../../images/thumb_hand_3d.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBJjahBiV-IdxpOpCmKxjxy9ZR9SuGFpC2Az2_oTyMDuiffHilxWW5bug-T9XXd6GcaBoIl-AzX1gaFuNkKR_hoDIcFaLuVu5P5Xj9ehomyzZj6leeWZgY2Ssg60E6O2z8tid_3RBVIwv-Vlpa_eElWWOTKmNYHQ5tH3U0ee2OyjIvWHFDoP43W95QBLVJw8x3Ke0mpIHYyz6j38WABlWGbnEwgZLcMQdbsoobiukIH7TlWRnp4lA" alt="Hand controlled 3D cubes" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="71abca60d30b684d===../../images/thumb_hand_3d.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">pan_tool</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">hand-3d-world</h3>
+                </div>
+                <p data-i18n data-en="3D World" data-ar="عالم ثلاثي الأبعاد" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">3D World</p>
+              </div>
+              <a href="./hand-controlled-3d-world.html" target="_blank" rel="noopener noreferrer" aria-label="Open hand-controlled-3d-world.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 6. strucal -->
+          <article data-category="fea" data-file="strucal.html" data-title="strucal" data-subtitle="STRUCAL v2" data-desc-en="Multi-story structural frame analysis and load distribution solver." data-desc-ar="تحليل الهياكل الإنشائية متعددة الطوابق وتوزيع الأحمال." data-img="../../images/thumb_strucal.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlBq_iGLvl0Pwg71CWndhEy0L35sm0lUmJ6Bzere7qiATlhb05ThdsIWI6qyxOs4uvB5ZKVjbdnGwHowLOPeUpLTAtRipHZt2kS6pzugVhvbZ7qgj6u9UuKIlfj4FfH3YURJqt_8EEjZc5o0Gzximx1QbPAM_Rcpy9GAsdc_u_1hKlIWo6OZ_y9NxvCpz3tDwscqjq2wPCsEPOzCX6q39bHE3LQqEwvwTbIwfaJ6B7RWKULmtn" alt="STRUCAL v2 3D structural frame" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="18d7531ec55125b7===../../images/thumb_strucal.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">architecture</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">strucal</h3>
+                </div>
+                <p data-i18n data-en="STRUCAL v2" data-ar="التحليل الإنشائي" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">STRUCAL v2</p>
+              </div>
+              <a href="./strucal.html" target="_blank" rel="noopener noreferrer" aria-label="Open strucal.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 7. marine_orbital -->
+          <article data-category="physics" data-file="marine_orbital.html" data-title="marine_orbital" data-subtitle="Marine Orbital Simulation" data-desc-en="Combined marine environment dynamics and 3D orbital trajectory simulation." data-desc-ar="محاكاة فيزيائية للمسارات المدارية والبيئة البحرية ثلاثية الأبعاد." data-img="../../images/thumb_marine_orbital.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0j5rFNgIBwM7E3hZ4k4QMlbnWRwYan_usLFm-hSe7smSm5cr8nLeCzkovRKUdXxVufevkWDyYXN2PdLwKn-pcGvEOYVbyy3pLrRGV_NvXPXYLjpbagLl-aGa-u04ovdy6gYMm2OJ6kucKahOqlUY3hFg8PDwdSrNx5PBmlt3wqdf46VJoKX_GRzM2kn_pmYm547DcwUnc4fzKSDfddZeXX8lqRfJu4VMSsw4VsGfOc-YQUX7eoMWfuyt9GR0C" alt="Marine Orbital Earth trajectory arcs" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="712970c69f6fc12c===../../images/thumb_marine_orbital.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">public</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">marine_orbital</h3>
+                </div>
+                <p data-i18n data-en="Marine Orbital Simulation" data-ar="محاكاة مدارية وبحرية" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">Marine Orbital Simulation</p>
+              </div>
+              <a href="./marine_orbital.html" target="_blank" rel="noopener noreferrer" aria-label="Open marine_orbital.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 8. neon-laser -->
+          <article data-category="ar" data-file="neon-laser.html" data-title="neon-laser" data-subtitle="Neon Laser" data-desc-en="Advanced skeleton hand tracking with real-time neon laser beam projection." data-desc-ar="تتبع مفاصل اليد بتأثيرات ليزر نيون دقيقة في الزمن الحقيقي." data-img="../../images/thumb_neon_laser.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBoGNnwHpOC3F7fK8sgfz3T5x0JsWu__Kddwq41b6a0EYY5iExD20LJ452rqDATU-8lm_V0wHuGg8hKv9u0vvCsSb3CIqcVx29lUR9N5sk-cfQtr8DniLSIElUYCxf85VNmXIrZq3p4u2BJcoex4cUhb9fF46d_ogQTUVbPdZEd-9hGz11Ab7RQieW3jjMEhw3kE6D4JmoOm9Bu_guO5GFCX5QjVOh0ONjMwc13LBD-CH2d0d-NkqfTeN0" alt="Neon Laser wireframe skeleton hand" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="ddacf683c8086066===../../images/thumb_neon_laser.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">flare</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">neon-laser</h3>
+                </div>
+                <p data-i18n data-en="Neon Laser" data-ar="ليزر تتبع اليد" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">Neon Laser</p>
+              </div>
+              <a href="./neon-laser.html" target="_blank" rel="noopener noreferrer" aria-label="Open neon-laser.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 9. 2.html (Saturn Interactive) -->
+          <article data-category="ar" data-file="2.html" data-title="2.html" data-subtitle="Saturn Interactive" data-desc-en="Interactive 3D Saturn and ring particle system controlled by hand tracking." data-desc-ar="تدوير وتكبير كوكب زحل وحلقاته عبر حركة اليد أمام الكاميرا." data-img="../../images/thumb_saturn.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcUlk5u7aaegFZzQwEH-FyMxuTVrN0-R9b8G1QrSQXF2fEuV-UVFVTD2q651vzt1Mc7YbdLQtVIGVeZn0JECbkHW3Ont-TvdpegWfb5qJq4T2mHkQ0QIvn3DPtEk5l2ySl5t5oQGJBREswN4uJv2_qm-09I9VH_jx-vhuRaMRSP73Xh3gtL_Ds2keg4YagiTjJsSrq9wZzLVOzEAnAsRRnYQPtLv3rRcH8AZVmnQD_sm_spOSv" alt="Interactive Saturn 3D planet and hand" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="6375c36bea81ce3b===../../images/thumb_saturn.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">planet</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">2.html</h3>
+                </div>
+                <p data-i18n data-en="Saturn Interactive" data-ar="زحل التفاعلي" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">Saturn Interactive</p>
+              </div>
+              <a href="./2.html" target="_blank" rel="noopener noreferrer" aria-label="Open 2.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 10. Terminal Phase.HTML -->
+          <article data-category="physics" data-file="Terminal Phase.HTML" data-title="Terminal Phase.HTML" data-subtitle="3D Physics Simulation" data-desc-en="Three-dimensional rigid-body physics and terminal phase collision stage." data-desc-ar="محاكاة فيزيائية ثلاثية الأبعاد للمرحلة النهائية والتصادمات." data-img="../../images/thumb_terminal_phase.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWt4LpyHNP2bkVsVeicEao_dHLW_o2R0TfwbAjAEi2Bs1n150HCxaSpmibmYX8cagGmppWOibJ4PfcTEJm1HgcdN-syYfj9LiWPo3U1CJNChFRxhgTeGPENUFNsrO9IiZJKkZuqa69C15IMXIKramwzSFaKpyFORod5_LwFvI2cAseFMPYHYbnIzhk1k_E5Io6ednTDo8axXnxnI4QgkS2OVHfoMgY-r71EHQJho8vs98VRLKnXLeE9rQw-CIY" alt="3D Physics simulation stage" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="ce220e06253f4252===../../images/thumb_terminal_phase.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">science</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Terminal Phase</h3>
+                </div>
+                <p data-i18n data-en="3D Physics Simulation" data-ar="محاكاة فيزيائية" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">3D Physics Simulation</p>
+              </div>
+              <a href="./Terminal%20Phase.HTML" target="_blank" rel="noopener noreferrer" aria-label="Open Terminal Phase.HTML" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 11. MIRV_Simulation -->
+          <article data-category="physics" data-file="MIRV_Simulation.html" data-title="MIRV_Simulation" data-subtitle="Rocket Simulation" data-desc-en="Ballistic rocket ascent and multi-stage trajectory modeling in 3D." data-desc-ar="محاكاة إطلاق الصواريخ والمسار الباليستي ثلاثي الأبعاد." data-img="../../images/thumb_mirv.jpg" class="project-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary hover:bg-surface-container cursor-pointer">
+            <div class="aspect-video w-full overflow-hidden bg-void">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeFHemTSF8oTZIUgg0S919dm2AwaNL68zScbGPBGrhruVB9_tjPYoLkj6wrz7NX_jnTPulF8NmhpezHFJfFZODRcEXJO38nR0D78AhhsYI7f3FMsLxHAp_GrWwBRZeXEDqUZ7NTWkB-4ygxfb-lN4LgkDdHgtNI6ySmbPskCbctTuCNAoa929vngGx0MmY0Tziaj-NG4zClhZxklXxGbyQuCaMuL00O_XpjUBC1_5_cHrYgQ" alt="MIRV Rocket trajectory simulation" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="87440d0200f8ff28===../../images/thumb_mirv.jpg">
+            </div>
+            <div class="p-gutter-sm flex items-center justify-between gap-gutter-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">rocket</span>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">MIRV_Simulation</h3>
+                </div>
+                <p data-i18n data-en="Rocket Simulation" data-ar="محاكاة الصواريخ" data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant truncate">Rocket Simulation</p>
+              </div>
+              <a href="./MIRV_Simulation.html" target="_blank" rel="noopener noreferrer" aria-label="Open MIRV_Simulation.html" class="card-launch shrink-0 w-7 h-7 rounded-full border border-outline flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 6-Column Expertise Bar -->
+      <section id="expertise" class="border-t border-outline-variant bg-surface-container-low/70">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">science</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Materials Engineering</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">هندسة المواد</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">architecture</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Structural &amp; FEA</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">التحليل الإنشائي</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">location_on</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">GIS &amp; Geospatial</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">الخرائط الجغرافية</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">deployed_code</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">3D / WebGL</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">الرسوم ثلاثية الأبعاد</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">photo_camera</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Computer Vision</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">رؤية حاسوبية</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">monitoring</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Interactive Simulations</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">المحاكيات التفاعلية</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Identity & Repository Footer -->
+    <footer id="contact" class="border-t border-outline-variant bg-void">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <span class="inline-flex items-center gap-gutter-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">location_on</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Basra, Iraq | البصرة - العراق</span>
+          </span>
+          <a href="https://github.com/alaamohammed864/my-portfolio" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">code</span>
+            <span data-design-text-token="body-md" class="font-label text-body-md">GitHub: alaamohammed864</span>
+          </a>
+          <button id="footer-contact-btn" type="button" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">mail</span>
+            <span data-i18n data-en="Let&#39;s Build Something Great Together" data-ar="لنبنِ معاً تجربة هندسية متميزة" data-design-text-token="body-md" class="font-body text-body-md">Let&#39;s Build Something Great Together</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="https://github.com/alaamohammed864/my-portfolio" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">terminal</span>
+          </a>
+          <a href="https://github.com/alaamohammed864" target="_blank" rel="noopener noreferrer" aria-label="Portfolio Profile" class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">language</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Interactive Project Quick-Preview Modal -->
+  <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-50 bg-void/85 p-gutter-md flex items-center justify-center">
+    <div class="w-full max-w-xl bg-surface-container-low border border-outline rounded-lg overflow-hidden">
+      <div class="aspect-video w-full bg-void relative">
+        <img id="modal-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDBMX4gQEtPTJRDiMsRPNpcDe2QVOsRjaPgp_A0xHVSs5vYTIATcc21lLSk7J2mUI7aJvYF3IT943S8eTIqaYSD0yoJKYlenjQryaKlqnocTB5ACH__FHaqCVt3UUsLVc9AVZuIw6GHiFwpwHIwv9l0Ir1FM8GbniQefeoR7wJWNQJKsNJoR61x5X-B7Vk0j8VLX0IGYrm6iWgspMIuUkttAenat5bnZLxOn-_SbJZfKXQ55U4o8V5vSA" alt class="w-full h-full object-cover" data-stitch-original-src="a21b978ae17d7351===../../images/thumb_axiom_fea.jpg">
+        <button id="modal-close" type="button" aria-label="Close modal" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-void/80 border border-outline text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span id="modal-subtitle" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase"></span>
+          <h3 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface"></h3>
+          <p id="modal-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <a id="modal-run-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm font-label text-label-lg font-semibold hover:bg-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">play_arrow</span>
+            <span data-i18n data-en="Run Project" data-ar="تشغيل المشروع">Run Project</span>
+          </a>
+          <a id="modal-code-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded-full border border-outline px-gutter-lg py-gutter-sm text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">code</span>
+            <span data-i18n data-en="View Source Code" data-ar="عرض الكود">View Source Code</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btnAr = document.getElementById('btn-lang-ar');
+      var btnEn = document.getElementById('btn-lang-en');
+      var currentLang = 'en';
+
+      function setLang(lang) {
+        currentLang = lang;
+        html.lang = lang;
+        html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+        if (lang === 'ar') {
+          btnAr.classList.add('bg-primary', 'text-on-primary');
+          btnAr.classList.remove('text-on-surface-variant');
+          btnAr.setAttribute('aria-pressed', 'true');
+          btnEn.classList.remove('bg-primary', 'text-on-primary');
+          btnEn.classList.add('text-on-surface-variant');
+          btnEn.setAttribute('aria-pressed', 'false');
+        } else {
+          btnEn.classList.add('bg-primary', 'text-on-primary');
+          btnEn.classList.remove('text-on-surface-variant');
+          btnEn.setAttribute('aria-pressed', 'true');
+          btnAr.classList.remove('bg-primary', 'text-on-primary');
+          btnAr.classList.add('text-on-surface-variant');
+          btnAr.setAttribute('aria-pressed', 'false');
+        }
+
+        var items = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < items.length; i++) {
+          var el = items[i];
+          var txt = el.getAttribute('data-' + lang);
+          if (txt !== null) el.textContent = txt;
+        }
+      }
+
+      if (btnAr) btnAr.addEventListener('click', function () { setLang('ar'); });
+      if (btnEn) btnEn.addEventListener('click', function () { setLang('en'); });
+
+      // Category Filter
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var cards = document.querySelectorAll('.project-card');
+      var counter = document.getElementById('project-counter');
+
+      function applyFilter(cat) {
+        var shown = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var match = cat === 'all' || cards[i].getAttribute('data-category') === cat;
+          if (match) {
+            cards[i].classList.remove('hidden');
+            shown++;
+          } else {
+            cards[i].classList.add('hidden');
+          }
+        }
+        if (counter) counter.textContent = shown + ' / ' + cards.length;
+        for (var j = 0; j < filterBtns.length; j++) {
+          var b = filterBtns[j];
+          var active = b.getAttribute('data-filter') === cat;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (active) {
+            b.classList.add('bg-primary', 'text-on-primary');
+            b.classList.remove('border', 'border-outline-variant', 'bg-surface-container-low', 'text-on-surface-variant');
+          } else {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('border', 'border-outline-variant', 'bg-surface-container-low', 'text-on-surface-variant');
+          }
+        }
+      }
+
+      for (var k = 0; k < filterBtns.length; k++) {
+        filterBtns[k].addEventListener('click', function () {
+          applyFilter(this.getAttribute('data-filter'));
+        });
+      }
+
+      // Interactive Modal for Project Cards
+      var modal = document.getElementById('project-modal');
+      var modalImg = document.getElementById('modal-img');
+      var modalTitle = document.getElementById('modal-title');
+      var modalSub = document.getElementById('modal-subtitle');
+      var modalDesc = document.getElementById('modal-desc');
+      var modalRun = document.getElementById('modal-run-link');
+      var modalCode = document.getElementById('modal-code-link');
+      var modalClose = document.getElementById('modal-close');
+
+      function openModal(card) {
+        var file = card.getAttribute('data-file');
+        var encoded = encodeURIComponent(file);
+        modalImg.src = card.querySelector('img').src;
+        modalTitle.textContent = card.getAttribute('data-title');
+        modalSub.textContent = card.getAttribute('data-subtitle');
+        modalDesc.textContent = card.getAttribute('data-desc-' + currentLang) || card.getAttribute('data-desc-en');
+        modalRun.href = './' + encoded;
+        modalCode.href = 'https://github.com/alaamohammed864/my-portfolio/blob/main/' + encoded;
+        modal.classList.remove('hidden');
+      }
+
+      for (var c = 0; c < cards.length; c++) {
+        cards[c].addEventListener('click', function (e) {
+          if (e.target.closest('.card-launch')) return;
+          openModal(this);
+        });
+      }
+
+      if (modalClose) {
+        modalClose.addEventListener('click', function () {
+          modal.classList.add('hidden');
+        });
+      }
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      }
+
+      var contactBtn = document.getElementById('btn-open-contact');
+      var footerContact = document.getElementById('footer-contact-btn');
+      function scrollToContact() {
+        var el = document.getElementById('contact');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+      if (contactBtn) contactBtn.addEventListener('click', scrollToContact);
+      if (footerContact) footerContact.addEventListener('click', scrollToContact);
+    })();
+  </script>
+
+
+</body></html>
